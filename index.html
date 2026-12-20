@@ -93,8 +93,10 @@ h1,h2,h3,p{margin:0}
 .dot{width:7px;height:7px;border-radius:50%;background:#6FBF73;box-shadow:0 0 0 4px rgba(111,191,115,.18)}
 
 /* ---------- sticky nav ---------- */
-.nav{position:sticky;top:0;z-index:40;background:rgba(247,241,230,.94);backdrop-filter:blur(14px);
+.nav{position:sticky;top:0;z-index:40;background:rgba(247,241,230,.94);backdrop-filter:blur(14px);transition:transform .22s ease;
   border-bottom:1px solid var(--line)}
+.nav.hide{transform:translateY(-100%)}
+@media (prefers-reduced-motion: reduce){.nav{transition:none}}
 .nav-in{max-width:var(--max);margin-inline:auto;display:flex;gap:8px;overflow-x:auto;padding:11px var(--gut);scrollbar-width:none;
   mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)}
 .nav-in::-webkit-scrollbar{display:none}
@@ -1179,6 +1181,22 @@ function observeSections(){
 
 if(/[?&]lang=en/.test(location.search)) S.lang = "en";
 applyTheme();
+/* the category bar steps out of the way going down, and comes back the moment
+   the guest scrolls up — the cart bar is fixed and never moves */
+(function(){
+  var nav = document.querySelector(".nav");
+  if(!nav) return;
+  var last = window.scrollY;
+  window.addEventListener("scroll", function(){
+    var y = window.scrollY;
+    var dy = y - last;
+    if(y < 90){ nav.classList.remove("hide"); }
+    else if(dy > 3){ nav.classList.add("hide"); }
+    else if(dy < 0){ nav.classList.remove("hide"); }
+    last = y;
+  }, {passive:true});
+})();
+
 document.querySelectorAll("[data-call]").forEach(function(b){
   b.onclick = function(){ sendCall(b.dataset.call); };
 });
