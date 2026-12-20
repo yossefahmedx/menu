@@ -199,6 +199,8 @@ const EN = {
   "استلام":"Pickup",
   "حساب":"Bill",
   "ويتر":"Waiter",
+  "ويتر · من غير ترابيزة":"Waiter · no table",
+  "حساب · من غير ترابيزة":"Bill · no table",
   "تم":"Done",
   "الاسم":"Name",
   "ملاحظات":"Notes",
