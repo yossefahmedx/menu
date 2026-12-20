@@ -130,7 +130,7 @@ main{padding:12px var(--gut) 0;display:flex;flex-direction:column;gap:12px}
   @keyframes pop{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
 }
 .today{display:none;margin:10px var(--gut) 0;background:var(--card);border:1px solid var(--line);border-radius:10px;
-  padding:14px 15px;grid-template-columns:1.35fr 1fr;gap:14px;align-items:center}
+  padding:14px 15px;grid-template-columns:1.15fr 1fr;gap:14px;align-items:center}
 .today.on{display:grid}
 .today .k{font-size:11px;color:var(--ink3);margin-bottom:6px;letter-spacing:.01em}
 .today .v{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.02em}
@@ -138,8 +138,13 @@ main{padding:12px var(--gut) 0;display:flex;flex-direction:column;gap:12px}
 .today .side{display:flex;flex-direction:column;gap:8px;border-inline-start:1px solid var(--line);padding-inline-start:14px}
 .today .row{display:flex;align-items:baseline;gap:6px}
 .today .n{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
-.today .n.sm{font-size:13.5px;font-weight:600}
+.today .n.sm{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.today .row.col{flex-direction:column;align-items:flex-start;gap:2px}
 .today .l{font-size:11px;color:var(--ink3)}
+.today .d{font-size:11px;color:var(--ink3);margin-top:5px;font-variant-numeric:tabular-nums}
+.today .d.up{color:#3F8F4A}
+.today .d.down{color:var(--accent)}
+.today .row .d{font-size:11px;margin-top:0}
 .calls{margin:10px var(--gut) 0;display:flex;flex-direction:column;gap:8px}
 .calls:empty{display:none}
 .call{display:flex;align-items:center;gap:10px;background:var(--accent-soft);border:1px solid #EBC3B6;
@@ -276,6 +281,12 @@ function whenStr(ts, day){
   var today = serviceDay(Date.now());
   var d = day || serviceDay(ts);
   return (d === today ? "" : dayLabel(d) + " · ") + timeStr(ts);
+}
+function prevDay(key){
+  var q = String(key).split("-");
+  var d = new Date(+q[0], (+q[1])-1, +q[2]);
+  d.setDate(d.getDate()-1);
+  return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
 }
 function uidOf(o){ return o.uid || ((o.day || serviceDay(o.ts)) + "-" + (o.no != null ? o.no : o.code)); }
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -464,12 +475,29 @@ function paint(){
   var tEl = document.getElementById("today");
   if(today.length){
     tEl.classList.add("on");
+    /* a comparison is only printed when there is an honest one to make */
+    var yKey = prevDay(todayKey);
+    var yday = list.filter(function(o){ return (o.day || serviceDay(o.ts)) === yKey; });
+    var moneyY = yday.reduce(function(s,o){ return s + (o.total||0); }, 0);
+    var dMoney = "", dCount = "";
+    if(yday.length && moneyToday > 0){
+      var pct = Math.round((moneyToday - moneyY) / moneyY * 100);
+      if(moneyY > 0 && pct !== 0){
+        dMoney = '<div class="d '+(pct>0?'up':'down')+'">'+(pct>0?'▲ ':'▼ ')+Math.abs(pct)+'% من إمبارح</div>';
+      } else if(moneyY > 0){
+        dMoney = '<div class="d">زي إمبارح</div>';
+      }
+      var dc = today.length - yday.length;
+      if(dc !== 0){ dCount = '<span class="d '+(dc>0?'up':'down')+'">'+(dc>0?'▲ ':'▼ ')+Math.abs(dc)+'</span>'; }
+    }
+    var topQty = top ? tally[top] : 0;
     tEl.innerHTML =
       '<div><div class="k">إجمالي النهاردة · '+dayLabel(todayKey)+'</div>'+
-        '<div class="v">'+money(moneyToday)+' <span class="cur">ج.م</span></div></div>'+
+        '<div class="v">'+money(moneyToday)+' <span class="cur">ج.م</span></div>'+dMoney+'</div>'+
       '<div class="side">'+
-        '<div class="row"><span class="n">'+today.length+'</span><span class="l">طلب</span></div>'+
-        '<div class="row"><span class="n sm">'+esc(top||"—")+'</span><span class="l">الأكثر مبيعاً</span></div>'+
+        '<div class="row"><span class="n">'+today.length+'</span><span class="l">طلب</span>'+dCount+'</div>'+
+        '<div class="row col"><span class="n sm">'+esc(top||"—")+'</span><span class="l">'+
+          (topQty > 1 ? 'الأكثر مبيعاً · '+topQty+' مرات' : 'الأكثر مبيعاً')+'</span></div>'+
       '</div>';
   } else { tEl.classList.remove("on"); tEl.innerHTML = ""; }
 
