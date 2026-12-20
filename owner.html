@@ -165,6 +165,9 @@ main{padding:12px var(--gut) 0;display:flex;flex-direction:column;gap:12px}
 .gatecard h1{font-size:24px;margin:0 0 6px;font-weight:600}
 .gatecard p{color:var(--ink3);font-size:14px;margin:0 0 20px}
 .glab{display:block;font-size:13px;color:var(--ink2);margin:12px 0 6px}
+.gatecard .ggo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;
+  border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.gatecard .ggo:active{background:var(--paper)}
 .gatecard input{width:100%;height:50px;border:1px solid var(--line);border-radius:12px;background:var(--paper);
   font:inherit;font-size:16px;padding:0 14px;color:var(--ink);outline:none}
 .gatecard input:focus{border-color:var(--accent)}
@@ -185,13 +188,9 @@ body.live .outbtn{display:inline-block}
   <div class="gatecard">
     <div class="gmark"><svg viewBox="0 0 512 512"><use href="#mk"/></svg></div>
     <h1>لوحة النخلة</h1>
-    <p>دخول المالك. الإيميل والباسورد بتوعك.</p>
-    <label class="glab">الإيميل</label>
-    <input id="gEmail" type="email" inputmode="email" dir="ltr" autocomplete="username" placeholder="owner@example.com">
-    <label class="glab">الباسورد</label>
-    <input id="gPass" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••">
+    <p>دخول المالك بحساب Google بتاعك. مفيش باسورد تحفظه.</p>
     <div class="gerr" id="gErr"></div>
-    <button id="gGo">دخول</button>
+    <button id="gGo" class="ggo"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v8.4h12.6c-.3 2.1-1.6 5.2-4.7 7.3l7.6 5.9c4.5-4.2 6.6-10.3 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-2.9-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.5-5.8l-7.6-5.9c-2.1 1.4-4.8 2.4-7.9 2.4-6.4 0-11.7-3.7-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>الدخول بحساب Google</span></button>
     <div class="gnote">الطلبات والمنيو على حسابك انت بس.</div>
   </div>
 </div>
@@ -245,7 +244,12 @@ body.live .outbtn{display:inline-block}
 var CFG = {
   name: "النخلة",
   tables: 12,
-  live: null
+  live: {
+    key: "AIzaSyBHoOBKY9nl_3WAtedPXZZmuwsgjNjDIc0",
+    projectId: "al-nakhla-menu",
+    authDomain: "al-nakhla-menu.firebaseapp.com",
+    owner: "yossef01148721818@gmail.com"
+  }
 };
 
 var MENU = [{"id":"mixed","cat":"grill","price":480,"ar":"مشاوي مشكلة","en":"Mixed grill"},{"id":"kebab","cat":"grill","price":320,"ar":"كباب لحم","en":"Beef kebab"},{"id":"chicken","cat":"grill","price":230,"ar":"فراخ مشوية","en":"Grilled chicken"},{"id":"kofta","cat":"grill","price":260,"ar":"كفتة","en":"Kofta"},{"id":"ribs","cat":"grill","price":420,"ar":"ريش ضاني","en":"Lamb chops"},{"id":"shish","cat":"grill","price":240,"ar":"شيش طاووق","en":"Shish tawook"},{"id":"pigeon","cat":"grill","price":380,"ar":"حمام محشي","en":"Stuffed pigeon"},{"id":"hummus","cat":"mezze","price":65,"ar":"حمص بالطحينة","en":"Hummus"},{"id":"fattoush","cat":"mezze","price":70,"ar":"فتوش","en":"Fattoush"},{"id":"platter","cat":"mezze","price":220,"ar":"طبق مقبلات مشكل","en":"Mezze platter"},{"id":"baba","cat":"mezze","price":60,"ar":"بابا غنوج","en":"Baba ghanoush"},{"id":"baladi","cat":"mezze","price":55,"ar":"سلطة بلدي","en":"Baladi salad"},{"id":"warak","cat":"mezze","price":90,"ar":"ورق عنب","en":"Vine leaves"},{"id":"tahina","cat":"mezze","price":45,"ar":"طحينة","en":"Tahini"},{"id":"rice","cat":"mains","price":60,"ar":"رز بالخلطة","en":"Spiced rice"},{"id":"tagine","cat":"mains","price":190,"ar":"طاجن بامية باللحمة","en":"Okra tagine"},{"id":"fries","cat":"mains","price":50,"ar":"بطاطس مقلية","en":"Fries"},{"id":"kunafa","cat":"sweets","price":95,"ar":"كنافة بالمكسرات","en":"Kunafa"},{"id":"omali","cat":"sweets","price":85,"ar":"أم علي","en":"Om ali"},{"id":"basbousa","cat":"sweets","price":60,"ar":"بسبوسة","en":"Basbousa"},{"id":"lemon","cat":"drinks","price":45,"ar":"ليمون بالنعناع","en":"Lemon & mint"},{"id":"tea","cat":"drinks","price":25,"ar":"شاي","en":"Tea"},{"id":"coffee","cat":"drinks","price":35,"ar":"قهوة تركي","en":"Turkish coffee"},{"id":"mango","cat":"drinks","price":55,"ar":"عصير مانجو","en":"Mango juice"},{"id":"water","cat":"drinks","price":15,"ar":"مياه معدنية","en":"Still water"},{"id":"soda","cat":"drinks","price":25,"ar":"بيبسي","en":"Soft drink"}];
@@ -376,11 +380,8 @@ async function liveSetStatus(docId, status){
 }
 
 async function load(){
-  if(CFG.live && !LT.refresh && !LT.tok){ gateOpen(true); setOnline(false); return; }
-  if(CFG.live){
-    try{ S.orders = await liveList(); setOnline(true); }
-    catch(e){ setOnline(false); }
-  } else {
+  if(CFG.live){ return; }   /* the live layer pushes orders in as they land */
+  {
     S.orders = demoRead();
     setOnline(false);
   }
@@ -398,7 +399,7 @@ function setStatus(o, status){
   if(o.status === status) return;
   o.status = status;
   paint();
-  if(CFG.live && o.docId){ liveSetStatus(o.docId, status).catch(function(){ setOnline(false); }); }
+  if(CFG.live && o.docId){ window.NK_LIVE.setStatus(o.docId, status).catch(function(){ setOnline(false); }); }
   else { demoSetStatus(uidOf(o), status); }
 }
 
@@ -438,7 +439,7 @@ function readCalls(){
 function paintCalls(){
   var el = document.getElementById("calls");
   if(!el) return;
-  var list = readCalls();
+  var list = (CFG.live && S.liveCalls) ? S.liveCalls : readCalls();
   el.innerHTML = list.slice(0,4).map(function(c){
     return '<div class="call" data-id="'+esc(c.id)+'">'+
       '<div class="t">'+esc(c.table)+'</div>'+
@@ -449,6 +450,7 @@ function paintCalls(){
   el.querySelectorAll("[data-done]").forEach(function(b){
     b.onclick = function(){
       var id = b.dataset.done;
+      if(CFG.live && window.NK_LIVE){ window.NK_LIVE.clearCall(id); return; }
       var rest = readCalls().filter(function(c){ return c.id !== id; });
       localStorage.setItem("nk_calls_v1", JSON.stringify(rest));
       paintCalls();
@@ -553,7 +555,7 @@ function beep(){
 }
 
 function paintMenu(){
-  var cats = [["grill","المشاوي"],["starters","المقبلات"],["mains","الأطباق"],["desserts","الحلويات"],["drinks","المشروبات"]];
+  var cats = [["grill","المشاوي"],["mezze","المقبلات"],["mains","الأطباق"],["sweets","الحلويات"],["drinks","المشروبات"]];
   var html = "";
   cats.forEach(function(c){
     var items = MENU.filter(function(m){ return m.cat === c[0]; });
@@ -576,6 +578,7 @@ function paintMenu(){
       if(!v || v < 1){ inp.value = priceOf(MENU.filter(function(m){return m.id===id;})[0]); return; }
       S.prices[id] = v; localStorage.setItem("nk_prices", JSON.stringify(S.prices));
       inp.value = v;
+      if(CFG.live && window.NK_LIVE) window.NK_LIVE.setMenu(id, {price: v}).catch(function(){ setOnline(false); });
     });
   });
   document.querySelectorAll(".sw").forEach(function(sw){
@@ -585,6 +588,7 @@ function paintMenu(){
       localStorage.setItem("nk_soldout", JSON.stringify(S.soldout));
       sw.classList.toggle("on", !!S.soldout[id]);
       sw.setAttribute("aria-checked", !!S.soldout[id]);
+      if(CFG.live && window.NK_LIVE) window.NK_LIVE.setMenu(id, {soldOut: !!S.soldout[id]}).catch(function(){ setOnline(false); });
     };
   });
 }
@@ -670,19 +674,148 @@ async function doSignIn(){
     btn.disabled = false; btn.textContent = "دخول";
   }
 }
-document.getElementById("gGo").onclick = doSignIn;
-document.getElementById("gPass").addEventListener("keydown", function(ev){ if(ev.key === "Enter") doSignIn(); });
-document.getElementById("gEmail").addEventListener("keydown", function(ev){ if(ev.key === "Enter") document.getElementById("gPass").focus(); });
-document.getElementById("outBtn").onclick = function(){ sessClear(); location.reload(); };
+document.getElementById("outBtn").onclick = function(){
+  if(CFG.live && window.NK_LIVE){ window.NK_LIVE.signOut(); } else { sessClear(); location.reload(); }
+};
 
 if(CFG.live){
   document.body.classList.add("live");
-  if(!LT.refresh){ gateOpen(true); }
+  gateOpen(true);
 }
 
-load();
-setInterval(load, CFG.live ? 5000 : 8000);
+if(!CFG.live){
+  load();
+  setInterval(load, 8000);
+}
 if(location.hash === '#menu'){ paintMenu(); document.getElementById('sheet').classList.add('on'); }
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged,
+         setPersistence, browserLocalPersistence, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getFirestore, collection, query, where, orderBy, limit, onSnapshot, doc, updateDoc, deleteDoc, setDoc }
+  from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const C = window.CFG;
+if (C && C.live) {
+  const app = initializeApp({apiKey: C.live.key, authDomain: C.live.authDomain, projectId: C.live.projectId});
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({prompt: "select_account"});
+
+  const errEl = document.getElementById("gErr");
+  const btn = document.getElementById("gGo");
+  let started = false, seen = null;
+
+  /* the shift starts at 02:00, same boundary the order numbers use */
+  function dayStart(ts) {
+    const d = new Date(ts);
+    d.setHours(d.getHours() - 2);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 2, 0, 0, 0).getTime();
+  }
+
+  function start() {
+    if (started) return;
+    started = true;
+    const since = dayStart(Date.now() - 86400000);
+
+    onSnapshot(query(collection(db, "orders"), where("ts", ">=", since), orderBy("ts", "desc"), limit(150)),
+      snap => {
+        const arr = [];
+        snap.forEach(d => {
+          const f = d.data();
+          try {
+            const o = JSON.parse(f.payload);
+            o.status = f.status || "new";
+            o.docId = d.id;
+            arr.push(o);
+          } catch (e) {}
+        });
+        if (seen) {
+          let fresh = 0;
+          arr.forEach(o => { if (!seen.has(o.docId)) fresh++; });
+          if (fresh && window.S.sound) { try { window.beep(); } catch (e) {} }
+        }
+        seen = new Set(arr.map(o => o.docId));
+        window.S.orders = arr;
+        window.paint();
+        window.setOnline(true);
+      },
+      () => { window.setOnline(false); });
+
+    onSnapshot(query(collection(db, "calls"), where("ts", ">=", dayStart(Date.now())), orderBy("ts", "desc"), limit(30)),
+      snap => {
+        const arr = [];
+        snap.forEach(d => {
+          const f = d.data();
+          try { const c = JSON.parse(f.payload); c.docId = d.id; arr.push(c); } catch (e) {}
+        });
+        window.S.liveCalls = arr;
+        window.paintCalls();
+      },
+      () => {});
+
+    onSnapshot(collection(db, "menu"), snap => {
+      const pr = {}, so = {};
+      snap.forEach(d => {
+        const f = d.data();
+        if (typeof f.price === "number") pr[d.id] = f.price;
+        so[d.id] = !!f.soldOut;
+      });
+      window.S.prices = pr;
+      window.S.soldout = so;
+      const sheet = document.getElementById("sheet");
+      if (sheet && sheet.classList.contains("on")) window.paintMenu();
+    }, () => {});
+  }
+
+  window.NK_LIVE = {
+    setStatus(docId, status) { return updateDoc(doc(db, "orders", docId), {status}); },
+    setMenu(id, patch) { return setDoc(doc(db, "menu", id), patch, {merge: true}); },
+    clearCall(docId) { return deleteDoc(doc(db, "calls", docId)); },
+    signOut() { signOut(auth).then(() => location.reload()); }
+  };
+
+  btn.onclick = async () => {
+    errEl.textContent = "";
+    btn.disabled = true;
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (e) {
+      const code = (e && e.code) || "";
+      if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment" ||
+          code === "auth/web-storage-unsupported" || code === "auth/popup-closed-by-user") {
+        try { await signInWithRedirect(auth, provider); return; } catch (e2) { errEl.textContent = "مش عارفين ندخلك. جرب تاني."; }
+      } else if (code === "auth/unauthorized-domain") {
+        errEl.textContent = "الدومين مش متسجل عند Firebase.";
+      } else if (code === "auth/network-request-failed") {
+        errEl.textContent = "النت مش سامع. جرب تاني.";
+      } else {
+        errEl.textContent = "مش عارفين ندخلك. جرب تاني.";
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  onAuthStateChanged(auth, u => {
+    if (u && u.email === C.live.owner) {
+      errEl.textContent = "";
+      window.gateOpen(false);
+      start();
+    } else if (u) {
+      errEl.textContent = "الحساب ده مش حساب صاحب المطعم.";
+      signOut(auth);
+    } else {
+      window.gateOpen(true);
+      window.setOnline(false);
+    }
+  });
+}
 </script>
 </body>
 </html>
