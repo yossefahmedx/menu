@@ -1084,6 +1084,11 @@ function paintSections(){
   var loose = MENU.filter(function(m){ return !m.hidden && !known[m.cat]; });
   var groups = CATS.slice();
   if(loose.length) groups = [{id:"all", ar:"المنيو", en:"Menu"}].concat(groups);
+  /* a heading with nothing under it is not a section: only categories with dishes show */
+  groups = groups.filter(function(c){
+    var items = (c.id === "all") ? loose : MENU.filter(function(m){return m.cat===c.id && !m.hidden;});
+    return items.length > 0;
+  });
   host.innerHTML = groups.map(function(c, ci){
     var items = (c.id === "all") ? loose : MENU.filter(function(m){return m.cat===c.id && !m.hidden;});
     return '<section id="cat-'+c.id+'">'+
