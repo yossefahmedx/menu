@@ -47,7 +47,7 @@
 
   .calls{display:flex;gap:12px;flex-wrap:wrap;flex:none}
   .call{display:flex;align-items:center;gap:16px;background:rgba(178,58,40,.10);border:1.5px solid rgba(178,58,40,.3);
-    border-radius:16px;padding:10px 16px;font-size:clamp(17px,1.7vw,24px);font-weight:700;color:#7d2b1d}
+    border-radius:16px;padding:10px 16px;font-size:clamp(17px,1.7vw,24px);font-weight:700;color:var(--accent)}
   .call button{border:0;background:var(--ink);color:var(--paper);border-radius:12px;
     padding:12px 22px;font:inherit;font-size:clamp(15px,1.5vw,20px);font-weight:700;cursor:pointer}
 
@@ -83,7 +83,7 @@
   ul.items .q{color:var(--accent);font-variant-numeric:tabular-nums;min-width:1.5em}
   ul.items .v{font-size:.72em;color:var(--ink3);font-weight:500}
   .who{font-size:clamp(13px,1.15vw,17px);color:var(--ink3);order:-1}
-  .note{font-size:clamp(15px,1.5vw,21px);color:#7d2b1d;background:rgba(178,58,40,.08);
+  .note{font-size:clamp(15px,1.5vw,21px);color:var(--accent);background:rgba(178,58,40,.08);
     border-radius:12px;padding:8px 12px;font-weight:600}
 
   /* the two actions: bigger than any text on the card, one thumb each */
@@ -358,5 +358,6 @@ $("clock").textContent = clockStr(new Date());
 /* the first tap anywhere unlocks the sound for the rest of the shift */
 document.addEventListener("click", () => { try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); }catch(e){} }, {once:true});
 </script>
+<script type="module" src="../../owner.js"></script>
 </body>
 </html>
