@@ -623,7 +623,7 @@ function cachedMenu(){
 function loadMenu(){
   if(!CFG.live) return;
   var c = cachedMenu();
-  if(c && applyMenu(c)) paintAll();
+  if(c && applyMenu(c)) paintMenuParts();
   var tries = 0;
   function pull(){
     tries++;
@@ -636,7 +636,7 @@ function loadMenu(){
         try{ localStorage.setItem("nk_menu_" + CFG.slug, JSON.stringify({at:Date.now(), payload:payload})); }catch(e){}
         try{ localStorage.removeItem("nk_menu_fail_" + CFG.slug); }catch(e){}
         MENU_AT = Date.now(); MENU_STALE = false;
-        paintAll();
+        paintMenuParts();
       })
       .catch(function(err){
         MENU_STALE = true;
@@ -1441,7 +1441,11 @@ function toast(msg){
 }
 function paintAll(){
   paintStatic(); paintNav(); paintFeatured(); paintSections(); paintCartBar();
-  loadMenu();
+}
+/* repainting the menu must never start another menu read: loadMenu paints through
+   this, and loadMenu itself runs only at startup, on a retry, or when the tab wakes */
+function paintMenuParts(){
+  paintNav(); paintFeatured(); paintSections(); paintCartBar();
 }
 
 document.getElementById("langBtn").addEventListener("click", function(){
@@ -1487,7 +1491,7 @@ applyTheme();
 document.querySelectorAll("[data-call]").forEach(function(b){
   b.onclick = function(){ sendCall(b.dataset.call); };
 });
-paintAll(); observeSections(); flushQueue();
+paintAll(); observeSections(); flushQueue(); loadMenu();
 setActive("grill");
 /* deep links for demos: #cart, #item, #search */
 if(location.hash==="#cart") setTimeout(openCart,250);
