@@ -1078,8 +1078,14 @@ function paintSections(){
   if(quickEl2) quickEl2.style.display = "";
   var storyEl = document.querySelector("section.story");
   if(storyEl) storyEl.style.display = (t("storyTitle") || t("storyLede")) ? "" : "none";
-  host.innerHTML = CATS.map(function(c, ci){
-    var items = MENU.filter(function(m){return m.cat===c.id && !m.hidden;});
+  /* a dish whose category the shop has not defined still has to appear: the first
+     dish a new restaurant adds lands in "all" before it has any categories */
+  var known = {}; CATS.forEach(function(c){ known[c.id] = 1; });
+  var loose = MENU.filter(function(m){ return !m.hidden && !known[m.cat]; });
+  var groups = CATS.slice();
+  if(loose.length) groups = [{id:"all", ar:"المنيو", en:"Menu"}].concat(groups);
+  host.innerHTML = groups.map(function(c, ci){
+    var items = (c.id === "all") ? loose : MENU.filter(function(m){return m.cat===c.id && !m.hidden;});
     return '<section id="cat-'+c.id+'">'+
       '<div class="sec-head'+(FIRST_PAINT?" rv":"")+'"><h2 class="display">'+esc(L(c))+'</h2>'+
         '<span class="sec-sub">'+esc(countOf(items.length, CNT_DISH))+'</span></div>'+
