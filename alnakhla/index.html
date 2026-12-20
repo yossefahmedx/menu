@@ -789,12 +789,13 @@ function paintStatic(){
     heroEl.alt = L({ar:"صورة من المطعم", en:"A photograph from the restaurant"});
     heroEl.style.display = "";
     var heroBoxOn = document.querySelector(".hero");
-    if(heroBoxOn){ heroBoxOn.style.height = ""; heroBoxOn.style.minHeight = ""; }
+    if(heroBoxOn){ heroBoxOn.style.display = ""; heroBoxOn.style.height = ""; heroBoxOn.style.minHeight = ""; }
   }else{
     heroEl.removeAttribute("src");
     heroEl.style.display = "none";
+    /* no photograph, no empty stage: the empty state below carries the name */
     var heroBox = document.querySelector(".hero");
-    if(heroBox){ heroBox.style.height = "150px"; heroBox.style.minHeight = "0"; }
+    if(heroBox) heroBox.style.display = "none";
   }
   document.getElementById("brandSmall").textContent = t("brand");
   var qw = document.getElementById("qWaiter"), qb = document.getElementById("qBill");
