@@ -101,19 +101,19 @@
 
 <main id="app" style="display:none">
   <div class="note one">
-    <span>التجربة ١٤ يوم من يوم الإنشاء، والتحصيل يدوي — مفيش حاجة هنا بتلمس فلوس.</span>
+    <span>التجربة 14 يوم من يوم الإنشاء، والتحصيل يدوي — مفيش حاجة هنا بتلمس فلوس.</span>
     <button id="howBtn" type="button">إزاي بيشتغل؟</button>
   </div>
   <div class="note full" id="howFull">
-    التجربة بتبدأ من يوم إنشاء المطعم، وبتخلص بعد <b>١٤ يوم</b> من غير أي أيام سماح.
-    لو مطعم صرف تجربته وهو لسه بيجهّز، دوس <b>+١٤ يوم تجربة</b> — الزر ده معمول للحالة دي بالظبط.
+    التجربة بتبدأ من يوم إنشاء المطعم، وبتخلص بعد <b>14 يوم</b> من غير أي أيام سماح.
+    لو مطعم صرف تجربته وهو لسه بيجهّز، دوس <b>+14 يوم تجربة</b> — الزر ده معمول للحالة دي بالظبط.
     بعد كده التحصيل يدوي: فلوس على فودافون كاش أو إنستابي، وانت بتكتب <b>مدفوع لحد</b> بإيدك.
     مفيش أي حاجة هنا بتلمس فلوس.
   </div>
   <div class="sum" id="sum"></div>
   <div class="search"><input id="q" placeholder="دوّر بالاسم أو اللينك أو الرقم…" autocomplete="off"></div>
   <div class="search" style="margin-top:-4px">
-    <input id="cleanSlug" placeholder="تنظيف مطعم محذوف: اكتب اللينك وسيب الباقي" autocomplete="off">
+    <input id="cleanSlug" placeholder="اكتب اللينك وسبب الباقي" autocomplete="off">
     <button class="btn ghost small" id="cleanBtn" style="color:#8f2c1f;border-color:rgba(178,58,40,.35)">امسح الباقي</button>
   </div>
   <div class="list" id="list"></div>
@@ -157,7 +157,7 @@ function waPretty(n){
   else { for(let i=0;i<rest.length;i+=3) out.push(rest.slice(i,i+3)); }
   return "+" + cc + " " + out.join(" ");
 }
-function dateStr(ms){ if(!ms) return "—"; try{ return new Date(ms).toLocaleDateString("ar-EG", {day:"numeric", month:"long", year:"numeric"}); }catch(e){ return "—"; } }
+function dateStr(ms){ if(!ms) return "—"; try{ return new Date(ms).toLocaleDateString("ar-EG-u-nu-latn", {day:"numeric", month:"long", year:"numeric"}); }catch(e){ return "—"; } }
 function dateVal(ms){ if(!ms) return ""; try{ const d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }catch(e){ return ""; } }
 function fromDateInput(v){ if(!v) return 0; const p = v.split("-").map(Number); return new Date(p[0], p[1]-1, p[2], 0, 0, 0, 0).getTime(); }
 
@@ -198,7 +198,7 @@ function paint(){
   $("sum").innerHTML =
     '<span>شغال <b>'+live.length+'</b></span>'+
     '<span class="lapsed">موقوف <b>'+lapsed.length+'</b></span>'+
-    '<span class="soon">بيخلص في ٧ أيام <b>'+soon.length+'</b></span>';
+    '<span class="soon">بيخلص في 7 أيام <b>'+soon.length+'</b></span>';
   $("empty").style.display = rows.length ? "none" : "block";
   $("list").innerHTML = rows.map(({s, L}) => {
     const chip = L.status === "active" ? '<span class="chip active">مدفوع</span>'
@@ -220,8 +220,8 @@ function paint(){
         (s.phone ? '<span>واتساب: <b dir="ltr">'+esc(waPretty(s.phone))+'</b></span>' : '')+
       '</div>'+
       '<div class="acts">'+
-        '<button class="btn ink small" data-add30="'+esc(s.slug)+'">+٣٠ يوم</button>'+
-        '<button class="btn ghost small" data-add14="'+esc(s.slug)+'">+١٤ يوم تجربة</button>'+
+        '<button class="btn ink small" data-add30="'+esc(s.slug)+'">+30 يوم</button>'+
+        '<button class="btn ghost small" data-add14="'+esc(s.slug)+'">+14 يوم تجربة</button>'+
         '<button class="btn ghost small" data-dates="'+esc(s.slug)+'">تعديل التواريخ</button>'+
         (s.phone ? '<a class="btn ghost small" href="https://wa.me/'+esc(s.phone)+'" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">واتساب</a>' : '')+
       '</div>'+
@@ -259,8 +259,8 @@ async function extend(slug, days, isTrial){
     await setDoc(doc(db, "shops", slug), patch, {merge:true});
     Object.assign(s, patch);
     paint();
-    flash(isTrial ? "اتزادت ١٤ يوم تجربة" : "اتسجل شهر مدفوع");
-    offerUndo(isTrial ? ("اتزادت ١٤ يوم تجربة — " + (s.name || slug)) : ("اتسجل شهر مدفوع — " + (s.name || slug)),
+    flash(isTrial ? "اتزادت 14 يوم تجربة" : "اتسجل شهر مدفوع");
+    offerUndo(isTrial ? ("اتزادت 14 يوم تجربة — " + (s.name || slug)) : ("اتسجل شهر مدفوع — " + (s.name || slug)),
       async function(){
         try{
           await setDoc(doc(db, "shops", slug), before, {merge:true});
