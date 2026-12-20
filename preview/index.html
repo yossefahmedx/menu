@@ -570,6 +570,7 @@ function applyMenu(p){
   if(p.currency){ T.ar.cur = p.currency; T.en.cur = p.currency; }
   if(typeof p.eta === "number") CFG.eta = p.eta;
   if(p.hero) CFG.hero = p.hero;
+  if(typeof p.service === "number") CFG.service = p.service;
   if(p.hoursDays) CFG.hoursDays = p.hoursDays;
   CFG.acceptClosed = !!p.acceptClosed;
   if(p.story){
@@ -724,6 +725,7 @@ var T = {
     removeIt:"شيلها", closedBlock:"الطلبات مقفولة دلوقتي — بنفتح", sendClosed:"مقفول دلوقتي، مش بنستقبل طلبات", fixCart:"فيه صنف خلص — شيله الأول", excluded:"الأصناف اللي خلصت مش محسوبة في الإجمالي",
     lapsedBlock:"الطلبات مقفولة مؤقتًا — كلّم المطعم", lapsedToast:"المطعم مقفول مؤقتًا، كلّمهم على واتساب", waWord:"واتساب",
     qWaiter:"نادي الويتر", qBill:"الحساب", calledWaiter:"الويتر جاي", calledBill:"الحساب جاي",
+    bill:"الحساب", billEmpty:"مفيش طلبات على الترابيزة دي لسه", billService:"خدمة", billAsk:"اطلب الحساب", billAsked:"طلبنا الحساب من الكاشير", billThanks:"شكرًا ليك — الكاشير جاي",
     eta:"جاهز في حوالي", etaUnit:"دقيقة", min:"د"
   },
   en:{
@@ -753,6 +755,7 @@ var T = {
     removeIt:"Remove", closedBlock:"Orders are closed right now — we open", sendClosed:"We are closed, orders are off", fixCart:"One dish sold out — remove it first", excluded:"Sold-out dishes are not counted in the total",
     lapsedBlock:"Ordering is paused — call the restaurant", lapsedToast:"The restaurant is paused, message them on WhatsApp", waWord:"WhatsApp",
     qWaiter:"Call waiter", qBill:"The bill", calledWaiter:"Waiter is coming", calledBill:"Bill is coming",
+    bill:"The bill", billEmpty:"Nothing ordered on this table yet", billService:"Service", billAsk:"Ask for the bill", billAsked:"We asked the counter for your bill", billThanks:"Thank you — the counter is on the way",
     eta:"Ready in about", etaUnit:"min", min:"min"
   }
 };
@@ -1480,6 +1483,53 @@ function showConfirm(no, url, text){
 }
 
 /* ============ CALLS (waiter / bill) ============ */
+/* the bill a guest can actually read: everything they ordered on this phone, the
+   service charge if the shop has one, and one tap to ask the counter for it */
+function billLines(){
+  var start = serviceDay(Date.now());
+  var orders = localOrders().filter(function(o){ return (o.ts || 0) >= start; });
+  var lines = [];
+  orders.forEach(function(o){
+    (o.items||[]).forEach(function(it){
+      lines.push({name: it.name, variant: it.variant || "", qty: it.qty, unit: it.unit || "",
+                  unitPrice: it.unitPrice || 0, lineTotal: it.lineTotal || ((it.unitPrice||0)*(it.qty||0))});
+    });
+  });
+  var subtotal = lines.reduce(function(a,l){ return a + l.lineTotal; }, 0);
+  var pct = CFG.service || 0;
+  var service = Math.round(subtotal * pct) / 100;
+  return {lines: lines, subtotal: subtotal, pct: pct, service: service, total: subtotal + service, orders: orders.length};
+}
+
+function openBill(){
+  var b = billLines();
+  if(!b.lines.length){ toast(t("billEmpty")); return; }
+  var rows = b.lines.map(function(l){
+    return '<div class="line"><div><h3>'+esc(l.name)+'</h3>'+
+      (l.variant ? '<div class="sub">'+esc(l.variant)+'</div>' : '')+
+      '<div class="sub">'+money(l.unitPrice)+' '+t("cur")+(l.unit ? ' / '+esc(l.unit) : '')+'</div></div>'+
+      '<div class="line-tools"><span>'+fmtQty(l.qty)+(l.unit?' '+esc(l.unit):'')+'</span>'+
+      '<div class="amt">'+money(l.lineTotal)+'</div></div></div>';
+  }).join("");
+  var serviceRow = b.pct ? '<div class="totals" style="padding-top:6px"><span>'+t("billService")+' '+b.pct+'%</span><span>'+money(b.service)+' '+t("cur")+'</span></div>' : '';
+  openSheet(
+    '<div class="sheet-head"><h2 class="display">'+t("bill")+'</h2><button class="x-btn" data-close>✕</button></div>'+
+    '<div class="sheet-body">'+rows+
+      '<div class="totals"><span>'+t("total")+'</span><span class="big">'+money(b.subtotal)+' <span style="font-size:12px;color:var(--ink3)">'+t("cur")+'</span></span></div>'+
+      serviceRow+
+      (b.pct ? '<div class="totals" style="padding-top:6px"><span style="font-weight:700">'+t("total")+'</span><span class="big">'+money(b.total)+' <span style="font-size:12px;color:var(--ink3)">'+t("cur")+'</span></span></div>' : '')+
+      (S.table ? '<div class="cart-note">'+t("tableChip")+' '+esc(S.table)+'</div>' : '')+
+    '</div>'+
+    '<div class="sheet-actions"><button class="btn-ink" data-ask-bill>'+t("billAsk")+'</button></div>'
+  );
+  sheetCard.querySelector("[data-close]").onclick = closeSheet;
+  sheetCard.querySelector("[data-ask-bill]").onclick = function(){
+    sendCall("bill");
+    toast(t("billAsked"));
+    closeSheet();
+  };
+}
+
 function sendCall(kind){
   if(!S.table){ toast(t("needTable")); return; }
   var call = {id: "c" + Date.now() + Math.floor(Math.random()*99), kind: kind, table: S.table, ts: Date.now(), day: serviceDay(Date.now())};
@@ -1606,7 +1656,7 @@ applyTheme();
 })();
 
 document.querySelectorAll("[data-call]").forEach(function(b){
-  b.onclick = function(){ sendCall(b.dataset.call); };
+  b.onclick = function(){ if(b.dataset.call === "bill") openBill(); else sendCall(b.dataset.call); };
 });
 paintAll(); observeSections(); flushQueue(); loadMenu();
 setActive("grill");
