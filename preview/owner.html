@@ -282,8 +282,7 @@ function paintPlan(s){
   el.style.display = "block";
   if(L.status === "lapsed"){
     el.className = "plan bad";
-    el.innerHTML = 'الاشتراك وقف — الطلبات الجديدة مش بتوصل، والمنيو لسه ظاهر للزبون. كلّم '+'
-      '<a href="https://wa.me/'+NK_CONF.support+'" target="_blank" rel="noopener">واتساب</a> وهنفعّله في نفس اليوم.';
+    el.innerHTML = 'الاشتراك وقف — الطلبات الجديدة مش بتوصل، والمنيو لسه ظاهر للزبون. كلّم <a href="https://wa.me/'+NK_CONF.support+'" target="_blank" rel="noopener">واتساب</a> وهنفعّله في نفس اليوم.';
   }else if(L.status === "active"){
     el.className = "plan";
     el.innerHTML = 'الاشتراك شغال لحد '+planDate(L.until)+'.';
