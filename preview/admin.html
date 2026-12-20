@@ -95,7 +95,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged }
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, setPersistence, browserLocalPersistence }
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import { getFirestore, collection, getDocs, doc, setDoc }
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
@@ -103,10 +103,19 @@ import { getFirestore, collection, getDocs, doc, setDoc }
 /* change these two lines only: who can run this page, and the number the shops are told to call */
 const NK_CONF = { support: "201067121687", adminUids: ["ZWOrQpMZNLYaRsZSiQdkPTFyBS53"] };
 
-const firebaseConfig = { projectId: "al-nakhla-menu", authDomain: "al-nakhla-menu.firebaseapp.com", appId: "1:0:web:0" };
+const firebaseConfig = {
+  apiKey: "AIzaSyBHoOBKY9nl_3WAtedPXZZmuwsgjNjDIc0",
+  authDomain: "al-nakhla-menu.firebaseapp.com",
+  projectId: "al-nakhla-menu",
+  storageBucket: "al-nakhla-menu.firebasestorage.app",
+  messagingSenderId: "1091618263987",
+  appId: "1:1091618263987:web:0000000000000000000000"
+};
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+setPersistence(auth, browserLocalPersistence).catch(()=>{});
+getRedirectResult(auth).catch(()=>{});
 const DAY_MS = 86400000;
 
 const $ = id => document.getElementById(id);
@@ -238,7 +247,10 @@ async function load(){
 $("googleBtn").onclick = async () => {
   $("gErr").textContent = "";
   try{ await signInWithPopup(auth, new GoogleAuthProvider()); }
-  catch(e){ $("gErr").textContent = "الدخول ما تمّش — جرّب تاني"; }
+  catch(e){
+    try{ await signInWithRedirect(auth, new GoogleAuthProvider()); }
+    catch(e2){ $("gErr").textContent = "الدخول ما تمّش — جرّب تاني"; }
+  }
 };
 $("q").addEventListener("input", paint);
 
