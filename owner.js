@@ -338,11 +338,23 @@ const EN = {
 };
 
 /* sentences that carry a number inside one text node */
+const MONTHS = {"يناير":"January","فبراير":"February","مارس":"March","أبريل":"April","مايو":"May","يونيو":"June",
+  "يوليو":"July","أغسطس":"August","سبتمبر":"September","أكتوبر":"October","نوفمبر":"November","ديسمبر":"December"};
+
+/* composed sentences: the number or the date sits inside the same text node */
 const PATTERNS = [
   [/^من (\d+) دقايق$/, "waiting $1 min"],
   [/^من (\d+) دقيقة$/, "waiting $1 min"],
-  [/^آخر طلب وصل قبل (\d+) دقيقة$/, "Last order arrived $1 min ago"]
+  [/^آخر طلب وصل قبل (\d+) دقيقة$/, "Last order arrived $1 min ago"],
+  [/^(ويتر|حساب) · ترابيزة (.*) · (\d+) د$/, "CALL"],
+  [/^التجربة فاضل فيها (\d+) يوم — لحد (\d+) (\S+)\.?$/, "Trial: $1 days left - until $2 $3"],
+  [/^الاشتراك شغال لحد (\d+) (\S+)$/, "Active until $1 $2"],
+  [/^فاضل (\d+) يوم$/, "$1 days left"],
+  [/^بيخلص في 7 أيام (\d+)$/, "Renews within 7 days ($1)"],
+  [/^شغال (\d+)$/, "Active ($1)"],
+  [/^موقوف (\d+)$/, "Paused ($1)"]
 ];
+function months(str){ return str.replace(/[\u0600-\u06FF]+/g, function(w){ return MONTHS[w] || w; }); }
 
 function en(text){
   const raw = text;
@@ -351,7 +363,13 @@ function en(text){
   let out = null;
   for(const p of PATTERNS){
     const m = trimmed.match(p[0]);
-    if(m){ out = p[1].replace(/\$(\d)/g, (_, i) => m[+i]); break; }
+    if(!m) continue;
+    if(p[1] === "CALL"){
+      out = (m[1] === "حساب" ? "Bill" : "Waiter") + " · Table " + m[2] + " · " + m[3] + " min";
+    }else{
+      out = months(p[1].replace(/\$(\d)/g, function(_, i){ return m[+i]; }));
+    }
+    break;
   }
   if(out == null && Object.prototype.hasOwnProperty.call(EN, trimmed)) out = EN[trimmed];
   if(out == null) return raw;
