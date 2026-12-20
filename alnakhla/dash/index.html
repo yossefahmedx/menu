@@ -349,9 +349,15 @@ function watchCalls(){
     });
     const bar = $("callsBar");
     bar.style.display = rows.length ? "flex" : "none";
-    bar.innerHTML = rows.map(r =>
-      '<div class="callchip">'+(r.kind === "bill" ? "حساب" : "ويتر")+' · ترابيزة '+esc(r.table||"—")+
-      ' · '+r.mins+' د<button data-done-call="'+esc(r.id)+'">تم</button></div>').join("");
+    const en = document.documentElement.lang === "en";
+    bar.innerHTML = rows.map(r => {
+      const who = r.kind === "bill" ? (en ? "Bill" : "حساب") : (en ? "Waiter" : "ويتر");
+      const where = r.table ? (en ? "Table " + esc(r.table) : "ترابيزة " + esc(r.table))
+                            : (en ? "no table" : "من غير ترابيزة");
+      const mins = en ? r.mins + " min" : r.mins + " د";
+      return '<div class="callchip">'+who+' · '+where+' · '+mins+
+        '<button data-done-call="'+esc(r.id)+'">'+(en ? "Done" : "تم")+'</button></div>';
+    }).join("");
     bar.querySelectorAll("[data-done-call]").forEach(b => b.onclick = async () => {
       try{ await updateDoc(doc(db, "shops", SLUG, "calls", b.dataset.doneCall), {status:"done", doneAt: Date.now()}); }catch(e){}
     });
