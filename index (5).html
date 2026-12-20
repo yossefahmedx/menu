@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لوحة الإدارة</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F1E6; --card:#FFFDF8; --ink:#17130F; --ink2:#4A423A; --ink3:#8A7F73;
+    --line:#E4D9C7; --accent:#B23A28; --ok:#3F7A4B; --warn:#B4791F; --bad:#B23A28;
+    --r:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  .display{font-family:Amiri,serif;font-weight:700;letter-spacing:0}
+  header{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:color-mix(in srgb, var(--paper) 92%, transparent);backdrop-filter:blur(8px);z-index:5}
+  .mark{width:38px;height:38px;border-radius:12px;background:var(--accent);color:var(--paper);
+    display:grid;place-items:center;font-family:Amiri,serif;font-size:22px;font-weight:700}
+  .brand{font-size:19px}
+  .sub{font-size:12px;color:var(--ink3);margin-top:1px}
+  .status{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--warn)}
+  .dot.on{background:var(--ok)}
+  main{padding:18px 20px 60px;max-width:1100px;margin:0 auto}
+  .gate{max-width:420px;margin:14vh auto;text-align:center;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--r);padding:26px}
+  .gate h1{font-size:26px;margin:0 0 8px}
+  .gate p{color:var(--ink2);font-size:14px;line-height:1.7;margin:0 0 18px}
+  .btn{border:0;border-radius:var(--r);padding:14px 18px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;width:100%}
+  .btn.ink{background:var(--ink);color:var(--paper)}
+  .btn.small{width:auto;padding:9px 12px;font-size:13px;border-radius:12px}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+  .err{color:var(--bad);font-size:13px;margin-top:10px;min-height:18px}
+  .note{background:rgba(178,58,40,.07);border:1px solid rgba(178,58,40,.18);color:#7d2b1d;
+    padding:12px 14px;border-radius:14px;font-size:13px;line-height:1.7;margin:0 0 16px}
+  .search{display:flex;gap:10px;margin-bottom:14px;min-width:0}
+  .search input{min-width:0}
+  .search input{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;
+    padding:12px 14px;font:inherit;font-size:14px}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .shop{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+  .shop .top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .shop .nm{font-weight:600;font-size:16px}
+  .shop .slug{color:var(--ink3);font-size:12px;direction:ltr}
+  .chip{margin-inline-start:auto;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px}
+  .chip.trial{background:rgba(180,121,31,.14);color:#7a5213}
+  .chip.active{background:rgba(63,122,75,.14);color:#2f5c39}
+  .chip.lapsed{background:rgba(178,58,40,.14);color:var(--accent)}
+  .chip.none{background:rgba(23,19,15,.06);color:var(--ink3)}
+  .meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--ink2)}
+  .meta b{font-weight:600;color:var(--ink)}
+  .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .hint{font-size:12px;color:var(--ink3);margin-top:8px}
+  .edit{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+  .edit label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ink3)}
+  .edit input{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 10px;font:inherit;font-size:13px}
+  .empty{color:var(--ink3);font-size:14px;padding:20px 0}
+.sum{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:12px 16px;margin:0 0 10px}
+.sum span{font-size:13px;color:var(--ink2)}
+.sum b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);margin-inline-end:6px}
+.sum .lapsed b{color:var(--accent)}
+.sum .soon b{color:var(--warn)}
+.note.one{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);
+  color:var(--ink2);border-radius:var(--r);padding:11px 14px;font-size:13px;margin-bottom:10px}
+.note.one button{background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:var(--accent);
+  text-decoration:underline;cursor:pointer}
+.note.full{display:none;margin-top:-4px}
+.undo{position:fixed;inset-inline:12px;bottom:14px;z-index:60;max-width:560px;margin-inline:auto;
+  background:var(--ink);color:var(--paper);border-radius:14px;padding:12px 14px;display:none;
+  align-items:center;gap:12px;box-shadow:0 14px 34px rgba(23,19,15,.3);font-size:13.5px}
+.undo.show{display:flex}
+.undo button{margin-inline-start:auto;background:var(--paper);color:var(--ink);border:0;border-radius:10px;
+  padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="mark">إ</div>
+  <div>
+    <div class="brand display">لوحة الإدارة</div>
+    <div class="sub">المطاعم · التجربة والاشتراك</div>
+  </div>
+  <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">جارٍ الاتصال</span></div>
+</header>
+
+<div class="gate" id="gate">
+  <h1 class="display">الدخول</h1>
+  <p>الصفحة دي لصاحب النظام بس. ادخل بحساب Google المسجّل في قائمة الأدمن.</p>
+  <button class="btn ink" id="googleBtn">الدخول بحساب Google</button>
+  <div class="err" id="gErr"></div>
+</div>
+
+<main id="app" style="display:none">
+  <div class="note one">
+    <span>التجربة 14 يوم من يوم الإنشاء، والتحصيل يدوي — مفيش حاجة هنا بتلمس فلوس.</span>
+    <button id="howBtn" type="button">إزاي بيشتغل؟</button>
+  </div>
+  <div class="note full" id="howFull">
+    التجربة بتبدأ من يوم إنشاء المطعم، وبتخلص بعد <b>14 يوم</b> من غير أي أيام سماح.
+    لو مطعم صرف تجربته وهو لسه بيجهّز، دوس <b>+14 يوم تجربة</b> — الزر ده معمول للحالة دي بالظبط.
+    بعد كده التحصيل يدوي: فلوس على فودافون كاش أو إنستابي، وانت بتكتب <b>مدفوع لحد</b> بإيدك.
+    مفيش أي حاجة هنا بتلمس فلوس.
+  </div>
+  <div class="sum" id="sum"></div>
+  <div class="search"><input id="q" placeholder="دوّر بالاسم أو اللينك أو الرقم…" autocomplete="off"></div>
+  <div class="search" style="margin-top:-4px">
+    <input id="cleanSlug" placeholder="اكتب اللينك وسبب الباقي" autocomplete="off">
+    <button class="btn ghost small" id="cleanBtn" style="color:var(--accent);border-color:rgba(178,58,40,.35)">امسح الباقي</button>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="undo" id="undo"><span id="undoTxt"></span><button id="undoBtn" type="button">رجّع</button></div>
+  <div class="empty" id="empty" style="display:none">مفيش مطاعم لسه.</div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, setPersistence, browserLocalPersistence }
+  from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, getDoc, setDoc, deleteDoc }
+  from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import { initLang } from "../owner.js?v=3";
+
+/* change these two lines only: who can run this page, and the number the shops are told to call */
+const NK_CONF = { support: "201067121687", adminUids: ["ZWOrQpMZNLYaRsZSiQdkPTFyBS53"] };
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBHoOBKY9nl_3WAtedPXZZmuwsgjNjDIc0",
+  authDomain: "al-nakhla-menu.firebaseapp.com",
+  projectId: "al-nakhla-menu",
+  storageBucket: "al-nakhla-menu.firebasestorage.app",
+  messagingSenderId: "1091618263987",
+  appId: "1:1091618263987:web:0000000000000000000000"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+setPersistence(auth, browserLocalPersistence).catch(()=>{});
+getRedirectResult(auth).catch(()=>{});
+const DAY_MS = 86400000;
+
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+/* one number, one shape, everywhere in the product: +20 106 712 1687 */
+function waPretty(n){
+  const d = String(n||"").replace(/\D/g,"");
+  if(!d) return "";
+  const cc = d.slice(0,2), rest = d.slice(2), out = [];
+  if(rest.length >= 9){ out.push(rest.slice(0,3), rest.slice(3,6), rest.slice(6)); }
+  else { for(let i=0;i<rest.length;i+=3) out.push(rest.slice(i,i+3)); }
+  return "+" + cc + " " + out.join(" ");
+}
+function dateStr(ms){ if(!ms) return "—"; try{ return new Date(ms).toLocaleDateString("ar-EG-u-nu-latn", {day:"numeric", month:"long", year:"numeric"}); }catch(e){ return "—"; } }
+function dateVal(ms){ if(!ms) return ""; try{ const d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }catch(e){ return ""; } }
+function fromDateInput(v){ if(!v) return 0; const p = v.split("-").map(Number); return new Date(p[0], p[1]-1, p[2], 0, 0, 0, 0).getTime(); }
+
+/* one rule for the whole system: trial from creation, then paid-until wins if it is later */
+function shopLife(s){
+  const now = Date.now();
+  const created = +s.createdAt || 0;
+  const trialDays = +s.trialDays || 14;
+  const paidUntil = +s.paidUntil || 0;
+  const trialEnd = created ? created + trialDays * DAY_MS : 0;
+  const until = Math.max(paidUntil, trialEnd);
+  if(!until) return {status:"none", left:0, until:0, trialEnd:trialEnd, paidUntil:paidUntil};
+  const live = now < until;
+  return {
+    status: live ? ((paidUntil && paidUntil >= trialEnd) ? "active" : "trial") : "lapsed",
+    left: live ? Math.ceil((until - now) / DAY_MS) : 0,
+    until: until, trialEnd: trialEnd, paidUntil: paidUntil
+  };
+}
+
+let SHOPS = [];
+
+function paint(){
+  const q = ($("q").value || "").trim().toLowerCase();
+  const rows = SHOPS
+    .map(s => ({ s: s, L: shopLife(s) }))
+    .filter(r => !q || (r.s.name||"").toLowerCase().includes(q) || (r.s.slug||"").toLowerCase().includes(q) || (r.s.phone||"").includes(q))
+    .sort((a, b) => {
+      const rank = x => x.L.status === "lapsed" ? 0 : (x.L.status === "trial" && x.L.left <= 7) ? 1 : x.L.status === "none" ? 2 : 3;
+      const d = rank(a) - rank(b);
+      if(d) return d;
+      return (a.L.until || 9e15) - (b.L.until || 9e15);
+    });
+
+  const live = SHOPS.filter(s => shopLife(s).status === "active" || shopLife(s).status === "trial");
+  const lapsed = SHOPS.filter(s => shopLife(s).status === "lapsed");
+  const soon = SHOPS.filter(s => { const L = shopLife(s); return (L.status === "active" || L.status === "trial") && L.left <= 7; });
+  $("sum").innerHTML =
+    '<span>شغال <b>'+live.length+'</b></span>'+
+    '<span class="lapsed">موقوف <b>'+lapsed.length+'</b></span>'+
+    '<span class="soon">بيخلص في 7 أيام <b>'+soon.length+'</b></span>';
+  $("empty").style.display = rows.length ? "none" : "block";
+  $("list").innerHTML = rows.map(({s, L}) => {
+    const chip = L.status === "active" ? '<span class="chip active">مدفوع</span>'
+      : L.status === "trial" ? '<span class="chip trial">تجربة</span>'
+      : L.status === "lapsed" ? '<span class="chip lapsed">موقوف</span>'
+      : '<span class="chip none">من غير تواريخ</span>';
+    const left = L.status === "trial" ? ('فاضل <b>' + L.left + '</b> يوم')
+      : L.status === "active" ? ('شغال لحد <b>' + dateStr(L.until) + '</b>')
+      : L.status === "lapsed" ? ('وقف من <b>' + dateStr(L.until) + '</b>')
+      : 'لسه محدش كتب تواريخ';
+    return '<div class="shop">'+
+      '<div class="top"><span class="nm">'+esc(s.name || s.slug)+'</span>'+
+        '<span class="slug">'+esc(s.slug||"")+'</span>'+chip+'</div>'+
+      '<div class="meta">'+
+        '<span>الإنشاء: <b>'+dateStr(+s.createdAt||0)+'</b></span>'+
+        '<span>آخر التجربة: <b>'+dateStr(L.trialEnd)+'</b></span>'+
+        '<span>مدفوع لحد: <b>'+dateStr(L.paidUntil)+'</b></span>'+
+        '<span>'+left+'</span>'+
+        (s.phone ? '<span>واتساب: <b dir="ltr">'+esc(waPretty(s.phone))+'</b></span>' : '')+
+      '</div>'+
+      '<div class="acts">'+
+        '<button class="btn ink small" data-add30="'+esc(s.slug)+'">+30 يوم</button>'+
+        '<button class="btn ghost small" data-add14="'+esc(s.slug)+'">+14 يوم تجربة</button>'+
+        '<button class="btn ghost small" data-dates="'+esc(s.slug)+'">تعديل التواريخ</button>'+
+        (s.phone ? '<a class="btn ghost small" href="https://wa.me/'+esc(s.phone)+'" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">واتساب</a>' : '')+
+      '</div>'+
+      '<div class="edit" id="ed-'+esc(s.slug)+'" style="display:none">'+
+        '<label>تاريخ الإنشاء<input type="date" id="c-'+esc(s.slug)+'" value="'+dateVal(+s.createdAt||0)+'"></label>'+
+        '<label>مدفوع لحد<input type="date" id="p-'+esc(s.slug)+'" value="'+dateVal(+s.paidUntil||0)+'"></label>'+
+        '<button class="btn ink small" data-savedates="'+esc(s.slug)+'">حفظ التواريخ</button>'+
+        '<button class="btn ghost small" data-del="'+esc(s.slug)+'" style="color:var(--accent);border-color:rgba(178,58,40,.35)">'+(s._arm ? "متأكد؟ دوس تاني" : "حذف المطعم")+'</button>'+
+      '</div>'+
+    '</div>';
+  }).join("");
+
+  $("list").querySelectorAll("[data-add30]").forEach(b => b.onclick = () => extend(b.dataset.add30, 30, false));
+  $("list").querySelectorAll("[data-add14]").forEach(b => b.onclick = () => extend(b.dataset.add14, 14, true));
+  $("list").querySelectorAll("[data-dates]").forEach(b => b.onclick = () => {
+    const box = $("ed-" + b.dataset.dates);
+    box.style.display = box.style.display === "none" ? "flex" : "none";
+  });
+  $("list").querySelectorAll("[data-savedates]").forEach(b => b.onclick = () => saveDates(b.dataset.savedates));
+  $("list").querySelectorAll("[data-del]").forEach(b => b.onclick = () => removeShop(b.dataset.del));
+}
+
+/* +30 days continues from the later of "today" and the current paid-until, so nobody
+   loses days they already paid for and nobody gets a month for free */
+async function extend(slug, days, isTrial){
+  const s = SHOPS.find(x => x.slug === slug);
+  if(!s) return;
+  const now = Date.now();
+  const L = shopLife(s);
+  const base = Math.max(now, L.paidUntil || 0, isTrial ? (L.trialEnd || 0) : 0);
+  const until = base + days * DAY_MS;
+  const patch = isTrial ? { trialDays: Math.max(1, Math.ceil((until - (+s.createdAt || now)) / DAY_MS)) } : { paidUntil: until };
+  const before = { paidUntil: +s.paidUntil || 0, trialDays: +s.trialDays || 0 };
+  try{
+    await setDoc(doc(db, "shops", slug), patch, {merge:true});
+    Object.assign(s, patch);
+    paint();
+    flash(isTrial ? "اتزادت 14 يوم تجربة" : "اتسجل شهر مدفوع");
+    offerUndo(isTrial ? ("اتزادت 14 يوم تجربة — " + (s.name || slug)) : ("اتسجل شهر مدفوع — " + (s.name || slug)),
+      async function(){
+        try{
+          await setDoc(doc(db, "shops", slug), before, {merge:true});
+          Object.assign(s, before);
+          paint();
+          flash("رجعت زي ما كانت");
+        }catch(e){ flash("مش عارف أرجّع — " + (e && e.code ? e.code : "خطأ")); }
+      });
+  }catch(e){
+    flash("مش عارف أحفظ — " + (e && e.code ? e.code : "خطأ"));
+  }
+}
+
+/* undo: the last change to a shop's dates, held for eight seconds */
+let undoAction = null, undoTimer = null;
+function offerUndo(msg, undo){
+  undoAction = undo;
+  $("undoTxt").textContent = msg;
+  $("undo").classList.add("show");
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(function(){ $("undo").classList.remove("show"); undoAction = null; }, 8000);
+}
+
+let flashTimer;function flash(msg){
+  $("statusTxt").textContent = msg;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { $("statusTxt").textContent = "متصل"; }, 2600);
+}
+
+/* the two dates are the only thing an admin ever needs to correct by hand */
+async function saveDates(slug){
+  const s = SHOPS.find(x => x.slug === slug);
+  if(!s) return;
+  const created = fromDateInput($("c-" + slug).value);
+  const paid = fromDateInput($("p-" + slug).value);
+  try{
+    await setDoc(doc(db, "shops", slug), { createdAt: created, paidUntil: paid }, {merge:true});
+    s.createdAt = created; s.paidUntil = paid;
+    paint(); flash("التواريخ اتحفظت");
+  }catch(e){ flash("مش عارف أحفظ — " + (e && e.code ? e.code : "خطأ")); }
+}
+
+/* deleting a shop is for a restaurant that really left. It asks for the slug typed
+   by hand, then removes the shop document and everything under it. */
+async function removeShop(slug){
+  const s = SHOPS.find(x => x.slug === slug);
+  if(!s) return;
+  if(!s._arm){ s._arm = true; paint(); flash("دوس تاني عشان تحذف " + slug); return; }
+  try{
+    /* the invite code goes first: a shop that is gone must not leave a code that
+       still opens a door into its data */
+    if(s.inviteCode){
+      try{ await deleteDoc(doc(db, "invites", s.inviteCode)); }catch(e){}
+    }
+    await deleteDoc(doc(db, "shops", slug));
+    await wipeSubs(slug);
+    SHOPS = SHOPS.filter(x => x.slug !== slug);
+    paint(); flash("المطعم اتحذف");
+  }catch(e){ flash("مش عارف أحذف — " + (e && e.code ? e.code : "خطأ")); }
+}
+
+/* everything that hangs under a shop: orders, calls, menu, staff, counters, ratings */
+async function wipeSubs(slug){
+  const subs = ["orders", "calls", "menu", "staff", "counters", "ratings"];
+  const left = [];
+  for(const sub of subs){
+    try{
+      const snap = await getDocs(collection(db, "shops", slug, sub));
+      for(const d of snap.docs){ await deleteDoc(doc(db, "shops", slug, sub, d.id)); }
+    }catch(e){ left.push(sub); }
+  }
+  return left;
+}
+
+async function load(){
+  const snap = await getDocs(collection(db, "shops"));
+  SHOPS = [];
+  snap.forEach(d => { const s = d.data() || {}; s.slug = s.slug || d.id; SHOPS.push(s); });
+  paint();
+}
+
+$("googleBtn").onclick = async () => {
+  $("gErr").textContent = "";
+  try{ await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch(e){
+    try{ await signInWithRedirect(auth, new GoogleAuthProvider()); }
+    catch(e2){ $("gErr").textContent = "الدخول ما تمّش — جرّب تاني"; }
+  }
+};
+$("q").addEventListener("input", paint);
+$("howBtn").onclick = function(){
+  const box = $("howFull");
+  const open = box.style.display === "block";
+  box.style.display = open ? "none" : "block";
+  $("howBtn").textContent = open ? "إزاي بيشتغل؟" : "اقفل الشرح";
+};
+$("undoBtn").onclick = function(){
+  const act = undoAction;
+  undoAction = null;
+  $("undo").classList.remove("show");
+  clearTimeout(undoTimer);
+  if(act) act();
+};
+$("cleanBtn").onclick = async () => {
+  const slug = ($("cleanSlug").value || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
+  if(!slug){ flash("اكتب لينك المطعم الأول"); return; }
+  const left = await wipeSubs(slug);
+  flash(left.length ? ("فضل: " + left.join(", ")) : ("اتنضف " + slug));
+};
+
+onAuthStateChanged(auth, async user => {
+  if(!user){ $("gate").style.display = "block"; $("app").style.display = "none"; return; }
+  if(!NK_CONF.adminUids.includes(user.uid)){
+    $("gErr").textContent = "الحساب ده مش أدمن. (" + user.email + ")";
+    $("gate").style.display = "block"; $("app").style.display = "none";
+    return;
+  }
+  $("gate").style.display = "none";
+  $("app").style.display = "block";
+  $("dot").classList.add("on");
+  $("statusTxt").textContent = "متصل";
+  await initLang({shop: doc(db, "config", "platform"), getDoc, setDoc});
+  try{ await load(); }
+  catch(e){
+    $("dot").classList.remove("on");
+    $("statusTxt").textContent = "مش عارف أقرا المطاعم — " + (e && e.code ? e.code : "خطأ");
+  }
+});
+</script>
+<script type="module" src="../owner.js"></script>
+</body>
+</html>
