@@ -31,12 +31,15 @@ header{position:sticky;top:0;z-index:20;background:var(--paper2);border-bottom:1
 .mark svg{width:100%;height:100%;display:block}
 .brand{font-family:'Amiri',serif;font-weight:700;font-size:22px;line-height:1}
 .sub{font-size:12px;color:var(--ink3);margin-top:3px;letter-spacing:.02em}
-.status{margin-inline-start:auto;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2);
-        background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 11px}
-.status .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(63,143,74,.15)}
-.status.off .dot{background:var(--warn);box-shadow:0 0 0 4px rgba(180,118,26,.18)}
+.status{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3)}
+.status .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.status.off .dot{background:var(--warn)}
 
-.counts{display:flex;gap:8px;padding:12px var(--gut) 0;flex-wrap:wrap}
+.counts{display:flex;align-items:baseline;gap:14px;padding:14px var(--gut) 0;flex-wrap:wrap}
+.cnt-new{font-size:13px;color:var(--accent);font-weight:600}
+.cnt-new b{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin-inline-end:5px;line-height:1}
+.cnt-cook{font-size:12.5px;color:var(--ink3)}
+.cnt-idle{font-size:12.5px;color:var(--ink3)}
 .pill{font-size:13px;color:var(--ink2);background:var(--card);border:1px solid var(--line);
       border-radius:999px;padding:5px 11px}
 .pill b{color:var(--ink);font-weight:600}
@@ -44,7 +47,7 @@ header{position:sticky;top:0;z-index:20;background:var(--paper2);border-bottom:1
 .pill.hot b{color:#8C2A1C}
 
 main{padding:12px var(--gut) 0;display:flex;flex-direction:column;gap:12px}
-.order{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;position:relative;overflow:hidden}
+.order{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px;position:relative;overflow:hidden}
 .order.new{border-color:#E3B3A5;background:#FFF9F5}
 .order.new::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--accent)}
 .order.cooking{border-color:#E6D3A8;background:#FFFCF3}
@@ -53,7 +56,7 @@ main{padding:12px var(--gut) 0;display:flex;flex-direction:column;gap:12px}
 .order.done::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:#C9BFB0}
 
 .otop{display:flex;align-items:center;gap:12px}
-.token{width:58px;height:58px;border-radius:16px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+.token{width:58px;height:58px;border-radius:10px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
        background:var(--paper2);border:1px solid var(--line);color:var(--ink)}
 .order.new .token{background:var(--accent);border-color:var(--accent);color:#FFF6EF}
 .order.cooking .token{background:#F6EBD3;border-color:#E6D3A8;color:#6E4A10}
@@ -126,13 +129,17 @@ main{padding:12px var(--gut) 0;display:flex;flex-direction:column;gap:12px}
   .order.new{animation:pop .35s ease-out}
   @keyframes pop{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
 }
-.today{display:none;margin:10px var(--gut) 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-  padding:12px 14px;grid-template-columns:repeat(3,1fr);gap:8px}
+.today{display:none;margin:10px var(--gut) 0;background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:14px 15px;grid-template-columns:1.35fr 1fr;gap:14px;align-items:center}
 .today.on{display:grid}
-.today .cell{text-align:center}
-.today .k{font-size:10.5px;color:var(--ink3);margin-bottom:3px}
-.today .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
-.today .v.sm{font-size:13.5px;font-weight:600;line-height:1.35}
+.today .k{font-size:11px;color:var(--ink3);margin-bottom:6px;letter-spacing:.01em}
+.today .v{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.02em}
+.today .v .cur{font-size:14px;font-weight:500;color:var(--ink3);letter-spacing:0}
+.today .side{display:flex;flex-direction:column;gap:8px;border-inline-start:1px solid var(--line);padding-inline-start:14px}
+.today .row{display:flex;align-items:baseline;gap:6px}
+.today .n{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.today .n.sm{font-size:13.5px;font-weight:600}
+.today .l{font-size:11px;color:var(--ink3)}
 .calls{margin:10px var(--gut) 0;display:flex;flex-direction:column;gap:8px}
 .calls:empty{display:none}
 .call{display:flex;align-items:center;gap:10px;background:var(--accent-soft);border:1px solid #EBC3B6;
@@ -199,8 +206,8 @@ body.live .outbtn{display:inline-block}
 <div class="counts" id="counts"></div>
 <main id="orders"></main>
 <div class="empty" id="empty">
-  <div class="big">مفيش طلبات دلوقتي</div>
-  <div id="emptySub">أول ما يجي طلب هيظهر هنا على طول</div>
+  <div class="big">مفيش طلبات مفتوحة</div>
+  <div class="sub" id="emptySub"></div>
 </div>
 
 <div class="bar">
@@ -458,17 +465,28 @@ function paint(){
   if(today.length){
     tEl.classList.add("on");
     tEl.innerHTML =
-      '<div class="cell"><div class="k">طلبات النهاردة</div><div class="v">'+today.length+'</div></div>'+
-      '<div class="cell"><div class="k">الإجمالي</div><div class="v">'+money(moneyToday)+'</div></div>'+
-      '<div class="cell"><div class="k">الأكثر مبيعاً</div><div class="v sm">'+esc(top||"—")+'</div></div>';
+      '<div><div class="k">إجمالي النهاردة · '+dayLabel(todayKey)+'</div>'+
+        '<div class="v">'+money(moneyToday)+' <span class="cur">ج.م</span></div></div>'+
+      '<div class="side">'+
+        '<div class="row"><span class="n">'+today.length+'</span><span class="l">طلب</span></div>'+
+        '<div class="row"><span class="n sm">'+esc(top||"—")+'</span><span class="l">الأكثر مبيعاً</span></div>'+
+      '</div>';
   } else { tEl.classList.remove("on"); tEl.innerHTML = ""; }
 
   document.getElementById("counts").innerHTML =
-    (news.length ? '<span class="pill hot"><b>'+news.length+'</b> جديد</span>' : '') +
-    (cooking.length ? '<span class="pill"><b>'+cooking.length+'</b> جاري تحضيره</span>' : '') +
-    (!news.length && !cooking.length ? '<span class="pill">مفيش طلبات مفتوحة</span>' : '');
+    (news.length ? '<span class="cnt-new"><b>'+news.length+'</b> جديد</span>' : '') +
+    (cooking.length ? '<span class="cnt-cook">'+cooking.length+' جاري تحضيره</span>' : '') +
+    (!news.length && !cooking.length ? '<span class="cnt-idle">مفيش طلبات مفتوحة</span>' : '');
 
   document.getElementById("empty").classList.toggle("on", list.length === 0);
+  var sub = document.getElementById("emptySub");
+  if(sub){
+    if(!list.length){ sub.textContent = "لسه مفيش ولا طلب النهاردة. أول ما حد يطلب هتلاقيه هنا على طول."; }
+    else {
+      var last = list[0];
+      sub.textContent = "آخر طلب: " + (last.name || "") + (last.table ? " · ترابيزة " + last.table : " · تيك أواي") + " · " + timeStr(last.ts);
+    }
+  }
   paintCalls();
 
   document.querySelectorAll(".order").forEach(function(el){
