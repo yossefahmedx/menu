@@ -117,6 +117,12 @@
     <input id="cleanSlug" placeholder="اكتب اللينك وسبب الباقي" autocomplete="off">
     <button class="btn ghost small" id="cleanBtn" style="color:var(--accent);border-color:rgba(178,58,40,.35)">امسح الباقي</button>
   </div>
+  <div class="search" style="margin-top:-4px">
+    <input id="newName" placeholder="اسم المطعم الجديد" autocomplete="off">
+    <input id="newSlug" placeholder="اللينك" autocomplete="off" dir="ltr" style="max-width:150px">
+    <button class="btn ink small" id="addBtn">أضف مطعم</button>
+  </div>
+  <div id="newOut"></div>
   <div class="list" id="list"></div>
   <div class="undo" id="undo"><span id="undoTxt"></span><button id="undoBtn" type="button">رجّع</button></div>
   <div class="empty" id="empty" style="display:none">مفيش مطاعم لسه.</div>
@@ -126,7 +132,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, setPersistence, browserLocalPersistence }
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, getDoc, setDoc, deleteDoc }
+import { getFirestore, collection, getDocs, doc, getDoc, setDoc, deleteDoc, writeBatch }
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { initLang } from "../owner.js?v=4";
 
@@ -344,6 +350,77 @@ async function load(){
   snap.forEach(d => { const s = d.data() || {}; s.slug = s.slug || d.id; SHOPS.push(s); });
   paint();
 }
+
+/* ---------- a new restaurant: the shop and its invite, in one action ---------- */
+const CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function newCode(){
+  const a = new Uint8Array(6);
+  crypto.getRandomValues(a);
+  return Array.from(a, b => CODE_ABC[b % CODE_ABC.length]).join("");
+}
+function slugify(v){
+  return String(v || "").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32);
+}
+$("newName").addEventListener("input", () => {
+  const el = $("newSlug");
+  if(!el.dataset.touched) el.value = slugify($("newName").value);
+});
+$("newSlug").addEventListener("input", () => { $("newSlug").dataset.touched = "1"; });
+
+$("addBtn").onclick = async () => {
+  const name = $("newName").value.trim();
+  const slug = slugify($("newSlug").value);
+  if(!name){ flash(X("اكتب اسم المطعم الأول.", "Enter the restaurant name first.")); return; }
+  if(!slug){ flash(X("اكتب لينك لاتيني للمطعم.", "Give the restaurant a latin link.")); return; }
+  $("addBtn").disabled = true;
+  try{
+    const had = await getDoc(doc(db, "shops", slug)).catch(() => null);
+    if(had && had.exists()){ flash(X("اللينك ده مستخدم بالفعل.", "That link is already taken.")); return; }
+    const code = newCode();
+    const now = Date.now();
+    const batch = writeBatch(db);
+    batch.set(doc(db, "shops", slug), {
+      name: name, slug: slug, createdAt: now, trialDays: 14, lang: "ar",
+      inviteCode: code, createdBy: (auth.currentUser && auth.currentUser.uid) || ""
+    }, {merge: true});
+    batch.set(doc(db, "invites", code), {slug: slug, createdAt: now, claimedBy: null});
+    await batch.commit();
+    const base = location.origin + "/menu";
+    const guest = base + "/?r=" + slug;
+    const dashLink = base + "/alnakhla/dash/?s=" + slug;
+    const kitLink = base + "/alnakhla/kitchen/?s=" + slug;
+    $("newOut").innerHTML =
+      '<div class="shop" style="margin-bottom:14px">'+
+        '<div class="top"><span class="nm">'+esc(name)+'</span><span class="slug">'+esc(slug)+'</span>'+
+          '<span class="chip trial">'+X("جديد · كود الدخول مرة واحدة","New · the code shows once")+'</span></div>'+
+        '<div class="meta">'+
+          '<span>'+X("كود الدخول: ","Invite code: ")+'<b dir="ltr">'+esc(code)+'</b></span>'+
+          '<span>'+X("لينك المنيو: ","Menu link: ")+'<b dir="ltr">'+esc(guest)+'</b></span>'+
+        '</div>'+
+        '<div class="acts">'+
+          '<button class="btn ink small" data-copy="'+esc(code)+'">'+X("انسخ الكود","Copy code")+'</button>'+
+          '<button class="btn ghost small" data-copy="'+esc(guest)+'">'+X("انسخ لينك المنيو","Copy menu link")+'</button>'+
+          '<button class="btn ghost small" data-copy="'+esc(dashLink)+'">'+X("لينك لوحة المطعم","Dashboard link")+'</button>'+
+          '<button class="btn ghost small" data-copy="'+esc(kitLink)+'">'+X("لينك المطبخ","Kitchen link")+'</button>'+
+        '</div>'+
+      '</div>';
+    $("newOut").querySelectorAll("[data-copy]").forEach(b => {
+      b.dataset.copyLabel = b.textContent;
+      b.onclick = async () => {
+        const v = b.dataset.copy;
+        try{ await navigator.clipboard.writeText(v); b.textContent = X("اتنسخ ✓","Copied ✓"); }
+        catch(e){ b.textContent = v; }
+        setTimeout(() => { b.textContent = b.dataset.copyLabel; }, 1600);
+      };
+    });
+    $("newName").value = ""; $("newSlug").value = ""; delete $("newSlug").dataset.touched;
+    await load();
+  }catch(e){
+    flash(X("مش عارف ينشئ المطعم: ", "Could not create the restaurant: ") + (e && e.code ? e.code : "خطأ"));
+  }finally{
+    $("addBtn").disabled = false;
+  }
+};
 
 $("googleBtn").onclick = async () => {
   $("gErr").textContent = "";
