@@ -288,8 +288,8 @@ function shopLife(s){
     until: until, trialEnd: trialEnd, paidUntil: paidUntil, noDates: false
   };
 }
-function planDate(ms){ try{ return new Date(ms).toLocaleDateString("ar-EG", {day:"numeric", month:"long"}); }catch(e){ return ""; } }
-function arNum(n){ return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+function planDate(ms){ try{ return new Date(ms).toLocaleDateString("ar-EG-u-nu-latn", {day:"numeric", month:"long"}); }catch(e){ return ""; } }
+function arNum(n){ return String(n); }
 function daysWord(n){
   if(n === 1) return "يوم";
   if(n === 2) return "يومين";
@@ -630,7 +630,7 @@ function openShopSheet(){
     '</div>'+
     '<div class="two">'+
       '<div class="field"><label>رقم الواتساب (بدون +)</label><input id="sPhone" dir="ltr" value="'+esc(MENU.phone||"")+'"></div>'+
-      '<div class="field"><label>عدد الترابيزات (٠ = استلام فقط)</label><input id="sTables" inputmode="numeric" value="'+(MENU.tables!=null?MENU.tables:12)+'"></div>'+
+      '<div class="field"><label>عدد الترابيزات (0 = استلام فقط)</label><input id="sTables" inputmode="numeric" value="'+(MENU.tables!=null?MENU.tables:12)+'"></div>'+
     '</div>'+
     '<div class="two">'+
       '<div class="field"><label>العملة</label><input id="sCur" value="'+esc(MENU.currency||"ج.م")+'"></div>'+
@@ -710,7 +710,7 @@ var CNT_OPEN = {one:"طلب واحد مفتوح", two:"طلبين مفتوحين
 function timeStr(ts){
   try{
     const d = new Date(ts);
-    return d.toLocaleTimeString("ar-EG", {hour:"numeric", minute:"2-digit"});
+    return d.toLocaleTimeString("ar-EG-u-nu-latn", {hour:"numeric", minute:"2-digit"});
   }catch(e){ return ""; }
 }
 </script>
