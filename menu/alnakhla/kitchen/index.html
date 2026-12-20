@@ -58,9 +58,10 @@
   .order{background:var(--card);border:2px solid var(--line);border-radius:var(--r);
     padding:clamp(12px,1.3vw,20px);display:flex;flex-direction:column;
     gap:clamp(8px,1vw,14px);min-height:min(46vh,420px)}
-  .order.new{border-color:var(--accent);box-shadow:0 0 0 4px rgba(178,58,40,.14)}
   .order.doing{border-color:var(--warn)}
-  .order.a3{border-width:3px;box-shadow:0 0 0 4px rgba(178,58,40,.20)}
+  .order.b1{border-color:var(--accent);box-shadow:0 0 0 4px rgba(178,58,40,.14)}
+  .order.b3{border-color:var(--warn);box-shadow:0 0 0 4px rgba(180,121,31,.14)}
+  .order.b4{border-width:3px;border-color:var(--accent);box-shadow:0 0 0 4px rgba(178,58,40,.20)}
 
   .top{display:flex;align-items:flex-start;gap:10px}
   .tbl{display:flex;flex-direction:column;line-height:.95}
@@ -70,10 +71,12 @@
   .meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;align-self:flex-start}
   .ord{font-size:clamp(12px,1.2vw,16px);color:var(--ink3);font-weight:600;font-variant-numeric:tabular-nums}
   .cnt{font-size:clamp(12px,1.25vw,17px);color:var(--ink2);font-weight:600}
-  .age{margin-inline-start:auto;font-size:clamp(20px,2.2vw,34px);font-weight:700;
-    font-variant-numeric:tabular-nums;color:var(--ink3);align-self:flex-end}
-  .age.a2{color:var(--warn)}
-  .age.a3{color:var(--accent)}
+  .age{margin-inline-start:auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+    font-size:clamp(19px,2.1vw,32px);font-weight:700;font-variant-numeric:tabular-nums;
+    color:var(--ink3);align-self:flex-end;line-height:1.1}
+  .age .at{font-size:clamp(12px,1.15vw,16px);font-weight:600;color:var(--ink3);opacity:.85}
+  .age.b3{color:var(--warn)}
+  .age.b4{color:var(--accent)}
 
   ul.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:clamp(4px,.7vw,10px);flex:1}
   ul.items li{display:flex;gap:12px;font-size:clamp(19px,2vw,30px);font-weight:600;line-height:1.32}
@@ -94,7 +97,7 @@
   .empty{color:var(--ink3);font-size:clamp(17px,1.8vw,22px);padding:12vh 0;text-align:center}
   @media (prefers-reduced-motion:no-preference){
     .order.new{animation:land .35s ease-out}
-    .age.a3{animation:breathe 2.4s ease-in-out infinite}
+    .age.b4{animation:breathe 2.4s ease-in-out infinite}
   }
   @keyframes land{from{transform:scale(.985);opacity:.4}to{transform:none;opacity:1}}
   @keyframes breathe{0%,100%{opacity:1}50%{opacity:.55}}
@@ -173,6 +176,14 @@ var CNT_OPEN = {one:"طلب واحد مفتوح", two:"طلبين مفتوحين
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function clockStr(d){ return d.toLocaleTimeString("ar-EG", {hour:"numeric", minute:"2-digit"}); }
 function minsAgo(ts){ return Math.max(0, Math.round((Date.now() - ts) / 60000)); }
+/* «٧ د» reads as seven pounds: the wait always says what it is */
+function ageStr(m){
+  if(m < 1) return "لسه واصل";
+  if(m === 1) return "من دقيقة";
+  if(m === 2) return "من دقيقتين";
+  if(m <= 10) return "من " + arNum(m) + " دقايق";
+  return "من " + arNum(m) + " دقيقة";
+}
 
 /* the sound: a short two-tone chime, made in the browser, no file to load */
 let audioCtx = null;
@@ -234,7 +245,7 @@ function paintOrders(){
   $("empty").style.display = open.length ? "none" : "block";
   host.innerHTML = open.map(o => {
     const age = minsAgo(o.ts);
-    const ageCls = age >= 12 ? " a3" : (age >= 5 ? " a2" : "");
+    const ageCls = age >= 12 ? " b4" : (age >= 5 ? " b3" : (age < 2 ? " b1" : ""));
     const items = (o.items||[]).map(it =>
       '<li><span class="q">'+esc(it.qty)+'×</span><span>'+esc(it.nameAr||it.name)+
       (it.variant ? ' <span class="v">('+esc(it.variantAr||it.variant)+')</span>' : '')+'</span></li>').join("");
@@ -243,7 +254,7 @@ function paintOrders(){
     const lbl = dine ? "ترابيزة" : "استلام";
     return '<div class="order '+(o.status === "doing" ? "doing" : "new")+ageCls+'">'+
       '<div class="top"><div class="tbl"><span class="lbl">'+lbl+'</span><span class="num">'+big+'</span></div>'+
-        '<span class="age'+ageCls+'">'+age+' د</span>'+
+        '<span class="age'+ageCls+'">'+ageStr(age)+'<b class="at">'+clockStr(new Date(o.ts))+'</b></span>'+
         '<div class="meta"><span class="ord">#'+esc(o.no || "—")+'</span>'+
         '<span class="cnt">'+countOf((o.items||[]).length, CNT_DISH)+'</span></div></div>'+
       (o.name ? '<div class="who">'+esc(o.name)+'</div>' : '')+
