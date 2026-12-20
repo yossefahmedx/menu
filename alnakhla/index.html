@@ -113,6 +113,7 @@ main{max-width:var(--max);margin-inline:auto;padding-inline:var(--gut)}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:26px 4px}
 .sec-head h2{font-size:30px}
 .sec-sub{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+  .sec-sub:empty{display:none}
   html[lang="ar"] .sec-sub,html[lang="ar"] .eyebrow,html[lang="ar"] .opt-label,html[lang="ar"] .field label{
     letter-spacing:0;text-transform:none}
 .sec-note{color:var(--ink3);font-size:13px;padding-block-end:6px}
@@ -769,7 +770,7 @@ function loadMenu(){
 var T = {
   ar:{
     brand:"النخلة", kicker:"مشاوي على الفحم · الدقي", open:"مفتوح دلوقتي · لحد ٢ بعد نص الليل",
-    featTitle:"الأكثر طلباً", featSub:"MOST ORDERED", menuSub:"MENU",
+    featTitle:"الأكثر طلباً", featSub:"", menuSub:"",
     cur:"ج.م", top:"الأكثر طلباً", veg:"نباتي", sold:"نفدت النهاردة", extras:"إضافات",
     addr:"العنوان", hours:"المواعيد", phone:"واتساب",
     addrVal:"٧ شارع التحرير، الدقي، الجيزة", hoursVal:"يومياً من ١ الظهر لحد ٢ بعد نص الليل",
@@ -799,7 +800,7 @@ var T = {
   },
   en:{
     brand:"Al Nakhla", kicker:"Charcoal grill & mezze · Dokki", open:"Open now · until 2 am",
-    featTitle:"Most ordered", featSub:"الأكثر طلباً", menuSub:"MENU",
+    featTitle:"Most ordered", featSub:"", menuSub:"",
     cur:"EGP", top:"Most ordered", veg:"Vegetarian", sold:"Sold out today", extras:"Extras",
     addr:"Address", hours:"Hours", phone:"WhatsApp",
     addrVal:"7 El Tahrir St, Dokki, Giza", hoursVal:"Daily, 1 pm – 2 am",
