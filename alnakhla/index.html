@@ -51,7 +51,7 @@ html[data-theme="dark"] .cartbar{background:#241F1B;color:var(--ink);border:1px 
   box-shadow:0 14px 34px rgba(0,0,0,.6)}
 html[data-theme="dark"] .cartbar .cb-count{color:rgba(247,241,230,.6)}
 html[data-theme="dark"] .btn-accent{color:#fff}
-html[data-theme="dark"] .nav{background:rgba(20,17,16,.94)}
+html[data-theme="dark"] .nav{background:rgba(18,16,14,.94)}
 html[data-theme="dark"] .sheet-card{background:var(--paper)}
 html[data-theme="dark"] .field input,html[data-theme="dark"] .field textarea{background:#1A1614;border-color:#332C26}
 html[data-theme="dark"] .x-btn{background:#241F1B}
@@ -324,6 +324,18 @@ footer{margin-block-start:36px;padding-block:26px 30px;border-top:1px solid var(
   .sheet{align-items:center;justify-items:center}
   .sheet-card{width:580px;max-width:580px;border-radius:var(--r2);max-height:86vh}
 }
+/* ---------- motion: the page arrives as you walk down it ----------
+   Everything here is transform/opacity only, armed by one IntersectionObserver,
+   and each element plays once. With prefers-reduced-motion the html gets no
+   .motion class at all, so nothing is hidden, nothing animates: a static page. */
+html.motion .rv{opacity:0;transform:translate3d(0,18px,0);
+  transition:opacity .62s cubic-bezier(.2,.7,.2,1),transform .62s cubic-bezier(.2,.7,.2,1);
+  transition-delay:calc(var(--i,0) * 55ms)}
+html.motion .rv.in{opacity:1;transform:none}
+html.motion .hero-img{height:118%;inset-block-start:-9%}
+@media (prefers-reduced-motion:reduce){
+  html.motion .rv{opacity:1!important;transform:none!important;transition:none!important}
+}
 /* first-screen motion */
 .reveal{display:block;overflow:hidden;padding-block-end:.08em;margin-block-end:-.08em}
 .reveal-i{display:block;animation:rise .95s cubic-bezier(.19,.9,.2,1) both;animation-delay:.12s}
@@ -375,13 +387,13 @@ footer{margin-block-start:36px;padding-block:26px 30px;border-top:1px solid var(
 
 <main>
   <section id="featured-sec">
-    <div class="sec-head">
+    <div class="sec-head rv">
       <h2 class="display" id="featTitle"></h2>
       <span class="sec-sub" id="featSub"></span>
     </div>
     <div class="feat" id="feat"></div>
   </section>
-  <section class="story">
+  <section class="story rv">
     <span class="eyebrow" id="storyEyebrow"></span>
     <h2 class="display" id="storyTitle"></h2>
     <p class="story-lede" id="storyLede"></p>
@@ -393,7 +405,7 @@ footer{margin-block-start:36px;padding-block:26px 30px;border-top:1px solid var(
     <div class="facts" id="storyFacts"></div>
   </section>
   <div id="sections"></div>
-  <footer>
+  <footer class="rv">
     <div class="foot-brand" id="footBrand"></div>
     <div class="foot-row"><b id="lblAddr"></b><span id="valAddr"></span></div>
     <div class="foot-row"><b id="lblHours"></b><span id="valHours"></span></div>
@@ -621,10 +633,8 @@ function applyMenu(p){
     T.en.storyQuote = p.story.quoteEn || T.en.storyQuote;
   }
   if(p.brand){
-    var r = document.documentElement.style;
-    if(p.brand.accent){ r.setProperty("--accent", p.brand.accent); }
-    if(p.brand.paper){ r.setProperty("--paper", p.brand.paper); }
-    if(p.brand.ink){ r.setProperty("--ink", p.brand.ink); }
+    CFG.brand = p.brand;
+    paintBrand();
     applyMark(p.brand.mark, p.brand.accent);
   }
   /* a shop with no tables takes pickup only: dine-in disappears, the ticket says استلام */
@@ -654,6 +664,9 @@ function applyMark(mark, accent){
   if(apple) apple.parentNode.removeChild(apple);
 }
 var MENU_AT = 0, MENU_STALE = false, CART_OPEN = false;
+/* the first paint staggers in; every repaint after it (a price change, a language
+   switch, a sold-out arriving from the shop) lands instantly, with no flicker */
+var FIRST_PAINT = true;
 
 /* ---------------- the shop's account: trial, paid-until, lapsed ---------------- */
 /* change this line only: where "كلّم المطعم" points */
@@ -939,8 +952,53 @@ function nextOpenText(){
   }
   return fmt((CFG.opens||13)*60);
 }
+/* ---------- the shop's palette, in both themes ----------
+   The brand colours used to be written straight onto --paper/--ink/--accent, which
+   beat the dark stylesheet and left the page cream with dark bars. Now the light
+   theme takes the brand as it is and the dark theme derives a warm dark from the
+   same paper and accent, so the whole page turns, not just the chrome. */
+function hex2rgb(h){
+  h = String(h||"").replace("#","");
+  if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  if(!/^[0-9a-f]{6}$/i.test(h)) return null;
+  return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+}
+function rgb2hex(c){
+  return "#" + c.map(function(v){
+    var x = Math.max(0, Math.min(255, Math.round(v))).toString(16);
+    return x.length === 1 ? "0"+x : x;
+  }).join("");
+}
+/* t is how much of b is mixed into a */
+function mixc(a, b, t){
+  var A = hex2rgb(a) || [0,0,0], B = hex2rgb(b) || [255,255,255];
+  return rgb2hex([A[0]+(B[0]-A[0])*t, A[1]+(B[1]-A[1])*t, A[2]+(B[2]-A[2])*t]);
+}
+function paintBrand(){
+  var b = CFG.brand || {};
+  var accent = b.accent || "#B23A28", paper = b.paper || "#F7F1E6", ink = b.ink || "#17130F";
+  var r = document.documentElement.style;
+  if(S.theme === "dark"){
+    var dp  = mixc(paper, "#000000", 0.93);   /* the paper, gone dark */
+    var dp2 = mixc(paper, "#000000", 0.88);
+    r.setProperty("--paper", dp);
+    r.setProperty("--paper2", dp2);
+    r.setProperty("--ink", mixc(paper, "#FFFFFF", 0.12));
+    r.setProperty("--ink2", mixc(paper, dp, 0.34));
+    r.setProperty("--ink3", mixc(paper, dp, 0.60));
+    r.setProperty("--line", mixc(paper, dp, 0.84));
+    r.setProperty("--accent", mixc(accent, "#FFFFFF", 0.20));
+    r.setProperty("--accent-soft", mixc(accent, dp, 0.74));
+  }else{
+    r.setProperty("--paper", paper);
+    r.setProperty("--ink", ink);
+    r.setProperty("--accent", accent);
+    ["--paper2","--ink2","--ink3","--line","--accent-soft"].forEach(function(k){ r.removeProperty(k); });
+  }
+}
 function applyTheme(){
   document.documentElement.setAttribute("data-theme", S.theme);
+  paintBrand();
   var m = document.querySelector('meta[name="theme-color"]');
   if(m) m.setAttribute("content", S.theme==="dark" ? "#141110" : "#17130F");
   var icon = document.getElementById("themeIcon");
@@ -1002,12 +1060,13 @@ function inCartQty(id){
 
 function paintFeatured(){
   var feat = MENU.filter(function(m){return m.top && !m.hidden;}).slice(0,6);
-  document.getElementById("feat").innerHTML = feat.map(function(m){
-    return '<button class="card" data-open="'+m.id+'">'+
+  document.getElementById("feat").innerHTML = feat.map(function(m, i){
+    return '<button class="card'+(FIRST_PAINT?" rv":"")+'"'+(FIRST_PAINT?' style="--i:'+i+'"':'')+' data-open="'+m.id+'">'+
       '<span class="ph">'+(m.img?'<img loading="lazy" src="'+m.img+'" alt="">':'')+'</span>'+
       '<span class="pad"><h3>'+esc(L(m).n)+'</h3><span class="p">'+lowPriceHTML(m)+'</span></span>'+
     '</button>';
   }).join("");
+  armReveals();
 }
 
 function paintSections(){
@@ -1016,28 +1075,31 @@ function paintSections(){
     var items = MENU.filter(function(m){return m.cat===c.id && !m.hidden;});
     var other = S.lang==="ar" ? c.en : c.ar;
     return '<section id="cat-'+c.id+'">'+
-      '<div class="sec-head"><h2 class="display">'+esc(L(c))+'</h2><span class="sec-sub">'+esc(other)+'</span></div>'+
+      '<div class="sec-head'+(FIRST_PAINT?" rv":"")+'"><h2 class="display">'+esc(L(c))+'</h2><span class="sec-sub">'+esc(other)+'</span></div>'+
       '<div class="hair"></div>'+
-      '<div class="items">'+items.map(function(m){return itemHTML(m);}).join("")+'</div>'+
+      '<div class="items">'+items.map(function(m, i){return itemHTML(m, i);}).join("")+'</div>'+
     '</section>';
   }).join("");
   host.querySelectorAll("[data-plus]").forEach(function(b){
     b.addEventListener("click", function(e){ e.stopPropagation(); quickAdd(b.dataset.plus); });
   });
+  armReveals();
+  FIRST_PAINT = false;
 }
 
-function itemHTML(m){
+function itemHTML(m, idx){
   var q = inCartQty(m.id);
   var tags = [];
   if(m.veg) tags.push('<span class="tag muted">'+t("veg")+'</span>');
   if(m.sold) tags.push('<span class="tag muted">'+t("sold")+'</span>');
   var thumb = m.img ? '<span class="thumb"><img loading="lazy" src="'+m.img+'" alt=""></span>' : '';
-  var cls = "item" + (m.img?" has-ph":"") + (m.sold?" sold":"");
+  var cls = "item" + (m.img?" has-ph":"") + (m.sold?" sold":"") + (FIRST_PAINT ? " rv" : "");
+  var sty = FIRST_PAINT ? ' style="--i:'+Math.min(idx||0, 5)+'"' : "";
   var btn = m.sold ? '' :
     '<button class="'+(q?'qty-badge':'add')+(canOrder()?'':' off')+'" data-plus="'+m.id+'" aria-label="'+esc(t("addToOrder"))+'">'+
       (q ? q : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>')+
     '</button>';
-  return '<div class="'+cls+'">'+
+  return '<div class="'+cls+'"'+sty+'>'+
     thumb+
     '<div class="it-body" data-open="'+m.id+'">'+
       '<div class="it-line"><span class="it-name">'+esc(L(m).n)+'</span><span class="dots"></span>'+
@@ -1704,6 +1766,43 @@ document.getElementById("themeBtn").addEventListener("click", function(){
 });
 document.getElementById("searchBtn").addEventListener("click", openSearch);
 document.getElementById("cbBtn").addEventListener("click", openCart);
+
+/* ---------- reveal on scroll: once per element, never again ---------- */
+var MOTION = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+if(MOTION) document.documentElement.classList.add("motion");
+var rvIO = MOTION ? new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if(!en.isIntersecting) return;
+    en.target.classList.add("in");
+    rvIO.unobserve(en.target);
+  });
+}, {rootMargin:"0px 0px -6% 0px", threshold:0.06}) : null;
+function armReveals(){
+  if(!rvIO) return;
+  document.querySelectorAll(".rv:not(.in)").forEach(function(el){ rvIO.observe(el); });
+}
+/* the hero photo drifts slower than the type over it: transform only, one rAF */
+(function(){
+  if(!MOTION) return;
+  var img = document.getElementById("heroImg");
+  var copy = document.querySelector(".hero-copy");
+  if(!img) return;
+  /* the intro zoom owns the transform until it ends; hand it back afterwards */
+  img.addEventListener("animationend", function(){ img.style.animation = "none"; }, {once:true});
+  var queued = false;
+  function drift(){
+    queued = false;
+    var y = window.scrollY;
+    if(y > window.innerHeight * 1.2) return;
+    img.style.transform = "translate3d(0," + (y * 0.13).toFixed(1) + "px,0)";
+    if(copy) copy.style.opacity = String(Math.max(0, 1 - Math.max(0, y - window.innerHeight * 0.22) / (window.innerHeight * 0.6)));
+  }
+  window.addEventListener("scroll", function(){
+    if(queued) return;
+    queued = true;
+    requestAnimationFrame(drift);
+  }, {passive:true});
+})();
 
 /* scroll spy */
 var io = new IntersectionObserver(function(entries){
