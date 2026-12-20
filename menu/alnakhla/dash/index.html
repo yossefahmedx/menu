@@ -384,7 +384,7 @@ function paintOrders(rows){
   host.innerHTML = open.map(o => {
     const items = (o.items||[]).map(it =>
       '<div class="oi"><span>'+esc(it.nameAr||it.name)+
-        (it.variant ? ' <span style="color:var(--ink3);font-weight:500">('+esc(it.variant)+')</span>' : '')+
+        (it.variant ? ' <span style="color:var(--ink3);font-weight:500">('+esc(it.variantAr||it.variant)+')</span>' : '')+
         '</span><span class="oq">× '+esc(it.qty)+'</span><span class="op">'+money(it.lineTotal!=null?it.lineTotal:((it.unitPrice||0)*it.qty))+'</span></div>').join("");
     return '<div class="row" style="grid-template-columns:1fr;gap:8px">'+
       '<div style="display:flex;align-items:center;gap:10px">'+
