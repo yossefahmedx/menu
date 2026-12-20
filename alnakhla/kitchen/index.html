@@ -142,7 +142,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRe
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, orderBy, limit, onSnapshot }
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-import { initLang } from "../../owner.js";
+import { initLang } from "../../owner.js?v=3";
 
 const SLUG = (new URLSearchParams(location.search).get("s") || "alnakhla").replace(/[^a-z0-9-]/gi,"").toLowerCase();
 
@@ -343,6 +343,7 @@ onAuthStateChanged(auth, async user => {
   const shop = await getDoc(doc(db, "shops", SLUG)).catch(()=>null);
   if(shop && shop.exists() && shop.data().name) $("shopName").textContent = shop.data().name;
   await initLang({shop: doc(db, "shops", SLUG), getDoc, setDoc});
+  $("clock").textContent = clockStr(new Date());
   watch();
 });
 
