@@ -1083,6 +1083,9 @@ function paintSections(){
     b.addEventListener("click", function(e){ e.stopPropagation(); quickAdd(b.dataset.plus); });
   });
   armReveals();
+  /* the sections were just rebuilt, so the scroll spy has to watch the new ones:
+     without this the nav keeps pointing at the first category forever */
+  observeSections();
   FIRST_PAINT = false;
 }
 
