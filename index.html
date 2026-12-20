@@ -390,12 +390,12 @@ var MENU = [
   {id:"kebab", cat:"grill", price:320, top:true,
    img:PX(18330982,"roasted-meat",700),
    ar:{n:"كباب لحم", d:"لحم بلدي مفروم بالتوابل، على الفحم، مع بصل وسماق."},
-   en:{n:"Lamb kebab", d:"Hand-minced beef with spices, charcoal-grilled, with onion and sumac."}},
+   en:{n:"Beef kebab", d:"Hand-minced beef, spiced and grilled over charcoal, with onion and sumac."}},
 
   {id:"chicken", cat:"grill", price:230, top:true,
    img:PX(36850691,"grilled-spatchcock-chicken-over-barbecue-grill",700),
    ar:{n:"فراخ مشوية", d:"نص فرخة متبلة بالزبادي والليمون، على الفحم."},
-   en:{n:"Grilled chicken", d:"Half chicken marinated in yoghurt and lemon, grilled over charcoal."},
+   en:{n:"Grilled chicken", d:"Half a chicken, marinated in yoghurt and lemon, grilled over charcoal."},
    optLabel:{ar:"الحجم", en:"Size"},
    opts:[{id:"half", ar:"نص", en:"Half", add:0},{id:"full", ar:"فرخة كاملة", en:"Whole", add:190}]},
 
@@ -424,7 +424,7 @@ var MENU = [
   {id:"fattoush", cat:"mezze", price:70, top:true, veg:true,
    img:PX(38399725,"colorful-and-fresh-fattoush-salad-close-up",700),
    ar:{n:"فتوش", d:"خضار طازة، رمان، وعيش محمص، بدبس الرمان."},
-   en:{n:"Fattoush", d:"Garden vegetables, pomegranate and toasted bread in pomegranate molasses."}},
+   en:{n:"Fattoush", d:"Tomato, cucumber and purslane with toasted bread, pomegranate and a molasses dressing."}},
 
   {id:"platter", cat:"mezze", price:220,
    img:PX(36355420,"middle-eastern-dessert-platter-with-assorted-sweets",700),
@@ -445,12 +445,12 @@ var MENU = [
 
   {id:"tahina", cat:"mezze", price:45, veg:true,
    ar:{n:"طحينة", d:"طحينة بالليمون والثوم."},
-   en:{n:"Tahini", d:"Tahini with lemon and garlic."}},
+   en:{n:"Tahini", d:"Sesame paste with lemon and garlic."}},
 
   /* --- mains --- */
   {id:"rice", cat:"mains", price:60,
    ar:{n:"رز بالخلطة", d:"رز بالبهارات والمكسرات."},
-   en:{n:"Spiced rice", d:"Rice with mixed spices and nuts."}},
+   en:{n:"Spiced rice", d:"Rice with mixed spice and toasted nuts."}},
 
   {id:"tagine", cat:"mains", price:190,
    ar:{n:"طاجن بامية باللحمة", d:"بامية ولحمة مطهوة في طاجن فخار."},
@@ -458,7 +458,7 @@ var MENU = [
 
   {id:"fries", cat:"mains", price:50, veg:true,
    ar:{n:"بطاطس مقلية", d:"بطاطس مقرمشة بالملح والفلفل."},
-   en:{n:"Fries", d:"Crispy fries with salt and pepper."}},
+   en:{n:"Fries", d:"Crispy, with sea salt."}},
 
   /* --- sweets --- */
   {id:"kunafa", cat:"sweets", price:95, top:true, veg:true,
@@ -478,7 +478,7 @@ var MENU = [
   {id:"lemon", cat:"drinks", price:45, top:true, veg:true,
    img:PX(33107433,"refreshing-glass-of-lemonade-with-fresh-lemons",700),
    ar:{n:"ليمون بالنعناع", d:"ليمون طازج مخفوق بالنعناع."},
-   en:{n:"Lemon & mint", d:"Fresh lemon blended with mint."}},
+   en:{n:"Lemon & mint", d:"Fresh lemon crushed with mint."}},
 
   {id:"tea", cat:"drinks", price:25, veg:true,
    ar:{n:"شاي", d:"شاي مصري بالنعناع الطازج."},
@@ -514,7 +514,7 @@ var T = {
     table:"رقم الترابيزة", tableHint:"مكتوب على الكود اللي على الترابيزة", name:"الاسم", namePh:"اسمك إيه؟",
     notes:"ملاحظات", notesPh:"بدون بصل، حار زيادة…", total:"الإجمالي", send:"أرسل الطلب على واتساب",
     waNote:"هيفتح واتساب برسالة الطلب جاهزة — دوس إرسال وخلاص. مفيش تطبيق تتحمله ولا حساب تعمله.",
-    needName:"اكتب اسمك عشان المطبخ يعرف الطلب لمين", needTable:"اكتب رقم الترابيزة",
+    needName:"اكتب اسمك عشان المطبخ يعرف الطلب لمين", needTable:"اكتب رقم الترابيزة", badTable:"الترابيزة دي مش موجودة — الترابيزات من 1 لـ 12", maxQty:"الحد الأقصى 20 من الصنف الواحد",
     done:"الطلب جاهز", doneSub:"افتح واتساب ودوس إرسال، وهنستلم طلبك على طول.",
     orderNo:"رقم الطلب", openWa:"افتح واتساب", copy:"انسخ الطلب", copied:"تم النسخ", newOrder:"طلب جديد",
     search:"دوّر على صنف", searchPh:"اكتب اسم الصنف…", noResults:"مفيش نتايج",
@@ -538,7 +538,7 @@ var T = {
     table:"Table number", tableHint:"It's printed on the code on your table", name:"Name", namePh:"Your name",
     notes:"Notes", notesPh:"No onion, extra spicy…", total:"Total", send:"Send order on WhatsApp",
     waNote:"WhatsApp opens with your order ready — just tap send. No app to install, no account.",
-    needName:"Add your name so the kitchen knows whose order it is", needTable:"Add your table number",
+    needName:"Add your name so the kitchen knows whose order it is", needTable:"Add your table number", badTable:"That table doesn\u2019t exist — tables run 1 to 12", maxQty:"20 is the most of one dish",
     done:"Order ready", doneSub:"Open WhatsApp and tap send — we'll have it right away.",
     orderNo:"Order", openWa:"Open WhatsApp", copy:"Copy order", copied:"Copied", newOrder:"New order",
     search:"Find a dish", searchPh:"Search the menu…", noResults:"Nothing found",
@@ -563,7 +563,8 @@ var S = {
 if(S.table) S.table = String(parseInt(S.table,10));
 function t(k){ return T[S.lang][k]; }
 function L(o){ return o[S.lang] || o.ar; }
-function money(n){ return n.toLocaleString(S.lang==="ar"?"en-US":"en-US"); }
+/* prices always use Western digits: that is what Egyptian menus print */
+function money(n){ return n.toLocaleString("en-US"); }
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 
 /* ============ STATIC TEXT ============ */
@@ -734,11 +735,16 @@ function quickAdd(id){
   if(m.opts && m.opts.length){ openItem(id); return; }
   addLine(id, [], 1);
 }
+var MAX_QTY = 20;
 function addLine(id, opts, qty){
   var key = id + "|" + opts.slice().sort().join(",");
   var line = S.cart.filter(function(l){return l.key===key;})[0];
-  if(line) line.qty += qty;
-  else S.cart.push({key:key, id:id, opts:opts, qty:qty});
+  if(line){
+    if(line.qty + qty > MAX_QTY){ toast(t("maxQty")); return; }
+    line.qty += qty;
+  } else {
+    S.cart.push({key:key, id:id, opts:opts, qty:Math.min(qty,MAX_QTY)});
+  }
   saveCart(); paintCartBar(); paintSections(); paintFeatured();
   toast(t("addToOrder"));
 }
@@ -797,7 +803,7 @@ function openItem(id){
       };
     });
     sheetCard.querySelector("[data-minus]").onclick = function(){ qty = Math.max(1, qty-1); render(); };
-    sheetCard.querySelector("[data-plus2]").onclick = function(){ qty++; render(); };
+    sheetCard.querySelector("[data-plus2]").onclick = function(){ if(qty>=MAX_QTY){ toast(t("maxQty")); return; } qty++; render(); };
     sheetCard.querySelector("[data-add]").onclick = function(){ addLine(m.id, chosen, qty); closeSheet(); };
   }
   render();
@@ -826,14 +832,14 @@ function openCart(){
         '</div></div>'+
         (S.type==="dinein" ?
         '<div class="field" id="fTable"><label>'+t("table")+'</label><div class="table-row"><input id="inTable" inputmode="numeric" value="'+esc(S.table)+'" placeholder="7"><span class="hint" style="margin:0">'+t("tableHint")+'</span></div><div class="err-msg">'+t("needTable")+'</div></div>' : '')+
-        '<div class="field" id="fName"><label>'+t("name")+'</label><input id="inName" value="'+esc(S.name)+'" placeholder="'+esc(t("namePh"))+'"><div class="err-msg">'+t("needName")+'</div></div>'+
+        '<div class="field" id="fName"><label>'+t("name")+'</label><input id="inName" maxlength="40" value="'+esc(S.name)+'" placeholder="'+esc(t("namePh"))+'"><div class="err-msg">'+t("needName")+'</div></div>'+
         '<div class="field"><label>'+t("notes")+'</label><textarea id="inNotes" placeholder="'+esc(t("notesPh"))+'"></textarea></div>'+
         '<div class="wa-note"><span>↗</span><span>'+t("waNote")+'</span></div>'+
       '</div>'+
       '<div class="sheet-actions"><button class="btn-ink" data-send>'+t("send")+'</button></div>'
     );
     sheetCard.querySelector("[data-close]").onclick = closeSheet;
-    sheetCard.querySelectorAll("[data-inc]").forEach(function(b){ b.onclick=function(){ S.cart[+b.dataset.inc].qty++; saveCart(); paintCartBar(); render(); }; });
+    sheetCard.querySelectorAll("[data-inc]").forEach(function(b){ b.onclick=function(){ var i=+b.dataset.inc; if(S.cart[i].qty>=MAX_QTY){ toast(t("maxQty")); return; } S.cart[i].qty++; saveCart(); paintCartBar(); render(); }; });
     sheetCard.querySelectorAll("[data-dec]").forEach(function(b){ b.onclick=function(){ var i=+b.dataset.dec; S.cart[i].qty--; if(S.cart[i].qty<1) S.cart.splice(i,1); saveCart(); paintCartBar(); paintSections(); if(!cartCount()){closeSheet();} else render(); }; });
     sheetCard.querySelectorAll("[data-type]").forEach(function(b){ b.onclick=function(){ S.type=b.dataset.type; render(); }; });
     sheetCard.querySelector("[data-send]").onclick = submitOrder;
@@ -878,10 +884,13 @@ function submitOrder(){
   var msg = buildMessage("TMP");
   var ok = true;
   var nameField = document.getElementById("fName");
-  if(!msg.name){ nameField.classList.add("err"); ok = false; } else nameField.classList.remove("err");
+  if(!msg.name || msg.name.length>40){ nameField.classList.add("err"); ok = false; } else nameField.classList.remove("err");
   if(S.type==="dinein"){
     var tf = document.getElementById("fTable");
-    if(!msg.table){ tf.classList.add("err"); ok = false; } else tf.classList.remove("err");
+    var n = parseInt(msg.table, 10);
+    if(!msg.table){ tf.classList.add("err"); tf.querySelector(".err-msg").textContent = t("needTable"); ok = false; }
+    else if(!(n >= 1 && n <= CFG.tables)){ tf.classList.add("err"); tf.querySelector(".err-msg").textContent = t("badTable"); ok = false; }
+    else tf.classList.remove("err");
   }
   if(!ok){ sheetCard.scrollTop = sheetCard.scrollHeight; return; }
   S.name = msg.name; localStorage.setItem("nk_name", S.name);
