@@ -126,6 +126,7 @@ function applyLang(){
   document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
   document.body.classList.toggle("lang-en", LANG === "en");
   document.dispatchEvent(new CustomEvent("owner:lang", {detail: LANG}));
+  if(LANG === "en") startTranslating();
 }
 export async function setLang(next){
   LANG = next === "en" ? "en" : "ar";
@@ -133,6 +134,7 @@ export async function setLang(next){
   try{
     if(SHOP && FS && setDocFn) await setDocFn(SHOP, {lang: LANG}, {merge:true});
   }catch(e){}
+  setTimeout(function(){ location.reload(); }, 150);
 }
 /* pages call this once they have firestore ready and a shop document */
 export async function initLang({shop, getDoc, setDoc, dict}){
@@ -159,6 +161,243 @@ function mountLang(){
   host.appendChild(b);
   document.addEventListener("owner:lang", draw);
   draw();
+}
+
+/* ---------- the words ----------
+   One dictionary for the three owner screens, keyed by the Arabic the pages are
+   written in, so a term reads the same on every screen. The English is written as
+   a shop would say it, not as a literal gloss. */
+const EN = {
+  "لوحة المطعم":"Restaurant dashboard",
+  "لوحة الإدارة":"Admin",
+  "شاشة المطبخ":"Kitchen screen",
+  "شاشة المطبخ · النخلة":"Kitchen · Al Nakhla",
+  "الطلبات":"Orders",
+  "المنيو والأسعار":"Menu & prices",
+  "الإدارة":"Admin",
+  "متصل":"Connected",
+  "مش متصل":"Offline",
+  "خروج":"Sign out",
+  "الدخول بحساب Google":"Sign in with Google",
+  "ادخل بحساب المطعم مرة واحدة على الجهاز ده، وبعد كده هتفضل مفتوحة لوحدها.":"Sign in with the restaurant account once on this device. It stays signed in after that.",
+  "الدخول ما تمّش — جرّب تاني":"Sign-in didn't go through - try again",
+  "الحساب ده مش على مطعم":"This account isn't on this restaurant",
+  "الحساب ده مش أدمن.":"This account isn't an admin.",
+
+  "مفيش طلبات مفتوحة دلوقتي. أول ما حد يطلب هتلاقيه هنا على طول.":"No open orders right now. A new one lands here the moment it's placed.",
+  "مفيش طلبات مفتوحة دلوقتي · أول ما طلب يوصل هيظهر هنا بصوت":"No open orders. A new one appears here with a sound.",
+  "الطلبات بتوصل هنا لحظة ما تتطلب. دوس «بدأت» لما تبدأ تحضرها، و«تم التسليم» لما تخرج.":"Orders land here the moment they're placed. Tap Started when you begin, Served when it leaves the pass.",
+  "بدأت":"Started",
+  "خلصت":"Done",
+  "تم التسليم":"Served",
+  "بدأت التحضير":"Started",
+  "ترابيزة":"Table",
+  "دليفري":"Delivery",
+  "استلام":"Pickup",
+  "حساب":"Bill",
+  "ويتر":"Waiter",
+  "تم":"Done",
+  "الاسم":"Name",
+  "ملاحظات":"Notes",
+  "من":"waiting",
+  "لسه واصل":"just in",
+  "من دقيقة":"waiting 1 min",
+  "من دقيقتين":"waiting 2 min",
+  "دقايق":"min",
+  "دقيقة":"min",
+  "د":"min",
+  "آخر طلب وصل قبل":"Last order arrived",
+  "النت وقع — الشاشة مش بتستقبل طلبات":"Connection lost - the screen is not receiving orders",
+  "بنجرّب نوصل تاني لوحدنا":"Reconnecting on our own",
+  "طلب جديد":"New order",
+
+  "صنف واحد":"1 item",
+  "صنفين":"2 items",
+  "أصناف":"items",
+  "صنف":"items",
+  "طلب واحد مفتوح":"1 open order",
+  "طلبين مفتوحين":"2 open orders",
+  "طلبات مفتوحة":"open orders",
+  "طلب مفتوح":"open order",
+  "يوم":"day",
+  "يومين":"2 days",
+  "أيام":"days",
+
+  "الأصناف":"Items",
+  "صنف جديد":"New item",
+  "تعديل الصنف":"Edit item",
+  "الاسم بالعربي":"Name (Arabic)",
+  "السعر":"Price",
+  "الوحدة":"Unit",
+  "الوحدة (لو مخصص)":"Unit (if custom)",
+  "أقل كمية":"Minimum quantity",
+  "الزيادة كل":"Increment",
+  "الوصف بالعربي":"Description (Arabic)",
+  "صورة (لينك)":"Image (link)",
+  "أحجام أو أوزان":"Sizes or weights",
+  "إضافات":"Extras",
+  "السعر اتغير":"Price updated",
+  "الصنف اتقفل":"Item marked sold out",
+  "الصنف رجع":"Item back on",
+  "الصنف اتمسح":"Item deleted",
+  "الصنف اتضاف":"Item added",
+  "الصنف اتعدل":"Item updated",
+  "الاسم والسعر مطلوبين":"Name and price are required",
+  "الترتيب اتغير":"Order updated",
+  "اتحفظ":"Saved",
+  "مش عارف أحفظ — جرّب تاني":"Couldn't save - try again",
+  "خلص":"Sold out",
+  "تعديل":"Edit",
+  "فوق":"Up",
+  "تحت":"Down",
+  "مسح":"Delete",
+  "قطعة":"piece",
+  "كيلو":"kg",
+  "نص كيلو":"½ kg",
+  "ربع كيلو":"¼ kg",
+  "علبة":"box",
+  "كوب":"cup",
+  "صحن":"plate",
+  "مخصص…":"Custom…",
+  "بدون وحدة":"No unit",
+  "صغير":"Small",
+  "الحجم ده خلص":"This size is sold out",
+  "لبن زيادة":"Extra milk",
+
+  "السطر تحت الاسم (عربي)":"Line under the name (Arabic)",
+  "رقم الواتساب (بدون +)":"WhatsApp number (no +)",
+  "عدد الترابيزات (0 = استلام فقط)":"Number of tables (0 = pickup only)",
+  "العملة":"Currency",
+  "وقت التحضير (دقايق)":"Prep time (minutes)",
+  "صورة الغلاف (لينك)":"Cover image (link)",
+  "العنوان":"Address",
+  "لون البراند":"Brand colour",
+  "المارك":"Mark",
+  "إعدادات المطعم اتحفظت":"Restaurant settings saved",
+
+  "الاشتراك شغال لحد":"Active until",
+  "التجربة فاضل فيها":"Trial left",
+  "الاشتراك وقف — الطلبات الجديدة مش بتوصل، والمنيو لسه ظاهر للزبون. كلّم":"Subscription paused - new orders aren't arriving, the menu is still live for guests. Message",
+  "وهنفعّله في نفس اليوم.":"and we'll switch it back on the same day.",
+  "واتساب":"WhatsApp",
+
+  "دوّر بالاسم أو اللينك أو الرقم…":"Search by name, link or number…",
+  "اكتب اللينك وسبب الباقي":"Enter the link and why it's left over",
+  "اكتب لينك المطعم الأول":"Enter the restaurant link first",
+  "مسح الناتج":"Clear the leftovers",
+  "شغال":"Active",
+  "موقوف":"Paused",
+  "بيخلص في 7 أيام":"Renews within 7 days",
+  "مدفوع":"Paid",
+  "تجربة":"Trial",
+  "من غير تواريخ":"No dates",
+  "فاضل":"left:",
+  "شغال لحد":"Active until",
+  "وقف من":"Paused since",
+  "لسه محدش كتب تواريخ":"No dates entered yet",
+  "الإنشاء:":"Created:",
+  "آخر التجربة:":"Last trial:",
+  "مدفوع لحد:":"Paid until:",
+  "+30 يوم":"+30 days",
+  "+14 يوم تجربة":"+14 trial days",
+  "تعديل التواريخ":"Edit dates",
+  "حفظ التواريخ":"Save dates",
+  "تاريخ الإنشاء":"Created on",
+  "حذف المطعم":"Delete restaurant",
+  "متأكد؟ دوس تاني":"Sure? Tap again",
+  "دوس تاني عشان تحذف":"Tap again to delete",
+  "المطعم اتحذف":"Restaurant deleted",
+  "مش عارف أحذف —":"Couldn't delete -",
+  "التواريخ اتحفظت":"Dates saved",
+  "رجعت زي ما كانت":"Put back as it was",
+  "مش عارف أرجّع —":"Couldn't undo -",
+  "اتزادت 14 يوم تجربة":"14 trial days added",
+  "اتسجل شهر مدفوع":"One month recorded as paid",
+  "رجّع":"Undo",
+  "إزاي بيشتغل؟":"How it works",
+  "اقفل الشرح":"Close",
+  "التجربة 14 يوم من يوم الإنشاء، والتحصيل يدوي — مفيش حاجة هنا بتلمس فلوس.":"The trial is 14 days from creation and billing is manual - nothing here touches money.",
+  "التجربة بتبدأ من يوم إنشاء المطعم، وبتخلص بعد":"The trial starts the day the restaurant is created and runs",
+  "من غير أي أيام سماح.":"with no grace days.",
+  "لو مطعم صرف تجربته وهو لسه بيجهّز، دوس":"If a restaurant used up its trial while still setting up, tap",
+  "— الزر ده معمول للحالة دي بالظبط.":"- that button exists for exactly this case.",
+  "فضل:":"Left over:",
+  "اتنضف":"Cleared",
+  "مش عارف أقرا المطاعم —":"Couldn't read the restaurants -",
+  "مش عارف أحفظ —":"Couldn't save -",
+  "خطأ":"Error",
+  "الكود":"Code",
+  "الكود الأول.":"the code first.",
+  "مش عارف أفتح جوجل:":"Couldn't open Google:",
+  "الكود مش موجود.":"That code doesn't exist.",
+  "الكود ده لمطعم تاني.":"That code belongs to another restaurant.",
+  "الكود ده اتستخدم قبل كده.":"That code has already been used.",
+  "الكود انتهت صلاحيته.":"That code has expired.",
+  "مش عارف أربط:":"Couldn't connect:",
+  "مش عارف أحدّث الطلب":"Couldn't update the order"
+};
+
+/* sentences that carry a number inside one text node */
+const PATTERNS = [
+  [/^من (\d+) دقايق$/, "waiting $1 min"],
+  [/^من (\d+) دقيقة$/, "waiting $1 min"],
+  [/^آخر طلب وصل قبل (\d+) دقيقة$/, "Last order arrived $1 min ago"]
+];
+
+function en(text){
+  const raw = text;
+  const trimmed = String(text).trim();
+  if(!trimmed) return raw;
+  let out = null;
+  for(const p of PATTERNS){
+    const m = trimmed.match(p[0]);
+    if(m){ out = p[1].replace(/\$(\d)/g, (_, i) => m[+i]); break; }
+  }
+  if(out == null && Object.prototype.hasOwnProperty.call(EN, trimmed)) out = EN[trimmed];
+  if(out == null) return raw;
+  return raw.replace(trimmed, out);
+}
+
+const ATTRS = ["placeholder", "aria-label", "title"];
+function translateTree(root){
+  if(LANG !== "en" || !root) return;
+  const doc = root.ownerDocument || document;
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  const nodes = [];
+  while(walker.nextNode()) nodes.push(walker.currentNode);
+  for(const n of nodes){
+    const parent = n.parentElement;
+    if(!parent || /^(SCRIPT|STYLE)$/.test(parent.tagName)) continue;
+    const next = en(n.nodeValue);
+    if(next !== n.nodeValue) n.nodeValue = next;
+  }
+  if(root.querySelectorAll){
+    for(const el of root.querySelectorAll("*")){
+      for(const a of ATTRS){
+        const v = el.getAttribute(a);
+        if(v){ const nv = en(v); if(nv !== v) el.setAttribute(a, nv); }
+      }
+    }
+  }
+}
+
+let observer = null;
+function startTranslating(){
+  if(LANG !== "en" || observer || !document.body) return;
+  translateTree(document.body);
+  observer = new MutationObserver(function(muts){
+    for(const m of muts){
+      if(m.type === "childList"){
+        m.addedNodes.forEach(function(n){
+          if(n.nodeType === 1) translateTree(n);
+          else if(n.nodeType === 3){ const v = en(n.nodeValue); if(v !== n.nodeValue) n.nodeValue = v; }
+        });
+      } else if(m.type === "characterData"){
+        const v = en(m.target.nodeValue); if(v !== m.target.nodeValue) m.target.nodeValue = v;
+      }
+    }
+  });
+  observer.observe(document.body, {childList:true, subtree:true, characterData:true});
 }
 
 function start(){
