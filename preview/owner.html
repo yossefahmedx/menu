@@ -113,6 +113,7 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
     <div class="sub" id="shopSub">لوحة المطعم</div>
   </div>
   <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">جارٍ الاتصال</span></div>
+  <a id="adminLink" href="/menu/preview/admin.html" style="display:none;font-size:12px;color:var(--ink3);text-decoration:underline;margin-inline-start:10px">الإدارة</a>
 </header>
 <div id="plan" class="plan" style="display:none"></div>
 
@@ -214,6 +215,8 @@ onAuthStateChanged(auth, async user => {
     return;
   }
   UID = user.uid;
+  const isAdmin = NK_CONF.adminUids.indexOf(user.uid) > -1;
+  $("adminLink").style.display = isAdmin ? "inline" : "none";
   const staff = await getDoc(doc(db, "shops", SLUG, "staff", user.uid)).catch(()=>null);
   if(!staff || !staff.exists()){
     $("gate").style.display = "none";
