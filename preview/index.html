@@ -112,6 +112,8 @@ main{max-width:var(--max);margin-inline:auto;padding-inline:var(--gut)}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:26px 4px}
 .sec-head h2{font-size:30px}
 .sec-sub{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+  html[lang="ar"] .sec-sub,html[lang="ar"] .eyebrow,html[lang="ar"] .opt-label,html[lang="ar"] .field label{
+    letter-spacing:0;text-transform:none}
 .sec-note{color:var(--ink3);font-size:13px;padding-block-end:6px}
 .hair{height:1px;background:var(--line);margin-block-start:14px}
 
@@ -137,7 +139,8 @@ main{max-width:var(--max);margin-inline:auto;padding-inline:var(--gut)}
 .thumb img{width:100%;height:100%;object-fit:cover}
 .it-body{min-width:0;width:100%}
 .it-line{display:flex;align-items:baseline;gap:8px}
-.it-name{font-size:16.5px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it-name{font-size:16.5px;font-weight:600;line-height:1.35;white-space:normal;overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-width:0}
 .it-line .dots{flex:1;border-bottom:1px dotted #C8BAA3;transform:translateY(-4px);min-width:12px}
 .p{display:inline-flex;align-items:baseline;gap:4px;font-weight:600;font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
 .p i{font-style:normal;font-size:11px;color:var(--ink3);font-weight:500}
@@ -1116,9 +1119,9 @@ function paintSections(){
   var host = document.getElementById("sections");
   host.innerHTML = CATS.map(function(c, ci){
     var items = MENU.filter(function(m){return m.cat===c.id && !m.hidden;});
-    var other = S.lang==="ar" ? c.en : c.ar;
     return '<section id="cat-'+c.id+'">'+
-      '<div class="sec-head'+(FIRST_PAINT?" rv":"")+'"><h2 class="display">'+esc(L(c))+'</h2><span class="sec-sub">'+esc(other)+'</span></div>'+
+      '<div class="sec-head'+(FIRST_PAINT?" rv":"")+'"><h2 class="display">'+esc(L(c))+'</h2>'+
+        '<span class="sec-sub">'+esc(countOf(items.length, CNT_DISH))+'</span></div>'+
       '<div class="hair"></div>'+
       '<div class="items">'+items.map(function(m, i){return itemHTML(m, i);}).join("")+'</div>'+
     '</section>';
@@ -1274,6 +1277,15 @@ function lineNames(m, l){
   if(m.variants && m.variants.length){ var v = variantOf(m, vid); if(v) bits.push(L(v)); }
   else if(vid){ var o = (m.opts||[]).filter(function(x){return x.id===vid;})[0]; if(o) bits.push(L(o)); }
   addonsOf(m, l.a).forEach(function(a){ bits.push("+ " + L(a)); });
+  return bits;
+}
+function lineNamesAr(m, l){
+  /* the kitchen ticket speaks the shop's language, never the guest's */
+  var bits = [];
+  var vid = l.v || (l.opts && l.opts[0]) || null;
+  if(m.variants && m.variants.length){ var v = variantOf(m, vid); if(v) bits.push(v.ar || L(v)); }
+  else if(vid){ var o = (m.opts||[]).filter(function(x){return x.id===vid;})[0]; if(o) bits.push(o.ar || L(o)); }
+  addonsOf(m, l.a).forEach(function(a){ bits.push("+ " + (a.ar || L(a))); });
   return bits;
 }
 function fmtQty(q){ return (Math.round(q*100)/100).toString(); }
@@ -1593,7 +1605,9 @@ function submitOrder(){
       var m = MENU.filter(function(x){return x.id===l.id;})[0];
       var bits = lineNames(m, l);
       var up = lineUnitPrice(m, l);
-      return {id:m.id, name:L(m).n, unit: unitOf(m), variant: bits.join(", "),
+      return {id:m.id, name:L(m).n, nameAr:(m.name || L(m).n), unit: unitOf(m),
+              unitAr: (m.unit ? (m.unit.ar || L(m.unit)) : ""),
+              variant: bits.join(", "), variantAr: lineNamesAr(m, l).join(", "),
               qty:l.qty, unitPrice:up, lineTotal:up*l.qty};
     })
   };
