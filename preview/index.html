@@ -2,7 +2,6 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17130F">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20fill%3D%22%23B23A28%22%2F%3E%3Cg%20transform%3D%22translate%280%2C6%29%20translate%28256%2C256%29%20scale%281.06%29%20translate%28-256%2C-256%29%22%3E%3Cpath%20fill%3D%22%23F7F1E6%22%20d%3D%22M278%20234L275%20225L271%20216L267%20207L262%20198L257%20190L252%20182L247%20175L241%20168L235%20161L229%20155L223%20149L216%20143L210%20138L204%20133L198%20128L190%20136L195%20142L198%20148L202%20155L206%20162L209%20169L212%20176L215%20183L218%20191L221%20199L223%20206L226%20214L228%20222L230%20230L232%20238L234%20246Z%22%2F%3E%3Cpath%20fill%3D%22%23F7F1E6%22%20d%3D%22M280%20236L278%20227L277%20218L276%20208L274%20199L273%20190L271%20181L270%20172L269%20164L267%20155L266%20146L265%20138L263%20129L262%20121L262%20113L261%20104L251%20104L249%20112L247%20120L245%20128L243%20137L241%20145L239%20154L237%20163L236%20173L235%20182L234%20191L233%20201L232%20211L232%20220L232%20230L232%20240Z%22%2F%3E%3Cpath%20fill%3D%22%23F7F1E6%22%20d%3D%22M278%20246L280%20238L282%20230L284%20222L286%20214L289%20206L291%20199L294%20191L297%20183L300%20176L303%20169L306%20162L310%20155L314%20148L317%20142L322%20136L314%20128L308%20133L302%20138L296%20143L289%20149L283%20155L277%20161L271%20168L265%20175L260%20182L255%20190L250%20198L245%20207L241%20216L237%20225L234%20234Z%22%2F%3E%3Cpath%20fill%3D%22%23F7F1E6%22%20d%3D%22M269%20237L258%20232L247%20228L236%20225L225%20224L215%20224L204%20225L194%20227L184%20230L174%20235L166%20240L157%20246L149%20253L142%20260L135%20268L128%20277L136%20283L144%20278L152%20273L160%20269L168%20266L176%20263L184%20262L191%20262L198%20262L205%20262L212%20264L218%20266L224%20268L231%20271L237%20275L243%20279Z%22%2F%3E%3Cpath%20fill%3D%22%23F7F1E6%22%20d%3D%22M269%20279L275%20275L281%20271L288%20268L294%20266L300%20264L307%20262L314%20262L321%20262L328%20262L336%20263L344%20266L352%20269L360%20273L368%20278L376%20283L384%20277L377%20268L370%20260L363%20253L355%20246L346%20240L338%20235L328%20230L318%20227L308%20225L297%20224L287%20224L276%20225L265%20228L254%20232L243%20237Z%22%2F%3E%3Cpath%20fill%3D%22%23F7F1E6%22%20d%3D%22M233%20434C238%20384%20242%20318%20248%20260L264%20260C270%20318%20274%20384%20279%20434Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -555,16 +554,55 @@ function applyMenu(p){
   if(p.name) T.ar.brand = p.name;
   if(p.nameEn) T.en.brand = p.nameEn;
   if(p.phone) CFG.wa = p.phone;
-  if(p.tables) CFG.tables = p.tables;
+  if(typeof p.tables === "number") CFG.tables = p.tables;
   if(p.address) T.ar.addrVal = p.address;
   if(p.hours) T.ar.hoursVal = p.hours;
+  if(p.hoursEn) T.en.hoursVal = p.hoursEn;
+  /* every word on this page belongs to the shop, not to Al Nakhla */
+  if(p.kicker){ T.ar.kicker = p.kicker.ar || p.kicker; T.en.kicker = p.kicker.en || p.kicker; }
+  if(p.currency){ T.ar.cur = p.currency; T.en.cur = p.currency; }
+  if(typeof p.eta === "number") CFG.eta = p.eta;
+  if(p.hero) CFG.hero = p.hero;
+  if(p.hoursDays) CFG.hoursDays = p.hoursDays;
+  if(p.story){
+    T.ar.storyEyebrow = p.story.eyebrowAr || T.ar.storyEyebrow;
+    T.ar.storyTitle = p.story.titleAr || T.ar.storyTitle;
+    T.ar.storyLede = p.story.ledeAr || T.ar.storyLede;
+    T.ar.storyQuote = p.story.quoteAr || T.ar.storyQuote;
+    T.en.storyEyebrow = p.story.eyebrowEn || T.en.storyEyebrow;
+    T.en.storyTitle = p.story.titleEn || T.en.storyTitle;
+    T.en.storyLede = p.story.ledeEn || T.en.storyLede;
+    T.en.storyQuote = p.story.quoteEn || T.en.storyQuote;
+  }
   if(p.brand){
     var r = document.documentElement.style;
     if(p.brand.accent){ r.setProperty("--accent", p.brand.accent); }
     if(p.brand.paper){ r.setProperty("--paper", p.brand.paper); }
     if(p.brand.ink){ r.setProperty("--ink", p.brand.ink); }
+    applyMark(p.brand.mark, p.brand.accent);
   }
+  /* a shop with no tables takes pickup only: dine-in disappears, the ticket says استلام */
+  if(CFG.tables === 0 && S.type === "dinein") S.type = "takeaway";
   return true;
+}
+
+/* the shop's own mark: the palm for Al Nakhla, the shop's first letter for everyone
+   else, in the shop's accent — and the icon on the phone's home screen follows it */
+function applyMark(mark, accent){
+  var letter = String(T.ar.brand || "?").trim().charAt(0);
+  var acc = accent || "#B23A28";
+  var head = document.querySelector(".brand-chip .mark svg");
+  if(!mark || mark === "palm"){
+    if(head) head.innerHTML = '<use href="#mk"/>';
+    return;
+  }
+  var glyph = '<text x="256" y="336" text-anchor="middle" font-family="Amiri,serif" font-weight="700" font-size="310" fill="#F7F1E6">'+letter+'</text>';
+  if(head) head.innerHTML = glyph;
+  var fav = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="'+acc+'"/>'+glyph+'</svg>';
+  var link = document.querySelector('link[rel="icon"]');
+  if(link) link.href = "data:image/svg+xml," + encodeURIComponent(fav);
+  var apple = document.querySelector('link[rel="apple-touch-icon"]');
+  if(apple) apple.parentNode.removeChild(apple);
 }
 function cachedMenu(){
   try{
@@ -710,8 +748,20 @@ var STORY_IMG1 = "https://images.pexels.com/photos/37164095/pexels-photo-3716409
 var STORY_IMG2 = "https://images.pexels.com/photos/36355420/pexels-photo-36355420/free-photo-of-middle-eastern-dessert-platter-with-assorted-sweets.jpeg?auto=compress&cs=tinysrgb&w=700";
 
 function isOpenNow(){
-  var h = new Date().getHours();
-  return (h >= CFG.opens || h < CFG.closes);
+  var now = new Date();
+  var d = now.getDay();
+  var mins = now.getHours()*60 + now.getMinutes();
+  /* hoursDays: {"0":[480,1380], ...} open and close in minutes past midnight, per weekday.
+     a close below the open means the shop works past midnight. */
+  if(CFG.hoursDays && CFG.hoursDays[d] !== undefined){
+    var h = CFG.hoursDays[d];
+    if(!h || (h[0] === 0 && h[1] === 0)) return false;
+    var open = h[0], close = h[1];
+    if(close > open) return mins >= open && mins < close;
+    return mins >= open || mins < close;
+  }
+  var hour = now.getHours();
+  return (hour >= CFG.opens || hour < CFG.closes);
 }
 function paintOpen(){
   var el = document.getElementById("openLine");
@@ -933,8 +983,9 @@ function openCart(){
       '<div class="sheet-body">'+rows+
         '<div class="totals"><span>'+t("total")+'</span><span class="big">'+money(cartTotal())+' <span style="font-size:12px;color:var(--ink3)">'+t("cur")+'</span></span></div>'+
         '<div class="opt-group"><div class="opt-label">'+t("orderType")+'</div><div class="seg">'+
-          '<button data-type="dinein" class="'+(S.type==="dinein"?"on":"")+'">'+t("dinein")+'</button>'+
-          '<button data-type="takeaway" class="'+(S.type==="takeaway"?"on":"")+'">'+t("takeaway")+'</button>'+
+          (CFG.tables > 0 ? '<button data-type="dinein" class="'+(S.type==="dinein"?"on":"")+'">'+t("dinein")+'</button>' : '')+
+          '<button data-type="takeaway" class="'+(S.type==="takeaway"?"on":"")+'">'+
+            (CFG.tables === 0 ? (S.lang==="ar"?"استلام":"Pickup") : t("takeaway"))+'</button>'+
         '</div></div>'+
         (S.type==="dinein" ?
         '<div class="field" id="fTable"><label>'+t("table")+'</label><div class="table-row"><input id="inTable" inputmode="numeric" value="'+esc(S.table)+'" placeholder="7"><span class="hint" style="margin:0">'+t("tableHint")+'</span></div><div class="err-msg">'+t("needTable")+'</div></div>' : '')+
@@ -1029,8 +1080,8 @@ function localOrders(){
 function etaMinutes(){
   var day = serviceDay(Date.now());
   var open = localOrders().filter(function(o){ return o.day === day && o.status !== "done"; }).length;
-  var eta = 10 + open * 4;
-  return Math.min(eta, 45);
+  var eta = (CFG.eta || 10) + open * 4;
+  return Math.min(eta, 60);
 }
 function nextNo(day){
   var max = 0;
@@ -1072,7 +1123,7 @@ function buildMessage(no, ts){
   lines.push((ar?"أوردر رقم ":"Order ") + no + " · " + whenStr(ts, ar));
   lines.push("");
   if(S.type==="dinein") lines.push((ar?"ترابيزة ":"Table ") + table + (ar?" · داخل المطعم":" · Dine in"));
-  else lines.push(ar?"تيك أواي":"Takeaway");
+  else lines.push(CFG.tables === 0 ? (ar?"استلام من المطعم":"Pickup") : (ar?"تيك أواي":"Takeaway"));
   lines.push((ar?"الاسم: ":"Name: ") + name);
   lines.push("");
   S.cart.forEach(function(l){
