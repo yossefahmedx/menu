@@ -148,6 +148,7 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
   </div>
   <div class="wrap" id="tab-orders">
     <div class="hint">الطلبات بتوصل هنا لحظة ما تتطلب. دوس «بدأت» لما تبدأ تحضرها، و«تم التسليم» لما تخرج.</div>
+    <div class="ordcount" id="ordCount"></div>
     <div id="orders"></div>
   </div>
   <div class="wrap" id="tab-menu" style="display:none">
@@ -410,7 +411,7 @@ function paintMenu(){
   host.innerHTML = cats.map(c => {
     const items = (MENU.items||[]).filter(m => m.cat === c.id);
     return '<div class="cat"><h2 class="display">'+esc(c.ar)+'</h2>'+
-             '<span class="count">'+items.length+' صنف</span></div>'+
+             '<span class="count">'+countOf(items.length, CNT_DISH)+'</span></div>'+
       items.map(m => rowHTML(m)).join("") +
       '<button class="additem" data-add="'+c.id+'">+ ضيف صنف في '+esc(c.ar)+'</button>';
   }).join("");
@@ -691,6 +692,18 @@ document.querySelectorAll(".tab").forEach(t => {
 /* ---------------- helpers ---------------- */
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function money(n){ return (n||0).toLocaleString("en-US"); }
+/* Arabic counts take three shapes; a number glued to a plural noun is not Arabic:
+   صنف واحد · صنفين · ٣ أصناف · ١١ صنف (digits through the arNum above) */
+function countOf(n, f){
+  n = Number(n) || 0;
+  if(n === 1) return f.one;
+  if(n === 2) return f.two;
+  if(n >= 3 && n <= 10) return arNum(n) + " " + f.few;
+  return arNum(n) + " " + f.many;
+}
+var CNT_DISH = {one:"صنف واحد", two:"صنفين", few:"أصناف", many:"صنف"};
+var CNT_OPEN = {one:"طلب واحد مفتوح", two:"طلبين مفتوحين", few:"طلبات مفتوحة", many:"طلب مفتوح"};
+
 function timeStr(ts){
   try{
     const d = new Date(ts);
