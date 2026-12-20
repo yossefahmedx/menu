@@ -369,6 +369,7 @@ footer{margin-block-start:36px;padding-block:26px 30px;border-top:1px solid var(
 
 /* ============ CONFIG — change these two lines for a new restaurant ============ */
 var CFG = {
+  live: null,   /* set to {key,api} when the orders backend is live */
   wa: "201067121687",                       // restaurant WhatsApp number, international, no +
   hero: "https://images.pexels.com/photos/30307766/pexels-photo-30307766/free-photo-of-traditional-middle-eastern-feast-with-kebabs.jpeg?auto=compress&cs=tinysrgb&w=1100",
   tables: 12
@@ -506,6 +507,16 @@ var MENU = [
    ar:{n:"بيبسي", d:"مثلجة."},
    en:{n:"Soft drink", d:"Served chilled."}}
 ];
+
+/* owner overrides from the dashboard (same device / demo mode) */
+try{
+  var __so = JSON.parse(localStorage.getItem("nk_soldout") || "{}");
+  var __pr = JSON.parse(localStorage.getItem("nk_prices") || "{}");
+  MENU.forEach(function(m){
+    if(__so[m.id]) m.sold = true;
+    if(__pr[m.id]) m.price = __pr[m.id];
+  });
+}catch(e){}
 
 var T = {
   ar:{
@@ -848,6 +859,43 @@ function openCart(){
   render();
 }
 
+/* ============ ORDER → OWNER DASHBOARD ============ */
+function queueLocal(order){
+  try{
+    var q = JSON.parse(localStorage.getItem("nk_queue") || "[]");
+    q.push(order);
+    localStorage.setItem("nk_queue", JSON.stringify(q.slice(-30)));
+  }catch(e){}
+}
+function pushOrder(order){
+  if(CFG.live){
+    fetch(CFG.live.api + "/orders?key=" + CFG.live.key, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({fields:{
+        payload:{stringValue: JSON.stringify(order)},
+        ts:{integerValue: String(order.ts)},
+        status:{stringValue: "new"}
+      }})
+    }).then(function(r){ if(!r.ok) throw 0; }).catch(function(){ queueLocal(order); });
+    return;
+  }
+  try{
+    var list = JSON.parse(localStorage.getItem("nk_orders_v1") || "[]");
+    list.unshift(order);
+    localStorage.setItem("nk_orders_v1", JSON.stringify(list.slice(0,200)));
+    try{ new BroadcastChannel("nk_orders").postMessage({t:"new", code:order.code}); }catch(e){}
+  }catch(e){ queueLocal(order); }
+}
+function flushQueue(){
+  if(!CFG.live) return;
+  var q = [];
+  try{ q = JSON.parse(localStorage.getItem("nk_queue") || "[]"); }catch(e){}
+  if(!q.length) return;
+  localStorage.setItem("nk_queue", "[]");
+  q.forEach(pushOrder);
+}
+
 /* ============ ORDER ============ */
 function orderCode(){
   var c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "";
@@ -898,6 +946,19 @@ function submitOrder(){
   if(S.type==="dinein"){ S.table = msg.table; }
   var code = orderCode();
   var built = buildMessage(code);
+  var notesEl2 = document.getElementById("inNotes");
+  pushOrder({
+    code: code, ts: Date.now(), type: S.type, table: (S.type==="dinein" ? msg.table : ""),
+    name: msg.name, notes: (notesEl2 ? notesEl2.value.trim() : ""), lang: S.lang,
+    total: cartTotal(), status: "new",
+    items: S.cart.map(function(l){
+      var m = MENU.filter(function(x){return x.id===l.id;})[0];
+      var chosen = (m.opts||[]).filter(function(o){ return l.opts.indexOf(o.id)>-1; });
+      var add = chosen.reduce(function(s,o){ return s+(o.add||0); },0);
+      return {id:m.id, name:L(m).n, qty:l.qty, price:m.price+add,
+              opts: chosen.map(function(o){ return L(o) + (o.add ? " +"+o.add : ""); })};
+    })
+  });
   var url = "https://wa.me/" + CFG.wa + "?text=" + encodeURIComponent(built.text);
   showConfirm(code, url, built.text);
   window.open(url, "_blank");
@@ -1005,7 +1066,7 @@ function observeSections(){
 
 if(/[?&]lang=en/.test(location.search)) S.lang = "en";
 applyTheme();
-paintAll(); observeSections();
+paintAll(); observeSections(); flushQueue();
 setActive("grill");
 /* deep links for demos: #cart, #item, #search */
 if(location.hash==="#cart") setTimeout(openCart,250);
