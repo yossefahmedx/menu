@@ -170,6 +170,9 @@ function mountLang(){
 const EN = {
   "لوحة المطعم":"Restaurant dashboard",
   "لوحة الإدارة":"Admin",
+  "المطاعم · التجربة والاشتراك":"Restaurants · Trial & billing",
+  "امسح الباقي":"Clear the rest",
+  "واتساب":"WhatsApp",
   "شاشة المطبخ":"Kitchen screen",
   "شاشة المطبخ · النخلة":"Kitchen · Al Nakhla",
   "الطلبات":"Orders",
