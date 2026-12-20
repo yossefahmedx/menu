@@ -54,7 +54,8 @@
   .chip.active{background:rgba(63,122,75,.14);color:#2f5c39}
   .chip.lapsed{background:rgba(178,58,40,.14);color:var(--accent)}
   .chip.none{background:rgba(23,19,15,.06);color:var(--ink3)}
-  .meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--ink2)}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--ink2)}
+  .meta span + span::before{content:"·";margin-inline-end:10px;opacity:.5}
   .meta b{font-weight:600;color:var(--ink)}
   .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .hint{font-size:12px;color:var(--ink3);margin-top:8px}
