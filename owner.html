@@ -60,6 +60,9 @@ main{padding:12px var(--gut) 0;display:flex;flex-direction:column;gap:12px}
 .token .lab{font-size:10px;letter-spacing:.04em;opacity:.75;line-height:1;margin-bottom:2px}
 .token .big{font-size:26px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .token .take{font-size:12px;font-weight:700;line-height:1.15;text-align:center;padding:0 4px}
+.ono{display:flex;align-items:baseline;gap:6px;margin-top:5px}
+.ono .hash{font-size:11px;color:var(--ink3)}
+.ono b{font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .who{font-size:16px;font-weight:600;color:var(--ink);line-height:1.25}
 .meta{font-size:11.5px;color:var(--ink3);letter-spacing:.1em;margin-top:3px}
 .ago{margin-inline-start:auto;text-align:end;white-space:nowrap}
@@ -226,6 +229,20 @@ var S = {
 function priceOf(m){ return S.prices[m.id] != null ? S.prices[m.id] : m.price; }
 function isSoldOut(id){ return !!S.soldout[id]; }
 
+var SHIFT_START = 2;
+function serviceDay(ts){
+  var d = new Date(ts);
+  d.setHours(d.getHours() - SHIFT_START);
+  return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2);
+}
+function whenStr(ts){
+  var d = new Date(ts);
+  var h = d.getHours(), mi = d.getMinutes();
+  var ap = h < 12 ? "ص" : "م";
+  var h12 = h % 12; if(h12 === 0) h12 = 12;
+  return d.getDate() + "/" + (d.getMonth()+1) + " · " + h12 + ":" + ("0"+mi).slice(-2) + " " + ap;
+}
+function uidOf(o){ return o.uid || ((o.day || serviceDay(o.ts)) + "-" + (o.no != null ? o.no : o.code)); }
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function money(n){ return Number(n).toLocaleString("en-US"); }
 function ago(ts){
@@ -249,7 +266,7 @@ function demoWrite(list){
 }
 function demoSetStatus(id, status){
   var list = demoRead();
-  list.forEach(function(o){ if(o.code===id) o.status = status; });
+  list.forEach(function(o){ if(uidOf(o)===id) o.status = status; });
   demoWrite(list);
   load();
 }
@@ -336,7 +353,7 @@ function setStatus(o, status){
   o.status = status;
   paint();
   if(CFG.live && o.docId){ liveSetStatus(o.docId, status).catch(function(){ setOnline(false); }); }
-  else { demoSetStatus(o.code, status); }
+  else { demoSetStatus(uidOf(o), status); }
 }
 
 function orderHTML(o){
@@ -349,14 +366,15 @@ function orderHTML(o){
   var token = o.type === "takeaway"
     ? '<div class="token"><span class="take">تيك<br>أواي</span></div>'
     : '<div class="token"><span class="lab">ترابيزة</span><span class="big">'+esc(o.table)+'</span></div>';
-  return '<article class="order '+cls+'" data-code="'+esc(o.code)+'">'+
+  var num = (o.no != null ? o.no : o.code);
+  return '<article class="order '+cls+'" data-uid="'+esc(uidOf(o))+'">'+
     '<div class="otop">'+
       token+
       '<div>'+
         '<div class="who">'+esc(o.name||"")+(o.status==="new"?'<span class="flag">جديد</span>':'')+'</div>'+
-        '<div class="meta">#'+esc(o.code)+'</div>'+
+        '<div class="ono"><span class="hash">أوردر</span><b class="num">'+esc(num)+'</b></div>'+
+        '<div class="meta"><span dir="ltr">'+whenStr(o.ts)+'</span></div>'+
       '</div>'+
-      '<div class="ago"><b>'+ago(o.ts)+'</b></div>'+
     '</div>'+
     '<ul class="items">'+lines+'</ul>'+
     (o.notes ? '<div class="note">ملاحظة: '+esc(o.notes)+'</div>' : '')+
@@ -386,16 +404,16 @@ function paint(){
   document.getElementById("empty").classList.toggle("on", list.length === 0);
 
   document.querySelectorAll(".order").forEach(function(el){
-    var code = el.dataset.code;
+    var uid = el.dataset.uid;
     el.querySelectorAll("[data-act]").forEach(function(b){
       b.onclick = function(){
-        var o = S.orders.filter(function(x){ return x.code === code; })[0];
+        var o = S.orders.filter(function(x){ return uidOf(x) === uid; })[0];
         if(o) setStatus(o, b.dataset.act);
       };
     });
   });
 
-  var codes = news.map(function(o){ return o.code; }).join(",");
+  var codes = news.map(function(o){ return uidOf(o); }).join(",");
   if(lastCodes !== null && codes.length > lastCodes.length && codes !== lastCodes) beep();
   lastCodes = codes;
 }
@@ -484,15 +502,16 @@ window.addEventListener("storage", function(e){ if(e.key === "nk_orders_v1" && !
   if(CFG.live) return;
   if(localStorage.getItem("nk_orders_v1")) return;
   var now = Date.now();
+  var today = serviceDay(now);
   demoWrite([
-    {code:"K4T9", ts:now-1000*95, type:"dinein", table:"7", name:"محمود", total:1120,
+    {code:"2", no:2, day:today, uid:today+"-2", ts:now-1000*95, type:"dinein", table:"7", name:"محمود", total:1120,
      items:[{qty:1,name:"مشاوي مشكلة",price:480,opts:["لشخصين"]},
             {qty:2,name:"كباب لحم",price:320}],
      notes:"من غير بصل", status:"new"},
-    {code:"P2P9", ts:now-1000*260, type:"takeaway", table:"", name:"سارة", total:545,
+    {code:"1", no:1, day:today, uid:today+"-1", ts:now-1000*260, type:"takeaway", table:"", name:"سارة", total:545,
      items:[{qty:1,name:"فراخ مشوية",price:420,opts:["فرخة كاملة"]}],
      notes:"", status:"cooking"},
-    {code:"J423", ts:now-1000*900, type:"dinein", table:"3", name:"أحمد", total:390,
+    {code:"0", no:0, day:today, uid:today+"-0", ts:now-1000*900, type:"dinein", table:"3", name:"أحمد", total:390,
      items:[{qty:1,name:"كفتة",price:260},{qty:1,name:"أرز",price:130}],
      notes:"", status:"done"}
   ]);

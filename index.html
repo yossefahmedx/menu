@@ -906,13 +906,53 @@ function flushQueue(){
   q.forEach(pushOrder);
 }
 
+/* ============ ORDER NUMBER (per service day) ============ */
+/* The restaurant closes at 02:00, so a service day runs 02:00 → 02:00.
+   An order at 1:30am belongs to the night that started the afternoon before. */
+var SHIFT_START = 2;
+function serviceDay(ts){
+  var d = new Date(ts);
+  d.setHours(d.getHours() - SHIFT_START);
+  return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2);
+}
+function whenStr(ts, ar){
+  var d = new Date(ts);
+  var h = d.getHours(), mi = d.getMinutes();
+  var ap = ar ? (h < 12 ? "ص" : "م") : (h < 12 ? "AM" : "PM");
+  var h12 = h % 12; if(h12 === 0) h12 = 12;
+  return d.getDate() + "/" + (d.getMonth()+1) + " · " + h12 + ":" + ("0"+mi).slice(-2) + " " + ap;
+}
+function localOrders(){
+  try{ return JSON.parse(localStorage.getItem("nk_orders_v1") || "[]"); }catch(e){ return []; }
+}
+function nextNo(day){
+  var max = 0;
+  localOrders().forEach(function(o){ if(o.day === day && (+o.no > max)) max = +o.no; });
+  return max + 1;
+}
+/* Live: the number comes from an atomic counter document per service day,
+   so two tables ordering in the same second never get the same number. */
+function allocateNumber(day){
+  return guestAuth().then(function(tok){
+    return fetch(CFG.live.api + ":commit", {
+      method:"POST",
+      headers:{"Content-Type":"application/json", Authorization:"Bearer " + tok},
+      body: JSON.stringify({writes:[{transform:{
+        document: CFG.live.api + "/counters/day-" + day,
+        fieldTransforms:[{fieldPath:"seq", increment:{integerValue:"1"}}]
+      }}]})
+    });
+  }).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(d){ return parseInt(d.writeResults[0].transformResults[0].integerValue, 10); });
+}
+
 /* ============ ORDER ============ */
 function orderCode(){
   var c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "";
   for(var i=0;i<4;i++) s += c[Math.floor(Math.random()*c.length)];
   return s;
 }
-function buildMessage(code){
+function buildMessage(no, ts){
   var nameEl = document.getElementById("inName");
   var notesEl = document.getElementById("inNotes");
   var tableEl = document.getElementById("inTable");
@@ -922,7 +962,7 @@ function buildMessage(code){
   var ar = S.lang==="ar";
   var lines = [];
   lines.push(ar ? "طلب جديد · النخلة" : "New order · Al Nakhla");
-  lines.push((ar?"رقم الطلب: #":"Order: #") + code);
+  lines.push((ar?"أوردر رقم ":"Order ") + no + " · " + whenStr(ts, ar));
   lines.push("");
   if(S.type==="dinein") lines.push((ar?"ترابيزة ":"Table ") + table + (ar?" · داخل المطعم":" · Dine in"));
   else lines.push(ar?"تيك أواي":"Takeaway");
@@ -940,7 +980,7 @@ function buildMessage(code){
   return {text:lines.join("\n"), name:name, table:table};
 }
 function submitOrder(){
-  var msg = buildMessage("TMP");
+  var msg = buildMessage(0, Date.now());
   var ok = true;
   var nameField = document.getElementById("fName");
   if(!msg.name || msg.name.length>40){ nameField.classList.add("err"); ok = false; } else nameField.classList.remove("err");
@@ -954,11 +994,11 @@ function submitOrder(){
   if(!ok){ sheetCard.scrollTop = sheetCard.scrollHeight; return; }
   S.name = msg.name; localStorage.setItem("nk_name", S.name);
   if(S.type==="dinein"){ S.table = msg.table; }
-  var code = orderCode();
-  var built = buildMessage(code);
+  var ts = Date.now();
+  var day = serviceDay(ts);
   var notesEl2 = document.getElementById("inNotes");
-  pushOrder({
-    code: code, ts: Date.now(), type: S.type, table: (S.type==="dinein" ? msg.table : ""),
+  var order = {
+    ts: ts, day: day, type: S.type, table: (S.type==="dinein" ? msg.table : ""),
     name: msg.name, notes: (notesEl2 ? notesEl2.value.trim() : ""), lang: S.lang,
     total: cartTotal(), status: "new",
     items: S.cart.map(function(l){
@@ -968,19 +1008,41 @@ function submitOrder(){
       return {id:m.id, name:L(m).n, qty:l.qty, price:m.price+add,
               opts: chosen.map(function(o){ return L(o) + (o.add ? " +"+o.add : ""); })};
     })
-  });
+  };
+  if(CFG.live){
+    /* the tab is opened here, before any await, so the phone does not block it */
+    var prewin = null;
+    try{ prewin = window.open("", "_blank"); }catch(e){}
+    allocateNumber(day).then(function(no){
+      finishOrder(order, no, prewin);
+    }).catch(function(){
+      if(prewin){ try{ prewin.close(); }catch(e){} }
+      order.pendingNumber = true;
+      finishOrder(order, nextNo(day), null);
+    });
+    return;
+  }
+  finishOrder(order, nextNo(day), null);
+}
+function finishOrder(order, no, prewin){
+  order.no = no;
+  order.code = String(no);
+  order.uid = order.day + "-" + no;
+  var built = buildMessage(no, order.ts);
+  pushOrder(order);
   var url = "https://wa.me/" + CFG.wa + "?text=" + encodeURIComponent(built.text);
-  showConfirm(code, url, built.text);
-  window.open(url, "_blank");
+  showConfirm(no, url, built.text);
+  if(prewin){ try{ prewin.location.href = url; }catch(e){ window.open(url, "_blank"); } }
+  else window.open(url, "_blank");
   S.cart = []; saveCart(); paintCartBar(); paintSections(); paintFeatured();
 }
-function showConfirm(code, url, text){
+function showConfirm(no, url, text){
   var c = document.getElementById("confirm");
   c.innerHTML =
     '<div class="tick"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>'+
     '<h2 class="display">'+t("done")+'</h2>'+
     '<p>'+t("doneSub")+'</p>'+
-    '<div class="order-no">'+t("orderNo")+' #'+code+'</div>'+
+    '<div class="order-no">'+t("orderNo")+' '+no+'</div>'+
     '<div class="confirm-actions">'+
       '<button class="btn-ink" id="openWa">'+t("openWa")+'</button>'+
       '<button class="btn-ghost" id="copyBtn">'+t("copy")+'</button>'+
