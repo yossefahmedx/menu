@@ -97,7 +97,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, setPersistence, browserLocalPersistence }
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, setDoc }
+import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc }
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 /* change these two lines only: who can run this page, and the number the shops are told to call */
@@ -185,6 +185,7 @@ function paint(){
         '<label>تاريخ الإنشاء<input type="date" id="c-'+esc(s.slug)+'" value="'+dateVal(+s.createdAt||0)+'"></label>'+
         '<label>مدفوع لحد<input type="date" id="p-'+esc(s.slug)+'" value="'+dateVal(+s.paidUntil||0)+'"></label>'+
         '<button class="btn ink small" data-savedates="'+esc(s.slug)+'">حفظ التواريخ</button>'+
+        '<button class="btn ghost small" data-del="'+esc(s.slug)+'" style="color:#8f2c1f;border-color:rgba(178,58,40,.35)">حذف المطعم</button>'+
       '</div>'+
     '</div>';
   }).join("");
@@ -196,6 +197,7 @@ function paint(){
     box.style.display = box.style.display === "none" ? "flex" : "none";
   });
   $("list").querySelectorAll("[data-savedates]").forEach(b => b.onclick = () => saveDates(b.dataset.savedates));
+  $("list").querySelectorAll("[data-del]").forEach(b => b.onclick = () => removeShop(b.dataset.del));
 }
 
 /* +30 days continues from the later of "today" and the current paid-until, so nobody
@@ -235,6 +237,25 @@ async function saveDates(slug){
     s.createdAt = created; s.paidUntil = paid;
     paint(); flash("التواريخ اتحفظت");
   }catch(e){ flash("مش عارف أحفظ — " + (e && e.code ? e.code : "خطأ")); }
+}
+
+/* deleting a shop is for a restaurant that really left. It asks for the slug typed
+   by hand, then removes the shop document and everything under it. */
+async function removeShop(slug){
+  const s = SHOPS.find(x => x.slug === slug);
+  if(!s) return;
+  const typed = window.prompt("اكتب لينك المطعم (" + slug + ") عشان تحذفه نهائيًا:", "");
+  if(typed !== slug){ flash("الحذف اتلغى"); return; }
+  try{
+    const subs = ["menu", "orders", "staff", "counters", "calls", "ratings"];
+    for(const sub of subs){
+      const snap = await getDocs(collection(db, "shops", slug, sub));
+      for(const d of snap.docs){ await deleteDoc(doc(db, "shops", slug, sub, d.id)); }
+    }
+    await deleteDoc(doc(db, "shops", slug));
+    SHOPS = SHOPS.filter(x => x.slug !== slug);
+    paint(); flash("المطعم اتحذف");
+  }catch(e){ flash("مش عارف أحذف — " + (e && e.code ? e.code : "خطأ")); }
 }
 
 async function load(){
