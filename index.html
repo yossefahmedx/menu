@@ -573,7 +573,7 @@ var S = {
   lang: localStorage.getItem("nk_lang") || "ar",
   cart: JSON.parse(localStorage.getItem("nk_cart") || "[]"),
   name: localStorage.getItem("nk_name") || "",
-  table: (new URLSearchParams(location.search).get("table") || "").replace(/[^\d]/g,""),
+  table: (function(q){ return (q.get("table") || q.get("t") || "").replace(/[^\d]/g,""); })(new URLSearchParams(location.search)),
   type: "dinein",
   theme: localStorage.getItem("nk_theme") || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
 };

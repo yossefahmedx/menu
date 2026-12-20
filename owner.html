@@ -124,10 +124,45 @@ main{padding:12px var(--gut) 0;display:flex;flex-direction:column;gap:12px}
   @keyframes pop{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
 }
 </style>
+<style>
+.gate{position:fixed;inset:0;z-index:90;background:var(--paper);display:none;align-items:center;justify-content:center;padding:24px}
+.gate.on{display:flex}
+.gatecard{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 22px 20px}
+.gmark{width:52px;height:52px;border-radius:14px;background:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.gmark svg{width:32px;height:32px;fill:#F7F1E6}
+.gatecard h1{font-size:24px;margin:0 0 6px;font-weight:600}
+.gatecard p{color:var(--ink3);font-size:14px;margin:0 0 20px}
+.glab{display:block;font-size:13px;color:var(--ink2);margin:12px 0 6px}
+.gatecard input{width:100%;height:50px;border:1px solid var(--line);border-radius:12px;background:var(--paper);
+  font:inherit;font-size:16px;padding:0 14px;color:var(--ink);outline:none}
+.gatecard input:focus{border-color:var(--accent)}
+.gerr{color:var(--accent);font-size:13px;min-height:18px;margin-top:10px}
+#gGo{width:100%;height:52px;border:0;border-radius:12px;background:var(--ink);color:var(--paper);
+  font:inherit;font-size:16px;font-weight:600;margin-top:6px;cursor:pointer}
+#gGo:disabled{opacity:.55}
+.gnote{text-align:center;color:var(--ink3);font-size:12px;margin-top:14px}
+.outbtn{background:none;border:1px solid var(--line);border-radius:10px;color:var(--ink3);
+  font:inherit;font-size:12px;padding:6px 10px;cursor:pointer;display:none}
+body.live .outbtn{display:inline-block}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mk" viewBox="0 0 512 512"><rect width="512" height="512" fill="#B23A28"/><g transform="translate(0,6) translate(256,256) scale(1.06) translate(-256,-256)"><path fill="#F7F1E6" d="M278 234L275 225L271 216L267 207L262 198L257 190L252 182L247 175L241 168L235 161L229 155L223 149L216 143L210 138L204 133L198 128L190 136L195 142L198 148L202 155L206 162L209 169L212 176L215 183L218 191L221 199L223 206L226 214L228 222L230 230L232 238L234 246Z"/><path fill="#F7F1E6" d="M280 236L278 227L277 218L276 208L274 199L273 190L271 181L270 172L269 164L267 155L266 146L265 138L263 129L262 121L262 113L261 104L251 104L249 112L247 120L245 128L243 137L241 145L239 154L237 163L236 173L235 182L234 191L233 201L232 211L232 220L232 230L232 240Z"/><path fill="#F7F1E6" d="M278 246L280 238L282 230L284 222L286 214L289 206L291 199L294 191L297 183L300 176L303 169L306 162L310 155L314 148L317 142L322 136L314 128L308 133L302 138L296 143L289 149L283 155L277 161L271 168L265 175L260 182L255 190L250 198L245 207L241 216L237 225L234 234Z"/><path fill="#F7F1E6" d="M269 237L258 232L247 228L236 225L225 224L215 224L204 225L194 227L184 230L174 235L166 240L157 246L149 253L142 260L135 268L128 277L136 283L144 278L152 273L160 269L168 266L176 263L184 262L191 262L198 262L205 262L212 264L218 266L224 268L231 271L237 275L243 279Z"/><path fill="#F7F1E6" d="M269 279L275 275L281 271L288 268L294 266L300 264L307 262L314 262L321 262L328 262L336 263L344 266L352 269L360 273L368 278L376 283L384 277L377 268L370 260L363 253L355 246L346 240L338 235L328 230L318 227L308 225L297 224L287 224L276 225L265 228L254 232L243 237Z"/><path fill="#F7F1E6" d="M233 434C238 384 242 318 248 260L264 260C270 318 274 384 279 434Z"/></g></symbol></svg>
 
+<div class="gate" id="gate">
+  <div class="gatecard">
+    <div class="gmark"><svg viewBox="0 0 512 512"><use href="#mk"/></svg></div>
+    <h1>لوحة النخلة</h1>
+    <p>دخول المالك. الإيميل والباسورد بتوعك.</p>
+    <label class="glab">الإيميل</label>
+    <input id="gEmail" type="email" inputmode="email" dir="ltr" autocomplete="username" placeholder="owner@example.com">
+    <label class="glab">الباسورد</label>
+    <input id="gPass" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••">
+    <div class="gerr" id="gErr"></div>
+    <button id="gGo">دخول</button>
+    <div class="gnote">الطلبات والمنيو على حسابك انت بس.</div>
+  </div>
+</div>
 <header>
   <div class="hrow">
     <span class="mark"><svg viewBox="0 0 512 512"><use href="#mk"/></svg></span>
@@ -135,7 +170,7 @@ main{padding:12px var(--gut) 0;display:flex;flex-direction:column;gap:12px}
       <div class="brand">النخلة</div>
       <div class="sub">لوحة الطلبات · الدقي</div>
     </div>
-    <div class="status" id="status"><span class="dot"></span><span id="statusTxt">متصل</span></div>
+    <button class="outbtn" id="outBtn">خروج</button><div class="status" id="status"><span class="dot"></span><span id="statusTxt">متصل</span></div>
   </div>
 </header>
 
@@ -219,15 +254,35 @@ function demoSetStatus(id, status){
   load();
 }
 
-var LT = { tok:null, exp:0 };
+var LT = { tok:null, exp:0, refresh:null, email:null };
+try{ var saved = JSON.parse(sessionStorage.getItem("nk_sess")||"null"); if(saved) LT = saved; }catch(e){}
+function sessSave(){ try{ sessionStorage.setItem("nk_sess", JSON.stringify(LT)); }catch(e){} }
+function sessClear(){ LT = {tok:null,exp:0,refresh:null,email:null}; try{ sessionStorage.removeItem("nk_sess"); }catch(e){} }
+async function signIn(email, pass){
+  var r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+CFG.live.key,
+    {method:"POST", headers:{"Content-Type":"application/json"},
+     body: JSON.stringify({email:email, password:pass, returnSecureToken:true})});
+  var d = await r.json();
+  if(!r.ok){
+    var m = (d.error && d.error.message) || "FAILED";
+    throw new Error(m);
+  }
+  LT = { tok:d.idToken, exp:Date.now()+(parseInt(d.expiresIn,10)-60)*1000, refresh:d.refreshToken, email:d.email };
+  sessSave(); return LT.tok;
+}
+async function refreshTok(){
+  if(!LT.refresh) throw new Error("NO_SESSION");
+  var r = await fetch("https://securetoken.googleapis.com/v1/token?key="+CFG.live.key,
+    {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
+     body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(LT.refresh)});
+  var d = await r.json();
+  if(!r.ok) throw new Error("NO_SESSION");
+  LT.tok = d.id_token; LT.exp = Date.now()+(parseInt(d.expires_in,10)-60)*1000;
+  LT.refresh = d.refresh_token || LT.refresh; sessSave(); return LT.tok;
+}
 async function liveAuth(){
   if(LT.tok && Date.now() < LT.exp) return LT.tok;
-  var r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+CFG.live.key,
-    {method:"POST", headers:{"Content-Type":"application/json"}, body:'{"returnSecureToken":true}'});
-  if(!r.ok) throw new Error("auth");
-  var d = await r.json();
-  LT.tok = d.idToken; LT.exp = Date.now() + (parseInt(d.expiresIn,10)-60)*1000;
-  return LT.tok;
+  return refreshTok();
 }
 async function liveList(){
   var tok = await liveAuth();
@@ -258,12 +313,13 @@ async function liveSetStatus(docId, status){
 }
 
 async function load(){
+  if(CFG.live && !LT.refresh && !LT.tok){ gateOpen(true); setOnline(false); return; }
   if(CFG.live){
     try{ S.orders = await liveList(); setOnline(true); }
     catch(e){ setOnline(false); }
   } else {
     S.orders = demoRead();
-    setOnline(navigator.onLine);
+    setOnline(false);
   }
   paint();
 }
@@ -419,7 +475,7 @@ document.getElementById("soundBtn").onclick = function(){
 };
 document.getElementById("soundBtn").classList.toggle("off", !S.sound);
 
-window.addEventListener("online", function(){ setOnline(true); load(); });
+window.addEventListener("online", function(){ if(CFG.live) setOnline(true); load(); });
 window.addEventListener("offline", function(){ setOnline(false); });
 if(bus) bus.onmessage = function(){ if(!CFG.live) load(); };
 window.addEventListener("storage", function(e){ if(e.key === "nk_orders_v1" && !CFG.live) load(); });
@@ -448,6 +504,48 @@ setInterval(function(){
     if(o) el.querySelector(".ago b").textContent = ago(o.ts);
   });
 }, 15000);
+
+/* ---- owner gate ---- */
+function gateOpen(on){ document.getElementById("gate").classList.toggle("on", !!on); }
+function gateMsg(code){
+  var map = {
+    "EMAIL_NOT_FOUND":"الإيميل مش موجود",
+    "INVALID_PASSWORD":"الباسورد غلط",
+    "INVALID_LOGIN_CREDENTIALS":"الإيميل أو الباسورد غلط",
+    "INVALID_EMAIL":"الإيميل مش صح",
+    "TOO_MANY_ATTEMPTS_TRY_LATER":"محاولات كتير، استنى شوية",
+    "USER_DISABLED":"الحساب مقفول",
+    "MISSING_PASSWORD":"اكتب الباسورد"
+  };
+  return map[code] || "مش عارفين ندخلك. جرب تاني.";
+}
+async function doSignIn(){
+  var e = document.getElementById("gEmail").value.trim();
+  var pw = document.getElementById("gPass").value;
+  var err = document.getElementById("gErr"), btn = document.getElementById("gGo");
+  err.textContent = "";
+  if(!e || !pw){ err.textContent = "اكتب الإيميل والباسورد"; return; }
+  btn.disabled = true; btn.textContent = "بيدخل…";
+  try{
+    await signIn(e, pw);
+    gateOpen(false);
+    document.getElementById("gPass").value = "";
+    await load();
+  }catch(ex){
+    err.textContent = gateMsg(String(ex.message||""));
+  }finally{
+    btn.disabled = false; btn.textContent = "دخول";
+  }
+}
+document.getElementById("gGo").onclick = doSignIn;
+document.getElementById("gPass").addEventListener("keydown", function(ev){ if(ev.key === "Enter") doSignIn(); });
+document.getElementById("gEmail").addEventListener("keydown", function(ev){ if(ev.key === "Enter") document.getElementById("gPass").focus(); });
+document.getElementById("outBtn").onclick = function(){ sessClear(); location.reload(); };
+
+if(CFG.live){
+  document.body.classList.add("live");
+  if(!LT.refresh){ gateOpen(true); }
+}
 
 load();
 setInterval(load, CFG.live ? 5000 : 8000);
