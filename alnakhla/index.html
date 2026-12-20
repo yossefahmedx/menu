@@ -1277,6 +1277,15 @@ function lineNames(m, l){
   addonsOf(m, l.a).forEach(function(a){ bits.push("+ " + L(a)); });
   return bits;
 }
+function lineNamesAr(m, l){
+  /* the kitchen ticket speaks the shop's language, never the guest's */
+  var bits = [];
+  var vid = l.v || (l.opts && l.opts[0]) || null;
+  if(m.variants && m.variants.length){ var v = variantOf(m, vid); if(v) bits.push(v.ar || L(v)); }
+  else if(vid){ var o = (m.opts||[]).filter(function(x){return x.id===vid;})[0]; if(o) bits.push(o.ar || L(o)); }
+  addonsOf(m, l.a).forEach(function(a){ bits.push("+ " + (a.ar || L(a))); });
+  return bits;
+}
 function fmtQty(q){ return (Math.round(q*100)/100).toString(); }
 
 function openItem(id){
@@ -1594,7 +1603,9 @@ function submitOrder(){
       var m = MENU.filter(function(x){return x.id===l.id;})[0];
       var bits = lineNames(m, l);
       var up = lineUnitPrice(m, l);
-      return {id:m.id, name:L(m).n, unit: unitOf(m), variant: bits.join(", "),
+      return {id:m.id, name:L(m).n, nameAr:(m.name || L(m).n), unit: unitOf(m),
+              unitAr: (m.unit ? (m.unit.ar || L(m.unit)) : ""),
+              variant: bits.join(", "), variantAr: lineNamesAr(m, l).join(", "),
               qty:l.qty, unitPrice:up, lineTotal:up*l.qty};
     })
   };
