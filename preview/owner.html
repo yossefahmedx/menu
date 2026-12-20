@@ -437,7 +437,12 @@ function openItemSheet(item, catId){
       '<div class="cat"><h2 class="display" style="font-size:18px">إضافات</h2><span class="count">'+addons.length+'</span></div>'+
       addons.map(addRow).join("")+
       '<button class="additem" id="addAdd">+ ضيف إضافة</button>'+
-      '<div style="display:flex;gap:10px;margin-top:16px">'+
+      '<div class="field"><label>استقبال الطلبات وانا مقفول</label>'+
+      '<label style="display:flex;align-items:center;gap:10px;font-size:14px">'+
+        '<input type="checkbox" id="sAcceptClosed"'+((MENU.acceptClosed)?" checked":"")+'>'+
+        '<span>استقبل طلبات برضه لو المطعم مقفول</span></label>'+
+      '<div class="hint">مقفول افتراضيًا: الزبون بيشوف إنك قافل ومش بيبعت طلب.</div></div>'+
+    '<div style="display:flex;gap:10px;margin-top:16px">'+
         '<button class="btn ghost" id="cancelItem">إلغاء</button>'+
         '<button class="btn ink" id="saveItem">حفظ</button>'+
       '</div>';
@@ -566,6 +571,7 @@ function openShopSheet(){
     MENU.hero = $("sHero").value.trim();
     MENU.address = $("sAddr").value.trim();
     MENU.brand = Object.assign({}, MENU.brand, {accent:$("sAccent").value.trim(), mark:$("sMark").value});
+    MENU.acceptClosed = $("sAcceptClosed").checked;
     try{
       await setDoc(shopRef, {
         name: MENU.name, nameEn: MENU.nameEn, phone: MENU.phone, address: MENU.address,

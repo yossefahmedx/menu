@@ -227,6 +227,12 @@ footer{margin-block-start:36px;padding-block:26px 30px;border-top:1px solid var(
 
 /* cart lines */
 .line{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.line.bad h3{text-decoration:line-through;opacity:.55}
+.line.bad .sub{color:var(--accent)}
+.ghost-btn{background:none;border:1px solid var(--line);border-radius:var(--r);padding:9px 12px;font:inherit;font-size:13px;color:var(--accent)}
+.cart-note{font-size:12.5px;color:var(--ink3);padding:10px 0 0}
+.cart-note.closed{color:var(--accent);font-weight:600}
+.btn-ink[disabled]{opacity:.45;pointer-events:none}
 .line h3{font-size:14.5px;font-weight:600}
 .line .sub{font-size:12px;color:var(--ink3)}
 .line .amt{font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
@@ -564,6 +570,7 @@ function applyMenu(p){
   if(typeof p.eta === "number") CFG.eta = p.eta;
   if(p.hero) CFG.hero = p.hero;
   if(p.hoursDays) CFG.hoursDays = p.hoursDays;
+  CFG.acceptClosed = !!p.acceptClosed;
   if(p.story){
     T.ar.storyEyebrow = p.story.eyebrowAr || T.ar.storyEyebrow;
     T.ar.storyTitle = p.story.titleAr || T.ar.storyTitle;
@@ -607,7 +614,7 @@ function applyMark(mark, accent){
   var apple = document.querySelector('link[rel="apple-touch-icon"]');
   if(apple) apple.parentNode.removeChild(apple);
 }
-var MENU_AT = 0, MENU_STALE = false;
+var MENU_AT = 0, MENU_STALE = false, CART_OPEN = false;
 function cachedMenu(){
   try{
     var raw = localStorage.getItem("nk_menu_" + CFG.slug);
@@ -637,6 +644,7 @@ function loadMenu(){
         try{ localStorage.removeItem("nk_menu_fail_" + CFG.slug); }catch(e){}
         MENU_AT = Date.now(); MENU_STALE = false;
         paintMenuParts();
+        if(CART_OPEN && S.cart.length) openCart();
       })
       .catch(function(err){
         MENU_STALE = true;
@@ -680,6 +688,8 @@ var T = {
     storyQuote:"«الفحم مش بس بيشوي، بيحكي.»", storyBy:"— عم سيد، على الشواية من أول يوم",
     fact1:"سنة على نفس الفحم", fact2:"كيلو لحمة كل يوم", fact3:"أجيال على نفس التتبيلة",
     closed:"مقفول دلوقتي · بيفتح ١ الظهر", openShort:"مفتوح دلوقتي", closedShort:"مقفول",
+    goneSold:"خلصت — شيلها", goneVariant:"الحجم ده مش موجود — شيلها", goneDeleted:"الصنف اتشال من المنيو — شيلها",
+    removeIt:"شيلها", closedBlock:"الطلبات مقفولة دلوقتي — بنفتح", sendClosed:"مقفول دلوقتي، مش بنستقبل طلبات", fixCart:"فيه صنف خلص — شيله الأول", excluded:"الأصناف اللي خلصت مش محسوبة في الإجمالي",
     qWaiter:"نادي الويتر", qBill:"الحساب", calledWaiter:"الويتر جاي", calledBill:"الحساب جاي",
     eta:"جاهز في حوالي", etaUnit:"دقيقة", min:"د"
   },
@@ -706,6 +716,8 @@ var T = {
     storyQuote:"“Charcoal doesn't just grill — it tells the story.”", storyBy:"— Uncle Sayed, on the grill since day one",
     fact1:"years on the same charcoal", fact2:"kg of local meat a day", fact3:"generations on one marinade",
     closed:"Closed now · opens 1 pm", openShort:"Open now", closedShort:"Closed",
+    goneSold:"sold out — remove it", goneVariant:"that size is gone — remove it", goneDeleted:"no longer on the menu — remove it",
+    removeIt:"Remove", closedBlock:"Orders are closed right now — we open", sendClosed:"We are closed, orders are off", fixCart:"One dish sold out — remove it first", excluded:"Sold-out dishes are not counted in the total",
     qWaiter:"Call waiter", qBill:"The bill", calledWaiter:"Waiter is coming", calledBill:"Bill is coming",
     eta:"Ready in about", etaUnit:"min", min:"min"
   }
@@ -805,6 +817,24 @@ function paintOpen(){
   dot.style.background = open ? "#6FBF73" : "#E0A03A";
   dot.style.boxShadow = open ? "0 0 0 4px rgba(111,191,115,.18)" : "0 0 0 4px rgba(224,160,58,.18)";
 }
+/* closed hours block ordering unless the shop switched that off */
+function canOrder(){ return isOpenNow() || !!CFG.acceptClosed; }
+function nextOpenText(){
+  var now = new Date(), mins = now.getHours()*60 + now.getMinutes();
+  function fmt(m){
+    var d = new Date(); d.setHours(Math.floor(m/60)%24, m%60, 0, 0);
+    return d.toLocaleTimeString(S.lang==="en" ? "en-GB" : "ar-EG", {hour:"numeric", minute:"2-digit"});
+  }
+  if(CFG.hoursDays){
+    for(var k=0;k<8;k++){
+      var day=(now.getDay()+k)%7, h=CFG.hoursDays[day];
+      if(!h || (h[0]===0 && h[1]===0)) continue;
+      if(k===0 && mins < h[0]) return fmt(h[0]);
+      if(k>0) return fmt(h[0]);
+    }
+  }
+  return fmt((CFG.opens||13)*60);
+}
 function applyTheme(){
   document.documentElement.setAttribute("data-theme", S.theme);
   var m = document.querySelector('meta[name="theme-color"]');
@@ -897,11 +927,25 @@ function itemHTML(m){
 
 /* ============ CART ============ */
 function saveCart(){ localStorage.setItem("nk_cart", JSON.stringify(S.cart)); }
+/* a line is checked against the live menu every time the cart is painted, not only
+   when it was added: a dish can sell out, be deleted, or lose the size chosen while
+   it sits in someone's cart */
+function lineIssue(l){
+  var m = MENU.filter(function(x){return x.id===l.id;})[0];
+  if(!m) return {kind:"gone", name:l.name || l.id};
+  if(m.sold) return {kind:"sold", name:L(m).n};
+  if(l.v && m.variants && m.variants.length){
+    var still = m.variants.filter(function(v){return v.id===l.v;})[0];
+    if(!still) return {kind:"variant", name:L(m).n};
+  }
+  return null;
+}
+function cartIssues(){ return S.cart.filter(function(l){return !!lineIssue(l);}).length; }
 function cartCount(){ return S.cart.reduce(function(a,l){return a+l.qty;},0); }
 function cartTotal(){
   return S.cart.reduce(function(a,l){
     var m = MENU.filter(function(x){return x.id===l.id;})[0];
-    if(!m) return a;
+    if(!m || lineIssue(l)) return a;
     return a + lineUnitPrice(m, l) * l.qty;
   },0);
 }
@@ -913,6 +957,7 @@ function quickAdd(id){
 }
 var MAX_QTY = 20;
 function addLine(id, variant, addons, qty){
+  if(!canOrder()){ toast(t("closedBlock") + " " + nextOpenText()); return; }
   addons = addons || [];
   var key = id + "|" + (variant||"") + "|" + addons.slice().sort().join(",");
   var line = S.cart.filter(function(l){return l.key===key;})[0];
@@ -942,6 +987,7 @@ function openSheet(html){
   sheetCard.scrollTop = 0;
 }
 function closeSheet(){
+  CART_OPEN = false;
   sheet.classList.remove("open");
   document.body.style.overflow = "";
 }
@@ -1078,10 +1124,18 @@ function openItem(id){
 }
 
 function openCart(){
+  CART_OPEN = true;
   if(!cartCount()){ toast(t("empty")); return; }
   function render(){
     var rows = S.cart.map(function(l, i){
       var m = MENU.filter(function(x){return x.id===l.id;})[0];
+      var bad = lineIssue(l);
+      if(bad){
+        var why = bad.kind==="sold" ? t("goneSold") : (bad.kind==="variant" ? t("goneVariant") : t("goneDeleted"));
+        return '<div class="line bad"><div><h3>'+esc(bad.name)+'</h3>'+
+          '<div class="sub">'+esc(why)+'</div></div>'+
+          '<div class="line-tools"><button class="ghost-btn" data-rm="'+i+'">'+t("removeIt")+'</button></div></div>';
+      }
       var unitPrice = lineUnitPrice(m, l);
       var bits = lineNames(m, l);
       var u = unitOf(m);
@@ -1094,6 +1148,7 @@ function openCart(){
     openSheet(
       '<div class="sheet-head"><h2 class="display">'+t("cart")+'</h2><button class="x-btn" data-close>✕</button></div>'+
       '<div class="sheet-body">'+rows+
+        (cartIssues() ? '<div class="cart-note">'+t("excluded")+'</div>' : '')+
         '<div class="totals"><span>'+t("total")+'</span><span class="big">'+money(cartTotal())+' <span style="font-size:12px;color:var(--ink3)">'+t("cur")+'</span></span></div>'+
         '<div class="opt-group"><div class="opt-label">'+t("orderType")+'</div><div class="seg">'+
           (CFG.tables > 0 ? '<button data-type="dinein" class="'+(S.type==="dinein"?"on":"")+'">'+t("dinein")+'</button>' : '')+
@@ -1106,7 +1161,9 @@ function openCart(){
         '<div class="field"><label>'+t("notes")+'</label><textarea id="inNotes" placeholder="'+esc(t("notesPh"))+'"></textarea></div>'+
         '<div class="wa-note"><span>↗</span><span>'+t("waNote")+'</span></div>'+
       '</div>'+
-      '<div class="sheet-actions"><button class="btn-ink" data-send>'+t("send")+'</button></div>'
+      '<div class="sheet-actions">'+
+        (!canOrder() ? '<div class="cart-note closed">'+t("closedBlock")+' '+esc(nextOpenText())+'</div>' : '')+
+        '<button class="btn-ink" data-send'+((!canOrder() || cartIssues()) ? ' disabled' : '')+'>'+t("send")+'</button></div>'
     );
     sheetCard.querySelector("[data-close]").onclick = closeSheet;
     sheetCard.querySelectorAll("[data-inc]").forEach(function(b){ b.onclick=function(){
@@ -1121,6 +1178,10 @@ function openCart(){
       if(S.cart[i].qty < mn - 0.0001) S.cart.splice(i,1);
       saveCart(); paintCartBar(); paintSections(); if(!cartCount()){closeSheet();} else render(); }; });
     sheetCard.querySelectorAll("[data-type]").forEach(function(b){ b.onclick=function(){ S.type=b.dataset.type; render(); }; });
+    sheetCard.querySelectorAll("[data-rm]").forEach(function(b){ b.onclick=function(){
+      S.cart.splice(+b.dataset.rm,1); saveCart(); paintCartBar(); paintSections(); paintFeatured();
+      if(!S.cart.length){ closeSheet(); return; }
+      render(); }; });
     sheetCard.querySelector("[data-send]").onclick = submitOrder;
   }
   render();
@@ -1264,6 +1325,8 @@ function buildMessage(no, ts){
   return {text:lines.join("\n"), name:name, table:table};
 }
 function submitOrder(){
+  if(!canOrder()){ toast(t("sendClosed")); return; }
+  if(cartIssues()){ toast(t("fixCart")); if(S.cart.length) openCart(); return; }
   var msg = buildMessage(0, Date.now());
   var ok = true;
   var nameField = document.getElementById("fName");
