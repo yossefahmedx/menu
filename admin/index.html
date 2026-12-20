@@ -127,7 +127,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRe
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import { getFirestore, collection, getDocs, doc, getDoc, setDoc, deleteDoc }
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-import { initLang } from "../owner.js?v=3";
+import { initLang } from "../owner.js?v=4";
 
 /* change these two lines only: who can run this page, and the number the shops are told to call */
 const NK_CONF = { support: "201067121687", adminUids: ["ZWOrQpMZNLYaRsZSiQdkPTFyBS53"] };
@@ -158,7 +158,8 @@ function waPretty(n){
   else { for(let i=0;i<rest.length;i+=3) out.push(rest.slice(i,i+3)); }
   return "+" + cc + " " + out.join(" ");
 }
-function dateStr(ms){ if(!ms) return "—"; try{ return new Date(ms).toLocaleDateString("ar-EG-u-nu-latn", {day:"numeric", month:"long", year:"numeric"}); }catch(e){ return "—"; } }
+function X(ar,en){ return document.documentElement.lang === "en" ? en : ar; }
+function dateStr(ms){ if(!ms) return "—"; try{ return new Date(ms).toLocaleDateString(X("ar-EG-u-nu-latn","en-GB"), {day:"numeric", month:"long", year:"numeric"}); }catch(e){ return "—"; } }
 function dateVal(ms){ if(!ms) return ""; try{ const d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }catch(e){ return ""; } }
 function fromDateInput(v){ if(!v) return 0; const p = v.split("-").map(Number); return new Date(p[0], p[1]-1, p[2], 0, 0, 0, 0).getTime(); }
 
@@ -202,34 +203,34 @@ function paint(){
     '<span class="soon">بيخلص في 7 أيام <b>'+soon.length+'</b></span>';
   $("empty").style.display = rows.length ? "none" : "block";
   $("list").innerHTML = rows.map(({s, L}) => {
-    const chip = L.status === "active" ? '<span class="chip active">مدفوع</span>'
-      : L.status === "trial" ? '<span class="chip trial">تجربة</span>'
-      : L.status === "lapsed" ? '<span class="chip lapsed">موقوف</span>'
-      : '<span class="chip none">من غير تواريخ</span>';
-    const left = L.status === "trial" ? ('فاضل <b>' + L.left + '</b> يوم')
-      : L.status === "active" ? ('شغال لحد <b>' + dateStr(L.until) + '</b>')
-      : L.status === "lapsed" ? ('وقف من <b>' + dateStr(L.until) + '</b>')
-      : 'لسه محدش كتب تواريخ';
+    const chip = L.status === "active" ? '<span class="chip active">'+X("مدفوع","Paid")+'</span>'
+      : L.status === "trial" ? '<span class="chip trial">'+X("تجربة","Trial")+'</span>'
+      : L.status === "lapsed" ? '<span class="chip lapsed">'+X("موقوف","Paused")+'</span>'
+      : '<span class="chip none">'+X("من غير تواريخ","No dates")+'</span>';
+    const left = L.status === "trial" ? X('فاضل <b>' + L.left + '</b> يوم', '<b>' + L.left + '</b> days left')
+      : L.status === "active" ? X('شغال لحد <b>' + dateStr(L.until) + '</b>', 'Running until <b>' + dateStr(L.until) + '</b>')
+      : L.status === "lapsed" ? X('وقف من <b>' + dateStr(L.until) + '</b>', 'Stopped on <b>' + dateStr(L.until) + '</b>')
+      : X('لسه محدش كتب تواريخ','No dates set yet');
     return '<div class="shop">'+
       '<div class="top"><span class="nm">'+esc(s.name || s.slug)+'</span>'+
         '<span class="slug">'+esc(s.slug||"")+'</span>'+chip+'</div>'+
       '<div class="meta">'+
-        '<span>الإنشاء: <b>'+dateStr(+s.createdAt||0)+'</b></span>'+
-        '<span>آخر التجربة: <b>'+dateStr(L.trialEnd)+'</b></span>'+
-        '<span>مدفوع لحد: <b>'+dateStr(L.paidUntil)+'</b></span>'+
+        '<span>'+X("الإنشاء: ","Created: ")+'<b>'+dateStr(+s.createdAt||0)+'</b></span>'+
+        '<span>'+X("آخر التجربة: ","Last trial: ")+'<b>'+dateStr(L.trialEnd)+'</b></span>'+
+        '<span>'+X("مدفوع لحد: ","Paid until: ")+'<b>'+dateStr(L.paidUntil)+'</b></span>'+
         '<span>'+left+'</span>'+
-        (s.phone ? '<span>واتساب: <b dir="ltr">'+esc(waPretty(s.phone))+'</b></span>' : '')+
+        (s.phone ? '<span>'+X("واتساب: ","WhatsApp: ")+'<b dir="ltr">'+esc(waPretty(s.phone))+'</b></span>' : '')+
       '</div>'+
       '<div class="acts">'+
-        '<button class="btn ink small" data-add30="'+esc(s.slug)+'">+30 يوم</button>'+
-        '<button class="btn ghost small" data-add14="'+esc(s.slug)+'">+14 يوم تجربة</button>'+
-        '<button class="btn ghost small" data-dates="'+esc(s.slug)+'">تعديل التواريخ</button>'+
-        (s.phone ? '<a class="btn ghost small" href="https://wa.me/'+esc(s.phone)+'" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">واتساب</a>' : '')+
+        '<button class="btn ink small" data-add30="'+esc(s.slug)+'">'+X("+30 يوم","+30 days")+'</button>'+
+        '<button class="btn ghost small" data-add14="'+esc(s.slug)+'">'+X("+14 يوم تجربة","+14 trial days")+'</button>'+
+        '<button class="btn ghost small" data-dates="'+esc(s.slug)+'">'+X("تعديل التواريخ","Edit dates")+'</button>'+
+        (s.phone ? '<a class="btn ghost small" href="https://wa.me/'+esc(s.phone)+'" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">'+X("واتساب","WhatsApp")+'</a>' : '')+
       '</div>'+
       '<div class="edit" id="ed-'+esc(s.slug)+'" style="display:none">'+
         '<label>تاريخ الإنشاء<input type="date" id="c-'+esc(s.slug)+'" value="'+dateVal(+s.createdAt||0)+'"></label>'+
         '<label>مدفوع لحد<input type="date" id="p-'+esc(s.slug)+'" value="'+dateVal(+s.paidUntil||0)+'"></label>'+
-        '<button class="btn ink small" data-savedates="'+esc(s.slug)+'">حفظ التواريخ</button>'+
+        '<button class="btn ink small" data-savedates="'+esc(s.slug)+'">'+X("حفظ التواريخ","Save dates")+'</button>'+
         '<button class="btn ghost small" data-del="'+esc(s.slug)+'" style="color:var(--accent);border-color:rgba(178,58,40,.35)">'+(s._arm ? "متأكد؟ دوس تاني" : "حذف المطعم")+'</button>'+
       '</div>'+
     '</div>';
