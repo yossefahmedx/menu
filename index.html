@@ -8,7 +8,7 @@
 <meta name="description" content="قائمة طعام مطعم النخلة — مشاوي على الفحم ومقبلات. اطلب من ترابيزتك والطلب يوصل على واتساب.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317130F'/%3E%3Ctext x='32' y='45' font-family='serif' font-size='38' fill='%23F7F1E6' text-anchor='middle'%3E%D9%86%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -26,6 +26,30 @@
   --max:620px;
 }
 *{box-sizing:border-box}
+html[data-theme="dark"]{
+  --paper:#141110; --paper2:#1E1A17; --ink:#F6EEE2; --ink2:#C6B9A8; --ink3:#8D8072;
+  --line:#312A24; --accent:#D0553A; --accent-soft:#3B211A;
+}
+html[lang="en"] .display{font-family:'Cormorant Garamond','Amiri',serif;font-weight:600;letter-spacing:0}
+html[data-theme="dark"] .thumb img,
+html[data-theme="dark"] .card .ph img,
+html[data-theme="dark"] .sheet-img{filter:brightness(.93) saturate(1.04) contrast(1.03)}
+html[data-theme="dark"] .hero::after{background:linear-gradient(180deg,rgba(8,6,5,.66) 0%,rgba(8,6,5,.18) 26%,rgba(8,6,5,.18) 44%,rgba(10,8,7,.6) 72%,rgba(12,10,9,.96) 100%)}
+html[data-theme="dark"] .card{border-color:#2B2520}
+html[data-theme="dark"] .tag{color:#F0A18C}
+html[data-theme="dark"] .tag.muted{background:#241F1B;color:#A3968A}
+html[data-theme="dark"] .add{border-color:#3A322B}
+html[data-theme="dark"] .brand-chip .mark{background:#F6EEE2;color:#141110}
+html[data-theme="dark"] .cartbar{background:#F6EEE2;color:#141110}
+html[data-theme="dark"] .cartbar .cb-count{color:rgba(20,17,16,.62)}
+html[data-theme="dark"] .btn-accent{color:#fff}
+html[data-theme="dark"] .nav{background:rgba(20,17,16,.94)}
+html[data-theme="dark"] .sheet-card{background:var(--paper)}
+html[data-theme="dark"] .field input,html[data-theme="dark"] .field textarea{background:#1A1614;border-color:#332C26}
+html[data-theme="dark"] .x-btn{background:#241F1B}
+html[data-theme="dark"] .seg{background:#1A1614}
+html[data-theme="dark"] .seg button.on{background:#2A241F;color:var(--ink)}
+html[data-theme="dark"] .toast span{background:#F6EEE2;color:#141110}
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0; background:var(--paper); color:var(--ink);
@@ -124,6 +148,26 @@ main{max-width:var(--max);margin-inline:auto;padding-inline:var(--gut)}
 .leader{display:flex;align-items:baseline;gap:10px;width:100%}
 .leader .nm{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .leader .dots{flex:1;border-bottom:1px dotted #C8BAA3;transform:translateY(-5px)}
+
+/* story */
+.story{padding-block:34px 6px}
+.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+.story h2{font-size:34px;margin-block:4px 10px}
+.story-lede{font-size:14.5px;color:var(--ink2);line-height:1.75;max-width:44ch}
+.collage{position:relative;height:318px;margin-block:20px 4px}
+.collage img{position:absolute;object-fit:cover;border-radius:6px;box-shadow:0 10px 26px rgba(23,19,15,.18)}
+.c1{width:60%;height:190px;inset-block-start:0;inset-inline-start:0;transform:rotate(-2.6deg);border:7px solid var(--paper2)}
+.c2{width:50%;height:162px;inset-block-end:0;inset-inline-end:0;transform:rotate(2.8deg);border:7px solid var(--paper2)}
+.quote-card{position:absolute;inset-block-start:132px;inset-inline-start:8%;width:60%;z-index:3;background:var(--paper);border:1px solid var(--line);
+  border-radius:10px;padding:14px 16px;transform:rotate(-1.2deg);box-shadow:0 8px 20px rgba(23,19,15,.12)}
+.quote-card p{font-family:'Amiri',serif;font-size:19px;line-height:1.5}
+html[lang="en"] .quote-card p{font-family:'Cormorant Garamond',serif;font-size:20px}
+.quote-card span{display:block;font-size:11px;color:var(--ink3);margin-block-start:6px;letter-spacing:.08em}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-block-start:18px;border-top:1px solid var(--line);padding-block-start:16px}
+.facts div{display:flex;flex-direction:column;gap:2px}
+.facts b{font-family:'Amiri',serif;font-size:22px;font-weight:700;line-height:1.1}
+html[lang="en"] .facts b{font-family:'Cormorant Garamond',serif}
+.facts small{font-size:11.5px;color:var(--ink3);line-height:1.35}
 
 /* footer */
 footer{margin-block-start:36px;padding-block:26px 30px;border-top:1px solid var(--line);color:var(--ink2);font-size:13px}
@@ -229,6 +273,18 @@ footer{margin-block-start:36px;padding-block:26px 30px;border-top:1px solid var(
   .wordmark{font-size:96px}
   .feat{grid-template-columns:repeat(3,1fr)}
 }
+/* first-screen motion */
+.reveal{display:block;overflow:hidden;padding-block-end:.08em;margin-block-end:-.08em}
+.reveal-i{display:block;animation:rise .95s cubic-bezier(.19,.9,.2,1) both;animation-delay:.12s}
+@keyframes rise{from{transform:translateY(112%)}to{transform:none}}
+.hero-img{animation:heroIn 2.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes heroIn{from{transform:scale(1.07)}to{transform:scale(1)}}
+.hero-copy .kicker{animation:fadeUp .8s ease-out both;animation-delay:.34s}
+.hero-copy .hero-sub{animation:fadeUp .8s ease-out both;animation-delay:.5s}
+.hero-copy .rule{animation:ruleIn .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:.28s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ruleIn{from{width:0}to{width:44px}}
+.feature-reveal{animation:fadeUp .7s ease-out both}
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
 }
@@ -243,13 +299,16 @@ footer{margin-block-start:36px;padding-block:26px 30px;border-top:1px solid var(
       <button class="tool-btn" id="searchBtn" aria-label="بحث">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       </button>
+      <button class="tool-btn" id="themeBtn" aria-label="theme">
+        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.8A8.5 8.5 0 1111.2 3a6.6 6.6 0 009.8 9.8z"/></svg>
+      </button>
       <button class="tool-btn" id="langBtn">EN</button>
     </div>
   </div>
   <div class="hero-copy">
     <div class="rule"></div>
     <p class="kicker" id="kicker"></p>
-    <h1 class="display wordmark" id="wordmark"></h1>
+    <h1 class="display wordmark"><span class="reveal"><span class="reveal-i" id="wordmark"></span></span></h1>
     <p class="hero-sub"><span class="dot"></span><span id="openLine"></span></p>
   </div>
 </div>
@@ -263,6 +322,17 @@ footer{margin-block-start:36px;padding-block:26px 30px;border-top:1px solid var(
       <span class="sec-sub" id="featSub"></span>
     </div>
     <div class="feat" id="feat"></div>
+  </section>
+  <section class="story">
+    <span class="eyebrow" id="storyEyebrow"></span>
+    <h2 class="display" id="storyTitle"></h2>
+    <p class="story-lede" id="storyLede"></p>
+    <div class="collage">
+      <img class="c1" id="storyImg1" alt="">
+      <img class="c2" id="storyImg2" alt="">
+      <div class="quote-card"><p id="storyQuote"></p><span id="storyBy"></span></div>
+    </div>
+    <div class="facts" id="storyFacts"></div>
   </section>
   <div id="sections"></div>
   <footer>
@@ -449,7 +519,12 @@ var T = {
     orderNo:"رقم الطلب", openWa:"افتح واتساب", copy:"انسخ الطلب", copied:"تم النسخ", newOrder:"طلب جديد",
     search:"دوّر على صنف", searchPh:"اكتب اسم الصنف…", noResults:"مفيش نتايج",
     close:"اقفل", req:"مطلوب", choose:"اختيار", tableChip:"ترابيزة", from:"من",
-    service:"الأسعار شاملة الضريبة · الطلب من الترابيزة"
+    service:"الأسعار شاملة الضريبة · الطلب من الترابيزة",
+    storyEyebrow:"من ٢٠١٤", storyTitle:"حكايتنا",
+    storyLede:"بدأنا بشواية واحدة على رصيف التحرير. الفكرة ما اتغيرتش: لحمة بلدية بتتبل كل صباح، خضار من السوق، وعيش بيتعمل قدامك. مفيش وصفات سرية — فيه صبر، وفحم ابن بلد.",
+    storyQuote:"«الفحم مش بس بيشوي، بيحكي.»", storyBy:"— عم سيد، على الشواية من أول يوم",
+    fact1:"سنة على نفس الفحم", fact2:"كيلو لحمة كل يوم", fact3:"أجيال على نفس التتبيلة",
+    closed:"مقفول دلوقتي · بيفتح ١ الظهر", openShort:"مفتوح دلوقتي", closedShort:"مقفول"
   },
   en:{
     brand:"Al Nakhla", kicker:"Charcoal grill & mezze · Dokki", open:"Open now · until 2 am",
@@ -468,7 +543,12 @@ var T = {
     orderNo:"Order", openWa:"Open WhatsApp", copy:"Copy order", copied:"Copied", newOrder:"New order",
     search:"Find a dish", searchPh:"Search the menu…", noResults:"Nothing found",
     close:"Close", req:"required", choose:"Choose", tableChip:"Table", from:"from",
-    service:"Prices include tax · Order from your table"
+    service:"Prices include tax · Order from your table",
+    storyEyebrow:"Since 2014", storyTitle:"Our story",
+    storyLede:"We started with one grill on the Tahrir sidewalk. The idea never changed: local meat marinated every morning, vegetables from the market, bread baked in front of you. No secret recipes — just patience, and proper charcoal.",
+    storyQuote:"“Charcoal doesn't just grill — it tells the story.”", storyBy:"— Uncle Sayed, on the grill since day one",
+    fact1:"years on the same charcoal", fact2:"kg of local meat a day", fact3:"generations on one marinade",
+    closed:"Closed now · opens 1 pm", openShort:"Open now", closedShort:"Closed"
   }
 };
 
@@ -477,7 +557,8 @@ var S = {
   cart: JSON.parse(localStorage.getItem("nk_cart") || "[]"),
   name: localStorage.getItem("nk_name") || "",
   table: (new URLSearchParams(location.search).get("table") || "").replace(/[^\d]/g,""),
-  type: "dinein"
+  type: "dinein",
+  theme: localStorage.getItem("nk_theme") || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
 };
 if(S.table) S.table = String(parseInt(S.table,10));
 function t(k){ return T[S.lang][k]; }
@@ -509,6 +590,49 @@ function paintStatic(){
   ph.href = "https://wa.me/" + CFG.wa;
   document.getElementById("credit").innerHTML = esc(t("credit")) + '<a href="https://wa.me/'+CFG.wa+'">wa.me/'+CFG.wa+'</a>';
   document.title = t("brand") + " · " + (S.lang==="ar"?"قائمة الطعام":"Menu");
+  document.getElementById("storyEyebrow").textContent = t("storyEyebrow");
+  document.getElementById("storyTitle").textContent = t("storyTitle");
+  document.getElementById("storyLede").textContent = t("storyLede");
+  document.getElementById("storyQuote").textContent = t("storyQuote");
+  document.getElementById("storyBy").textContent = t("storyBy");
+  document.getElementById("storyImg1").src = STORY_IMG1;
+  document.getElementById("storyImg2").src = STORY_IMG2;
+  document.getElementById("storyImg1").alt = L({ar:"الشواية على الفحم",en:"The charcoal grill"});
+  document.getElementById("storyImg2").alt = L({ar:"مقبلات على الترابيزة",en:"Mezze on the table"});
+  document.getElementById("storyFacts").innerHTML =
+    '<div><b>١١</b><small>'+t("fact1")+'</small></div>'+
+    '<div><b>٤٠</b><small>'+t("fact2")+'</small></div>'+
+    '<div><b>٣</b><small>'+t("fact3")+'</small></div>';
+  if(S.lang==="en") document.getElementById("storyFacts").innerHTML =
+    '<div><b>11</b><small>'+t("fact1")+'</small></div>'+
+    '<div><b>40</b><small>'+t("fact2")+'</small></div>'+
+    '<div><b>3</b><small>'+t("fact3")+'</small></div>';
+  paintOpen();
+}
+
+var STORY_IMG1 = "https://images.pexels.com/photos/37164095/pexels-photo-37164095/free-photo-of-traditional-wood-fired-grill-in-action.jpeg?auto=compress&cs=tinysrgb&w=700";
+var STORY_IMG2 = "https://images.pexels.com/photos/36355420/pexels-photo-36355420/free-photo-of-middle-eastern-dessert-platter-with-assorted-sweets.jpeg?auto=compress&cs=tinysrgb&w=700";
+
+function isOpenNow(){
+  var h = new Date().getHours();
+  return (h >= 13 || h < 2);
+}
+function paintOpen(){
+  var el = document.getElementById("openLine");
+  var dot = document.querySelector(".hero-sub .dot");
+  var open = isOpenNow();
+  el.textContent = open ? t("open") : t("closed");
+  dot.style.background = open ? "#6FBF73" : "#E0A03A";
+  dot.style.boxShadow = open ? "0 0 0 4px rgba(111,191,115,.18)" : "0 0 0 4px rgba(224,160,58,.18)";
+}
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme", S.theme);
+  var m = document.querySelector('meta[name="theme-color"]');
+  if(m) m.setAttribute("content", S.theme==="dark" ? "#141110" : "#17130F");
+  var icon = document.getElementById("themeIcon");
+  if(icon) icon.innerHTML = S.theme==="dark"
+    ? '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>'
+    : '<path d="M21 12.8A8.5 8.5 0 1111.2 3a6.6 6.6 0 009.8 9.8z"/>';
 }
 
 /* ============ NAV ============ */
@@ -853,6 +977,11 @@ document.getElementById("langBtn").addEventListener("click", function(){
   paintAll();
   if(sheet.classList.contains("open")) closeSheet();
 });
+document.getElementById("themeBtn").addEventListener("click", function(){
+  S.theme = S.theme==="dark" ? "light" : "dark";
+  localStorage.setItem("nk_theme", S.theme);
+  applyTheme();
+});
 document.getElementById("searchBtn").addEventListener("click", openSearch);
 document.getElementById("cbBtn").addEventListener("click", openCart);
 
@@ -865,6 +994,7 @@ function observeSections(){
 }
 
 if(/[?&]lang=en/.test(location.search)) S.lang = "en";
+applyTheme();
 paintAll(); observeSections();
 setActive("grill");
 /* deep links for demos: #cart, #item, #search */
