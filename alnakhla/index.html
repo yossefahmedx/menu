@@ -118,6 +118,10 @@ main{max-width:var(--max);margin-inline:auto;padding-inline:var(--gut)}
     letter-spacing:0;text-transform:none}
 .sec-note{color:var(--ink3);font-size:13px;padding-block-end:6px}
 .hair{height:1px;background:var(--line);margin-block-start:14px}
+.empty-menu{padding-block:56px 64px;text-align:center}
+.empty-menu h2{font-size:40px;margin:0 0 10px}
+.empty-addr{margin:0;color:var(--ink2);font-size:14px}
+.empty-line{margin:18px 0 0;color:var(--ink3);font-size:15px}
 
 /* featured cards */
 .feat{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-block-start:14px}
@@ -464,8 +468,10 @@ var CFG = {
     path: "projects/al-nakhla-menu/databases/(default)/documents",
     api: "https://firestore.googleapis.com/v1/projects/al-nakhla-menu/databases/(default)/documents"
   },
-  wa: "201067121687",                       // restaurant WhatsApp number, international, no +
-  hero: "https://images.pexels.com/photos/30307766/pexels-photo-30307766/free-photo-of-traditional-middle-eastern-feast-with-kebabs.jpeg?auto=compress&cs=tinysrgb&w=1100",
+  /* both come from the shop's own document. A shop that has not set them shows
+     nothing rather than borrowing another restaurant's number or photograph. */
+  wa: "",
+  hero: "",
   tables: 12,
   opens: 13, closes: 2      /* 1 pm → 2 am; the same boundary the order numbers use */
 };
@@ -480,128 +486,9 @@ var CATS = [
   {id:"drinks", ar:"المشروبات", en:"Drinks"}
 ];
 
-var MENU = [
-  /* --- grill --- */
-  {id:"mixed", cat:"grill", price:480, top:true,
-   img:PX(37198642,"delicious-grilled-meat-and-vegetable-skewers-on-bbq",700),
-   ar:{n:"مشاوي مشكلة", d:"كباب، شيش طاووق، وريش ضاني على صينية واحدة، مع أرز وسلطة."},
-   en:{n:"Mixed grill", d:"Kebab, chicken skewers and lamb chops on one platter, with rice and salad."},
-   optLabel:{ar:"الحجم", en:"Size"},
-   opts:[{id:"one", ar:"للفرد", en:"Single", add:0},{id:"two", ar:"لشخصين", en:"For two", add:410}]},
+/* nothing is seeded: a restaurant starts with its own dishes or none at all */
+var MENU = [];
 
-  {id:"kebab", cat:"grill", price:320, top:true,
-   img:PX(18330982,"roasted-meat",700),
-   ar:{n:"كباب لحم", d:"لحم بلدي مفروم بالتوابل، على الفحم، مع بصل وسماق."},
-   en:{n:"Beef kebab", d:"Hand-minced beef, spiced and grilled over charcoal, with onion and sumac."}},
-
-  {id:"chicken", cat:"grill", price:230, top:true,
-   img:PX(36850691,"grilled-spatchcock-chicken-over-barbecue-grill",700),
-   ar:{n:"فراخ مشوية", d:"نص فرخة متبلة بالزبادي والليمون، على الفحم."},
-   en:{n:"Grilled chicken", d:"Half a chicken, marinated in yoghurt and lemon, grilled over charcoal."},
-   optLabel:{ar:"الحجم", en:"Size"},
-   opts:[{id:"half", ar:"نص", en:"Half", add:0},{id:"full", ar:"فرخة كاملة", en:"Whole", add:190}]},
-
-  {id:"kofta", cat:"grill", price:260,
-   ar:{n:"كفتة", d:"لحم مفروم بالبقدونس والبصل، مشوي على الفحم."},
-   en:{n:"Kofta", d:"Minced beef with parsley and onion, grilled over charcoal."}},
-
-  {id:"ribs", cat:"grill", price:420,
-   ar:{n:"ريش ضاني", d:"ريش طرية على الفحم، مع أرز بالشعرية."},
-   en:{n:"Lamb chops", d:"Tender charcoal-grilled chops, served with vermicelli rice."}},
-
-  {id:"shish", cat:"grill", price:240,
-   ar:{n:"شيش طاووق", d:"مكعبات فراخ متبلة، مع ثومية وخبز."},
-   en:{n:"Shish tawook", d:"Marinated chicken cubes with garlic sauce and bread."}},
-
-  {id:"pigeon", cat:"grill", price:380, sold:true,
-   ar:{n:"حمام محشي", d:"محشي فريك، على الفحم."},
-   en:{n:"Stuffed pigeon", d:"Charcoal-grilled, stuffed with freekeh."}},
-
-  /* --- mezze --- */
-  {id:"hummus", cat:"mezze", price:65, top:true, veg:true,
-   img:PX(8611766,"",700),
-   ar:{n:"حمص بالطحينة", d:"حمص كريمي بزيت الزيتون، مع عيش بلدي سخن."},
-   en:{n:"Hummus", d:"Creamy hummus with olive oil, served with warm baladi bread."}},
-
-  {id:"fattoush", cat:"mezze", price:70, top:true, veg:true,
-   img:PX(38399725,"colorful-and-fresh-fattoush-salad-close-up",700),
-   ar:{n:"فتوش", d:"خضار طازة، رمان، وعيش محمص، بدبس الرمان."},
-   en:{n:"Fattoush", d:"Tomato, cucumber and purslane with toasted bread, pomegranate and a molasses dressing."}},
-
-  {id:"platter", cat:"mezze", price:220,
-   img:PX(36355420,"middle-eastern-dessert-platter-with-assorted-sweets",700),
-   ar:{n:"طبق مقبلات مشكل", d:"حمص، بابا غنوج، ورق عنب، وكبة — طبق لشخصين."},
-   en:{n:"Mezze platter", d:"Hummus, baba ghanoush, vine leaves and kibbeh — for two."}},
-
-  {id:"baba", cat:"mezze", price:60, veg:true,
-   ar:{n:"بابا غنوج", d:"باذنجان مشوي على الفحم بالطحينة."},
-   en:{n:"Baba ghanoush", d:"Charcoal-roasted aubergine with tahini."}},
-
-  {id:"baladi", cat:"mezze", price:55, veg:true,
-   ar:{n:"سلطة بلدي", d:"طماطم، خيار، بصل، وبقدونس."},
-   en:{n:"Baladi salad", d:"Tomato, cucumber, onion and parsley."}},
-
-  {id:"warak", cat:"mezze", price:90,
-   ar:{n:"ورق عنب", d:"محشي بالأرز والخضار، بالليمون."},
-   en:{n:"Vine leaves", d:"Stuffed with rice and herbs, finished with lemon."}},
-
-  {id:"tahina", cat:"mezze", price:45, veg:true,
-   ar:{n:"طحينة", d:"طحينة بالليمون والثوم."},
-   en:{n:"Tahini", d:"Sesame paste with lemon and garlic."}},
-
-  /* --- mains --- */
-  {id:"rice", cat:"mains", price:60,
-   ar:{n:"رز بالخلطة", d:"رز بالبهارات والمكسرات."},
-   en:{n:"Spiced rice", d:"Rice with mixed spice and toasted nuts."}},
-
-  {id:"tagine", cat:"mains", price:190,
-   ar:{n:"طاجن بامية باللحمة", d:"بامية ولحمة مطهوة في طاجن فخار."},
-   en:{n:"Okra tagine", d:"Okra and beef slow-cooked in a clay pot."}},
-
-  {id:"fries", cat:"mains", price:50, veg:true,
-   ar:{n:"بطاطس مقلية", d:"بطاطس مقرمشة بالملح والفلفل."},
-   en:{n:"Fries", d:"Crispy, with sea salt."}},
-
-  /* --- sweets --- */
-  {id:"kunafa", cat:"sweets", price:95, top:true, veg:true,
-   img:PX(36691304,"delicious-kunafa-with-pistachios-and-mint-garnish",700),
-   ar:{n:"كنافة بالمكسرات", d:"كنافة بالجبن والمكسرات، سخنة من الفرن."},
-   en:{n:"Kunafa", d:"Cheese and pistachio kunafa, straight from the oven."}},
-
-  {id:"omali", cat:"sweets", price:85, veg:true,
-   ar:{n:"أم علي", d:"بالمكسرات والقشطة، سخنة."},
-   en:{n:"Om ali", d:"Warm bread pudding with nuts and cream."}},
-
-  {id:"basbousa", cat:"sweets", price:60, veg:true,
-   ar:{n:"بسبوسة", d:"بجوز الهند والقطر."},
-   en:{n:"Basbousa", d:"Semolina cake with coconut and syrup."}},
-
-  /* --- drinks --- */
-  {id:"lemon", cat:"drinks", price:45, top:true, veg:true,
-   img:PX(33107433,"refreshing-glass-of-lemonade-with-fresh-lemons",700),
-   ar:{n:"ليمون بالنعناع", d:"ليمون طازج مخفوق بالنعناع."},
-   en:{n:"Lemon & mint", d:"Fresh lemon crushed with mint."}},
-
-  {id:"tea", cat:"drinks", price:25, veg:true,
-   ar:{n:"شاي", d:"شاي مصري بالنعناع الطازج."},
-   en:{n:"Tea", d:"Egyptian tea with fresh mint."}},
-
-  {id:"coffee", cat:"drinks", price:35, veg:true,
-   ar:{n:"قهوة تركي", d:"على الرمل، مظبوطة أو سادة."},
-   en:{n:"Turkish coffee", d:"Sand-brewed, medium or unsweetened."}},
-
-  {id:"mango", cat:"drinks", price:55, veg:true,
-   ar:{n:"عصير مانجو", d:"مانجو طازة باللبن أو من غير."},
-   en:{n:"Mango juice", d:"Fresh mango, with or without milk."}},
-
-  {id:"water", cat:"drinks", price:15, veg:true,
-   ar:{n:"مياه معدنية", d:"600 مل."},
-   en:{n:"Still water", d:"600 ml."}},
-
-  {id:"soda", cat:"drinks", price:25, veg:true,
-   ar:{n:"بيبسي", d:"مثلجة."},
-   en:{n:"Soft drink", d:"Served chilled."}}
-];
 
 /* owner overrides from the dashboard: prices, sold out, hidden */
 MENU.forEach(function(m){ m.base = m.price; });
@@ -620,11 +507,16 @@ function shopPath(){ return CFG.live.path + "/shops/" + CFG.slug; }
    dish of the day. One read per visit, and every open phone hears a sold-out the
    moment the owner taps it. */
 function applyMenu(p){
-  if(!p || !p.items || !p.items.length) return false;
-  MENU = p.items.map(function(m){
-    m.base = (typeof m.base === "number") ? m.base : m.price;
-    return m;
-  });
+  if(!p) return false;
+  /* a shop with no dishes still owns its name, its phone and its photograph:
+     the identity below is applied either way, the dishes only when there are some */
+  var hasItems = !!(p.items && p.items.length);
+  if(hasItems){
+    MENU = p.items.map(function(m){
+      m.base = (typeof m.base === "number") ? m.base : m.price;
+      return m;
+    });
+  }
   if(p.cats && p.cats.length) CATS = p.cats;
   if(p.name) T.ar.brand = p.name;
   if(p.nameEn) T.en.brand = p.nameEn;
@@ -659,7 +551,7 @@ function applyMenu(p){
   }
   /* a shop with no tables takes pickup only: dine-in disappears, the ticket says استلام */
   if(CFG.tables === 0 && S.type === "dinein") S.type = "takeaway";
-  return true;
+  return hasItems;
 }
 
 /* the shop's own mark: the palm for Al Nakhla, the shop's first letter for everyone
@@ -740,6 +632,14 @@ function loadMenu(){
           .then(function(d){
             if(!d || !d.fields) return;
             var f = d.fields;
+            /* the shop's own record carries its name: a restaurant with no menu yet
+               still greets its guests by name, never by someone else's */
+            if(!T.ar.brand && f.name && f.name.stringValue){
+              T.ar.brand = f.name.stringValue;
+              T.en.brand = (f.nameEn && f.nameEn.stringValue) || f.name.stringValue;
+              if(f.address && f.address.stringValue){ T.ar.addrVal = f.address.stringValue; T.en.addrVal = f.address.stringValue; }
+              paintMenuParts();
+            }
             CFG.life = shopLife({
               createdAt: f.createdAt ? +f.createdAt.integerValue : 0,
               trialDays: f.trialDays ? +f.trialDays.integerValue : 14,
@@ -769,11 +669,11 @@ function loadMenu(){
 
 var T = {
   ar:{
-    brand:"النخلة", kicker:"مشاوي على الفحم · الدقي", open:"مفتوح دلوقتي · لحد 2 بعد نص الليل",
+    brand:"", kicker:"", open:"",
     featTitle:"الأكثر طلباً", featSub:"", menuSub:"",
     cur:"ج.م", top:"الأكثر طلباً", veg:"نباتي", sold:"نفدت النهاردة", extras:"إضافات",
     addr:"العنوان", hours:"المواعيد", phone:"واتساب",
-    addrVal:"7 شارع التحرير، الدقي، الجيزة", hoursVal:"يومياً من 1 الظهر لحد 2 بعد نص الليل",
+    addrVal:"", hoursVal:"",
     credit:"الموقع من تطوير Syntax Development · للتواصل ",
     items:"أصناف", showCart:"اعرض السلة", yourOrder:"طلبك", addToOrder:"أضف للطلب",
     cart:"السلة", empty:"السلة فاضية", orderType:"نوع الطلب", dinein:"داخل المطعم", takeaway:"تيك أواي",
@@ -799,11 +699,11 @@ var T = {
     eta:"جاهز في حوالي", etaUnit:"دقيقة", min:"د"
   },
   en:{
-    brand:"Al Nakhla", kicker:"Charcoal grill & mezze · Dokki", open:"Open now · until 2 am",
+    brand:"", kicker:"", open:"",
     featTitle:"Most ordered", featSub:"", menuSub:"",
     cur:"EGP", top:"Most ordered", veg:"Vegetarian", sold:"Sold out today", extras:"Extras",
     addr:"Address", hours:"Hours", phone:"WhatsApp",
-    addrVal:"7 El Tahrir St, Dokki, Giza", hoursVal:"Daily, 1 pm – 2 am",
+    addrVal:"", hoursVal:"",
     credit:"Site by Syntax Development · ",
     items:"items", showCart:"View order", yourOrder:"Your order", addToOrder:"Add to order",
     cart:"Your order", empty:"Your order is empty", orderType:"Order type", dinein:"Dine in", takeaway:"Takeaway",
@@ -878,8 +778,15 @@ function heroSrc(){
 function paintStatic(){
   document.documentElement.lang = S.lang;
   document.documentElement.dir = S.lang==="ar" ? "rtl" : "ltr";
-  document.getElementById("heroImg").src = heroSrc();
-  document.getElementById("heroImg").alt = L({ar:"صينية مشاوي على ترابيزة", en:"A grill platter on the table"});
+  var heroEl = document.getElementById("heroImg");
+  if(CFG.hero){
+    heroEl.src = heroSrc();
+    heroEl.alt = L({ar:"صورة من المطعم", en:"A photograph from the restaurant"});
+    heroEl.style.display = "";
+  }else{
+    heroEl.removeAttribute("src");
+    heroEl.style.display = "none";
+  }
   document.getElementById("brandSmall").textContent = t("brand");
   var qw = document.getElementById("qWaiter"), qb = document.getElementById("qBill");
   if(qw) qw.textContent = t("qWaiter");
@@ -895,12 +802,18 @@ function paintStatic(){
   document.getElementById("valAddr").textContent = t("addrVal");
   document.getElementById("lblHours").textContent = t("hours");
   document.getElementById("valHours").textContent = t("hoursVal");
-  document.getElementById("lblPhone").textContent = t("phone");
-  var ph = document.getElementById("valPhone");
-  ph.textContent = waPretty(CFG.wa);
-  ph.setAttribute("dir","ltr");
-  ph.href = "https://wa.me/" + CFG.wa;
-  document.getElementById("credit").innerHTML = esc(t("credit")) + '<a href="https://wa.me/'+CFG.wa+'">wa.me/'+CFG.wa+'</a>';
+  var ph = document.getElementById("valPhone"), phRow = ph.parentNode, phLbl = document.getElementById("lblPhone");
+  if(CFG.wa){
+    phRow.style.display = "";
+    phLbl.textContent = t("phone");
+    ph.textContent = waPretty(CFG.wa);
+    ph.setAttribute("dir","ltr");
+    ph.href = "https://wa.me/" + CFG.wa;
+    document.getElementById("credit").innerHTML = esc(t("credit")) + '<a href="https://wa.me/'+CFG.wa+'">wa.me/'+CFG.wa+'</a>';
+  }else{
+    phRow.style.display = "none";
+    document.getElementById("credit").innerHTML = esc(t("credit"));
+  }
   document.title = t("brand") + " · " + (S.lang==="ar"?"قائمة الطعام":"Menu");
   try{
     document.querySelector('meta[name="apple-mobile-web-app-title"]').content = t("brand");
@@ -1108,6 +1021,9 @@ function inCartQty(id){
 
 function paintFeatured(){
   var feat = MENU.filter(function(m){return m.top && !m.hidden;}).slice(0,6);
+  var sec = document.getElementById("featured-sec");
+  if(sec) sec.style.display = feat.length ? "" : "none";
+  if(!feat.length){ document.getElementById("feat").innerHTML = ""; return; }
   document.getElementById("feat").innerHTML = feat.map(function(m, i){
     return '<button class="card'+(FIRST_PAINT?" rv":"")+'"'+(FIRST_PAINT?' style="--i:'+i+'"':'')+' data-open="'+m.id+'">'+
       '<span class="ph">'+(m.img?'<img loading="lazy" src="'+m.img+'" alt="">':'')+'</span>'+
@@ -1119,6 +1035,18 @@ function paintFeatured(){
 
 function paintSections(){
   var host = document.getElementById("sections");
+  if(!MENU.length){
+    /* a restaurant with no dishes yet. Its own name, its own address if it has one,
+       and one line that says what is happening. Nothing borrowed, nothing invented. */
+    var nm = t("brand") || "";
+    var ad = t("addrVal") || "";
+    host.innerHTML = '<section id="cat-empty"><div class="empty-menu">'+
+      (nm ? '<h2 class="display">'+esc(nm)+'</h2>' : '')+
+      (ad ? '<p class="empty-addr">'+esc(ad)+'</p>' : '')+
+      '<p class="empty-line">'+esc(L({ar:"المنيو بيتجهز", en:"The menu is being set up"}))+'</p>'+
+    '</div></section>';
+    return;
+  }
   host.innerHTML = CATS.map(function(c, ci){
     var items = MENU.filter(function(m){return m.cat===c.id && !m.hidden;});
     return '<section id="cat-'+c.id+'">'+
