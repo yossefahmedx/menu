@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17130F">
+<title>شاشة المطبخ · النخلة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F1E6; --card:#FFFDF8; --ink:#17130F; --ink2:#4A423A; --ink3:#8A7F73;
+    --line:#E4D9C7; --accent:#B23A28; --ok:#3F7A4B; --warn:#B4791F; --r:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);height:100%;
+    font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  header{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:rgba(247,241,230,.95);backdrop-filter:blur(8px);z-index:6}
+  .mark{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--paper);
+    display:grid;place-items:center;font-family:Amiri,serif;font-size:24px;font-weight:700}
+  .brand{font-family:Amiri,serif;font-size:22px;font-weight:700}
+  .sub{font-size:13px;color:var(--ink3);margin-top:2px}
+  .right{margin-inline-start:auto;display:flex;align-items:center;gap:14px}
+  .clock{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--warn)}
+  .dot.on{background:var(--ok)}
+  .gate{max-width:440px;margin:12vh auto;text-align:center;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r);padding:28px}
+  .gate h1{font-family:Amiri,serif;font-size:28px;margin:0 0 10px}
+  .gate p{color:var(--ink2);font-size:15px;line-height:1.7;margin:0 0 20px}
+  .btn{border:0;border-radius:14px;padding:16px 20px;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+  .btn.ink{background:var(--ink);color:var(--paper);width:100%}
+  .err{color:var(--accent);font-size:14px;margin-top:12px;min-height:20px}
+  main{padding:18px 20px 60px}
+  .calls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .call{display:flex;align-items:center;gap:14px;background:rgba(178,58,40,.09);border:1px solid rgba(178,58,40,.25);
+    border-radius:14px;padding:12px 16px;font-size:18px;font-weight:600;color:#7d2b1d}
+  .call button{border:0;background:var(--ink);color:var(--paper);border-radius:10px;padding:10px 16px;
+    font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .order{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;
+    display:flex;flex-direction:column;gap:12px;min-height:220px}
+  .order.new{border-color:var(--accent);box-shadow:0 0 0 3px rgba(178,58,40,.18)}
+  .order.doing{border-color:var(--warn)}
+  .head{display:flex;align-items:baseline;gap:12px}
+  .no{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+  .where{font-size:17px;color:var(--ink2);font-weight:600}
+  .age{margin-inline-start:auto;font-size:15px;color:var(--ink3);font-variant-numeric:tabular-nums}
+  .age.late{color:var(--accent);font-weight:700}
+  .who{font-size:16px;color:var(--ink2)}
+  ul.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;flex:1}
+  ul.items li{display:flex;gap:10px;font-size:19px;font-weight:600;line-height:1.5}
+  ul.items .q{color:var(--accent);font-variant-numeric:tabular-nums;min-width:34px}
+  ul.items .v{font-size:15px;color:var(--ink3);font-weight:500}
+  .note{font-size:15px;color:#7d2b1d;background:rgba(178,58,40,.07);border-radius:10px;padding:8px 12px}
+  .acts{display:flex;gap:12px}
+  .acts button{flex:1;border:0;border-radius:14px;padding:20px 10px;font:inherit;font-size:20px;font-weight:700;cursor:pointer}
+  .go{background:var(--warn);color:#fff}
+  .done{background:var(--ok);color:#fff}
+  .empty{color:var(--ink3);font-size:19px;padding:40px 0;text-align:center}
+  .total{font-size:17px;font-weight:700;margin-inline-start:auto}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="mark">ن</div>
+  <div>
+    <div class="brand" id="shopName">النخلة</div>
+    <div class="sub">شاشة المطبخ · الطلبات بتوصل هنا لوحدها</div>
+  </div>
+  <div class="right">
+    <span class="clock" id="clock">--:--</span>
+    <span class="dot" id="dot"></span>
+  </div>
+</header>
+
+<div class="gate" id="gate">
+  <h1>شاشة المطبخ</h1>
+  <p>ادخل بحساب المطعم مرة واحدة على الجهاز ده، وبعد كده هتفضل مفتوحة لوحدها.</p>
+  <button class="btn ink" id="googleBtn">الدخول بحساب Google</button>
+  <div class="err" id="gErr"></div>
+</div>
+
+<main id="app" style="display:none">
+  <div class="calls" id="calls"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">مفيش طلبات مفتوحة دلوقتي. أول ما طلب يوصل هيظهر هنا بصوت.</div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+         onAuthStateChanged, setPersistence, browserLocalPersistence }
+  from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, updateDoc, collection, query, where, orderBy, limit, onSnapshot }
+  from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const SLUG = (new URLSearchParams(location.search).get("s") || "alnakhla").replace(/[^a-z0-9-]/gi,"").toLowerCase();
+
+const app = initializeApp({
+  apiKey: "AIzaSyBHoOBKY9nl_3WAtedPXZZmuwsgjNjDIc0",
+  authDomain: "al-nakhla-menu.firebaseapp.com",
+  projectId: "al-nakhla-menu",
+  storageBucket: "al-nakhla-menu.firebasestorage.app",
+  messagingSenderId: "1091618263987",
+  appId: "1:1091618263987:web:0000000000000000000000"
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
+setPersistence(auth, browserLocalPersistence).catch(()=>{});
+getRedirectResult(auth).catch(()=>{});
+
+const $ = id => document.getElementById(id);
+const money = n => (n||0).toLocaleString("en-US");
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function clockStr(d){ return d.toLocaleTimeString("ar-EG", {hour:"numeric", minute:"2-digit"}); }
+function minsAgo(ts){ return Math.max(0, Math.round((Date.now() - ts) / 60000)); }
+
+/* the sound: a short two-tone chime, made in the browser, no file to load */
+let audioCtx = null;
+function chime(){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    const t0 = audioCtx.currentTime;
+    [880, 1180].forEach((f, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + i*0.18);
+      g.gain.exponentialRampToValueAtTime(0.35, t0 + i*0.18 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + i*0.18 + 0.35);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0 + i*0.18); o.stop(t0 + i*0.18 + 0.4);
+    });
+  }catch(e){}
+}
+
+let ORDERS = [], CALLS = [], seen = null, unsubOrders = null, unsubCalls = null, titleTimer = null;
+
+function setOnline(ok){
+  $("dot").classList.toggle("on", ok);
+}
+
+function paintCalls(){
+  const host = $("calls");
+  if(!CALLS.length){ host.innerHTML = ""; return; }
+  host.innerHTML = CALLS.map(c =>
+    '<div class="call">'+
+      '<span>'+(c.kind === "bill" ? "حساب" : "ويتر")+' · ترابيزة '+esc(c.table || "—")+'</span>'+
+      '<span style="font-weight:400;font-size:15px">'+esc(c.age)+' د</span>'+
+      '<button data-call-done="'+esc(c.id)+'">تم</button>'+
+    '</div>').join("");
+  host.querySelectorAll("[data-call-done]").forEach(b => b.onclick = async () => {
+    try{ await updateDoc(doc(db, "shops", SLUG, "calls", b.dataset.callDone), {status:"done", doneAt: Date.now()}); }
+    catch(e){}
+  });
+}
+
+function paintOrders(){
+  const host = $("grid");
+  const open = ORDERS.filter(o => o.status !== "done");
+  $("empty").style.display = open.length ? "none" : "block";
+  host.innerHTML = open.map(o => {
+    const age = minsAgo(o.ts);
+    const items = (o.items||[]).map(it =>
+      '<li><span class="q">'+esc(it.qty)+'×</span><span>'+esc(it.name)+
+      (it.variant ? ' <span class="v">('+esc(it.variant)+')</span>' : '')+'</span></li>').join("");
+    const where = o.type === "dinein" ? ("ترابيزة " + esc(o.table||"—")) : "استلام";
+    return '<div class="order '+(o.status === "doing" ? "doing" : "new")+'">'+
+      '<div class="head"><span class="no">'+esc(o.no || "—")+'</span>'+
+        '<span class="where">'+where+'</span>'+
+        '<span class="age'+(age >= 12 ? " late" : "")+'">'+age+' د</span></div>'+
+      (o.name ? '<div class="who">'+esc(o.name)+'</div>' : '')+
+      '<ul class="items">'+items+'</ul>'+
+      (o.notes ? '<div class="note">'+esc(o.notes)+'</div>' : '')+
+      '<div class="acts">'+
+        (o.status === "doing" ? '' : '<button class="go" data-set="doing" data-id="'+esc(o.id)+'">بدأت</button>')+
+        '<button class="done" data-set="done" data-id="'+esc(o.id)+'">خلصت</button>'+
+      '</div></div>';
+  }).join("");
+  host.querySelectorAll("[data-set]").forEach(b => b.onclick = async () => {
+    const el = b; el.disabled = true;
+    try{
+      await updateDoc(doc(db, "shops", SLUG, "orders", b.dataset.id), {status: b.dataset.set});
+    }catch(e){ el.disabled = false; }
+  });
+}
+
+function watch(){
+  const start = new Date(); start.setHours(2,0,0,0);
+  if(start.getTime() > Date.now()) start.setDate(start.getDate()-1);
+  if(unsubOrders) unsubOrders();
+  const q1 = query(collection(db, "shops", SLUG, "orders"),
+                   where("ts", ">=", start.getTime()), orderBy("ts","desc"), limit(60));
+  unsubOrders = onSnapshot(q1, snap => {
+    setOnline(true);
+    const rows = [];
+    snap.forEach(d => {
+      let o = {}; try{ o = JSON.parse(d.data().payload); }catch(e){}
+      o.id = d.id; o.status = d.data().status; rows.push(o);
+    });
+    /* a new order that we did not see before rings once */
+    const openIds = rows.filter(o => o.status === "new").map(o => o.id);
+    if(seen && openIds.some(id => seen.indexOf(id) < 0)){ chime(); flashTitle(); }
+    seen = openIds;
+    ORDERS = rows;
+    paintOrders();
+  }, () => setOnline(false));
+
+  if(unsubCalls) unsubCalls();
+  const q2 = query(collection(db, "shops", SLUG, "calls"), orderBy("ts","desc"), limit(20));
+  unsubCalls = onSnapshot(q2, snap => {
+    const rows = [];
+    snap.forEach(d => {
+      const v = d.data();
+      if(v.status === "done") return;
+      if(!v.ts || Date.now() - v.ts > 3*3600*1000) return;
+      rows.push({id: d.id, kind: v.kind || "waiter", table: v.table || "", age: minsAgo(v.ts)});
+    });
+    CALLS = rows;
+    paintCalls();
+    if(rows.length) chime();
+  }, () => {});
+}
+
+function flashTitle(){
+  let on = false;
+  clearInterval(titleTimer);
+  titleTimer = setInterval(() => {
+    document.title = on ? "شاشة المطبخ · النخلة" : "🔔 طلب جديد";
+    on = !on;
+  }, 900);
+  setTimeout(() => { clearInterval(titleTimer); document.title = "شاشة المطبخ · النخلة"; }, 12000);
+}
+
+$("googleBtn").onclick = async () => {
+  $("gErr").textContent = "";
+  try{ await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch(e){
+    try{ await signInWithRedirect(auth, new GoogleAuthProvider()); }
+    catch(e2){ $("gErr").textContent = "الدخول ما تمّش — جرّب تاني"; }
+  }
+};
+
+onAuthStateChanged(auth, async user => {
+  if(!user){ $("gate").style.display = "block"; $("app").style.display = "none"; return; }
+  const staff = await getDoc(doc(db, "shops", SLUG, "staff", user.uid)).catch(()=>null);
+  if(!staff || !staff.exists()){
+    $("gErr").textContent = "الحساب ده مش على مطعم " + SLUG;
+    $("gate").style.display = "block"; $("app").style.display = "none";
+    return;
+  }
+  $("gate").style.display = "none";
+  $("app").style.display = "block";
+  const shop = await getDoc(doc(db, "shops", SLUG)).catch(()=>null);
+  if(shop && shop.exists() && shop.data().name) $("shopName").textContent = shop.data().name;
+  watch();
+});
+
+/* the clock and the age counters keep ticking without a reload */
+setInterval(() => {
+  $("clock").textContent = clockStr(new Date());
+  if(ORDERS.length) paintOrders();
+  if(CALLS.length){
+    CALLS.forEach(c => { c.age = c.age + 1; });
+  }
+}, 60000);
+$("clock").textContent = clockStr(new Date());
+
+/* the first tap anywhere unlocks the sound for the rest of the shift */
+document.addEventListener("click", () => { try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); }catch(e){} }, {once:true});
+</script>
+</body>
+</html>
