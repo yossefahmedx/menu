@@ -255,16 +255,23 @@ $("redeemBtn").onclick = async () => {
     if(d.expiresAt && d.expiresAt.toMillis && d.expiresAt.toMillis() < Date.now()){
       $("iErr").textContent = "الكود انتهت صلاحيته."; return;
     }
-    // one atomic write: the code is burned and the account is bound, or neither happens
-    const batch = writeBatch(db);
-    batch.update(doc(db, "invites", code), { claimedBy: UID });
-    batch.set(doc(db, "shops", SLUG, "staff", UID), {
-      role: "owner",
-      email: auth.currentUser.email || "",
-      joinedAt: Date.now(),
-      invite: code
-    });
-    await batch.commit();
+    /* two writes, in this order, because the rules will not take them together:
+       burning the code is one commit, and the staff record may only be written once
+       the invite already carries this account as the one that burnt it. So the code
+       is spent first; if binding then fails, the code is gone and support has to
+       issue a new one - which is why nothing sits between the two writes. */
+    await updateDoc(doc(db, "invites", code), { claimedBy: UID });
+    try{
+      await setDoc(doc(db, "shops", SLUG, "staff", UID), {
+        role: "owner",
+        email: auth.currentUser.email || "",
+        joinedAt: Date.now(),
+        invite: code
+      });
+    }catch(e2){
+      $("iErr").textContent = "الكود اتفعّل بس الربط مكملش — كلم الدعم: " + (e2.code || e2.message);
+      return;
+    }
     await boot();
   }catch(e){
     $("iErr").textContent = "مش عارف أربط: " + (e.code || e.message);
