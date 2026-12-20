@@ -132,7 +132,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, setPersistence, browserLocalPersistence }
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, getDoc, setDoc, deleteDoc, writeBatch }
+import { getFirestore, collection, getDocs, doc, getDoc, setDoc, deleteDoc, writeBatch, query, where, Timestamp }
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { initLang } from "../owner.js?v=4";
 
@@ -319,11 +319,13 @@ async function removeShop(slug){
   if(!s) return;
   if(!s._arm){ s._arm = true; paint(); flash("دوس تاني عشان تحذف " + slug); return; }
   try{
-    /* the invite code goes first: a shop that is gone must not leave a code that
-       still opens a door into its data */
-    if(s.inviteCode){
-      try{ await deleteDoc(doc(db, "invites", s.inviteCode)); }catch(e){}
-    }
+    /* the invite codes go first: a shop that is gone must not leave a code that
+       still opens a door into its data. The code is no longer in the shop document
+       (anyone can read that one), so its codes are found by the shop they point at. */
+    try{
+      const inv = await getDocs(query(collection(db, "invites"), where("slug", "==", slug)));
+      for(const iv of inv.docs){ await deleteDoc(iv.ref).catch(() => {}); }
+    }catch(e){}
     await deleteDoc(doc(db, "shops", slug));
     await wipeSubs(slug);
     SHOPS = SHOPS.filter(x => x.slug !== slug);
@@ -381,9 +383,16 @@ $("addBtn").onclick = async () => {
     const batch = writeBatch(db);
     batch.set(doc(db, "shops", slug), {
       name: name, slug: slug, createdAt: now, trialDays: 14, lang: "ar",
-      inviteCode: code, createdBy: (auth.currentUser && auth.currentUser.uid) || ""
+      createdBy: (auth.currentUser && auth.currentUser.uid) || ""
     }, {merge: true});
-    batch.set(doc(db, "invites", code), {slug: slug, createdAt: now, claimedBy: null});
+    /* the code lives only in invites/{code}. It must never sit in the shop document:
+       anyone who has the menu link can read that document, so a code kept there would
+       let a stranger open the restaurant's dashboard. */
+    batch.set(doc(db, "invites", code), {
+      slug: slug,
+      createdAt: now,
+      expiresAt: Timestamp.fromMillis(now + 30 * 86400000)
+    });
     await batch.commit();
     const base = location.origin + "/menu";
     const guest = base + "/alnakhla/?r=" + slug;
