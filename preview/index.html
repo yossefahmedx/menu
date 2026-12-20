@@ -724,6 +724,11 @@ function paintStatic(){
   ph.href = "https://wa.me/" + CFG.wa;
   document.getElementById("credit").innerHTML = esc(t("credit")) + '<a href="https://wa.me/'+CFG.wa+'">wa.me/'+CFG.wa+'</a>';
   document.title = t("brand") + " · " + (S.lang==="ar"?"قائمة الطعام":"Menu");
+  try{
+    document.querySelector('meta[name="apple-mobile-web-app-title"]').content = t("brand");
+    document.querySelector('meta[name="application-name"]').content = t("brand");
+    document.querySelector('meta[name="description"]').content = t("brand") + " · " + t("kicker");
+  }catch(e){}
   document.getElementById("storyEyebrow").textContent = t("storyEyebrow");
   document.getElementById("storyTitle").textContent = t("storyTitle");
   document.getElementById("storyLede").textContent = t("storyLede");
@@ -1207,7 +1212,7 @@ function buildMessage(no, ts){
   var table = tableEl ? tableEl.value.trim() : "";
   var ar = S.lang==="ar";
   var lines = [];
-  lines.push(ar ? "طلب جديد · النخلة" : "New order · Al Nakhla");
+  lines.push((ar ? "طلب جديد · " : "New order · ") + t("brand"));
   lines.push((ar?"أوردر رقم ":"Order ") + no + " · " + whenStr(ts, ar));
   lines.push("");
   if(S.type==="dinein") lines.push((ar?"ترابيزة ":"Table ") + table + (ar?" · داخل المطعم":" · Dine in"));
