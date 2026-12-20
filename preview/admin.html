@@ -89,6 +89,10 @@
     مفيش أي حاجة هنا بتلمس فلوس.
   </div>
   <div class="search"><input id="q" placeholder="دوّر بالاسم أو اللينك أو الرقم…" autocomplete="off"></div>
+  <div class="search" style="margin-top:-4px">
+    <input id="cleanSlug" placeholder="تنظيف مطعم محذوف: اكتب اللينك وسيب الباقي" autocomplete="off">
+    <button class="btn ghost small" id="cleanBtn" style="color:#8f2c1f;border-color:rgba(178,58,40,.35)">امسح الباقي</button>
+  </div>
   <div class="list" id="list"></div>
   <div class="empty" id="empty" style="display:none">مفيش مطاعم لسه.</div>
 </main>
@@ -246,19 +250,29 @@ async function removeShop(slug){
   if(!s) return;
   if(!s._arm){ s._arm = true; paint(); flash("دوس تاني عشان تحذف " + slug); return; }
   try{
-    /* the shop goes first so it leaves every list at once; the leftovers under it are
-       best-effort because each subcollection has its own rules */
-    await deleteDoc(doc(db, "shops", slug));
-    const subs = ["menu", "orders", "staff", "counters", "calls", "ratings"];
-    for(const sub of subs){
-      try{
-        const snap = await getDocs(collection(db, "shops", slug, sub));
-        for(const d of snap.docs){ await deleteDoc(doc(db, "shops", slug, sub, d.id)); }
-      }catch(e){}
+    /* the invite code goes first: a shop that is gone must not leave a code that
+       still opens a door into its data */
+    if(s.inviteCode){
+      try{ await deleteDoc(doc(db, "invites", s.inviteCode)); }catch(e){}
     }
+    await deleteDoc(doc(db, "shops", slug));
+    await wipeSubs(slug);
     SHOPS = SHOPS.filter(x => x.slug !== slug);
     paint(); flash("المطعم اتحذف");
   }catch(e){ flash("مش عارف أحذف — " + (e && e.code ? e.code : "خطأ")); }
+}
+
+/* everything that hangs under a shop: orders, calls, menu, staff, counters, ratings */
+async function wipeSubs(slug){
+  const subs = ["orders", "calls", "menu", "staff", "counters", "ratings"];
+  const left = [];
+  for(const sub of subs){
+    try{
+      const snap = await getDocs(collection(db, "shops", slug, sub));
+      for(const d of snap.docs){ await deleteDoc(doc(db, "shops", slug, sub, d.id)); }
+    }catch(e){ left.push(sub); }
+  }
+  return left;
 }
 
 async function load(){
@@ -277,6 +291,12 @@ $("googleBtn").onclick = async () => {
   }
 };
 $("q").addEventListener("input", paint);
+$("cleanBtn").onclick = async () => {
+  const slug = ($("cleanSlug").value || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
+  if(!slug){ flash("اكتب لينك المطعم الأول"); return; }
+  const left = await wipeSubs(slug);
+  flash(left.length ? ("فضل: " + left.join(", ")) : ("اتنضف " + slug));
+};
 
 onAuthStateChanged(auth, async user => {
   if(!user){ $("gate").style.display = "block"; $("app").style.display = "none"; return; }

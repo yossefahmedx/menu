@@ -30,6 +30,10 @@ header{position:sticky;top:0;z-index:20;background:var(--paper2);border-bottom:1
 .plan.warn{background:rgba(224,160,58,.18)}
 .plan.bad{background:rgba(178,58,40,.12);color:#8f2c1f;font-weight:600}
 .plan a{color:inherit;text-decoration:underline}
+.callsbar{display:flex;gap:10px;flex-wrap:wrap;padding:10px 16px 0}
+.callchip{display:flex;align-items:center;gap:10px;background:rgba(178,58,40,.1);border:1px solid rgba(178,58,40,.25);
+  border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:600;color:#7d2b1d}
+.callchip button{border:0;background:var(--ink);color:var(--paper);border-radius:9px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .status{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
 .dot.on{background:var(--ok)}
@@ -113,9 +117,11 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
     <div class="sub" id="shopSub">لوحة المطعم</div>
   </div>
   <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">جارٍ الاتصال</span></div>
-  <a id="adminLink" href="/menu/preview/admin.html" style="display:none;font-size:12px;color:var(--ink3);text-decoration:underline;margin-inline-start:10px">الإدارة</a>
+  <a id="adminLink" href="/menu/admin/" style="display:none;font-size:12px;color:var(--ink3);text-decoration:underline;margin-inline-start:10px">الإدارة</a>
+  <a id="kitchenLink" href="/menu/alnakhla/kitchen/" style="display:none;font-size:12px;color:var(--ink3);text-decoration:underline;margin-inline-start:10px">شاشة المطبخ</a>
 </header>
 <div id="plan" class="plan" style="display:none"></div>
+<div id="callsBar" class="callsbar" style="display:none"></div>
 
 <!-- gate: sign in -->
 <div id="gate" class="gate">
@@ -217,6 +223,7 @@ onAuthStateChanged(auth, async user => {
   UID = user.uid;
   const isAdmin = NK_CONF.adminUids.indexOf(user.uid) > -1;
   $("adminLink").style.display = isAdmin ? "inline" : "none";
+  $("kitchenLink").style.display = "inline";
   const staff = await getDoc(doc(db, "shops", SLUG, "staff", user.uid)).catch(()=>null);
   if(!staff || !staff.exists()){
     $("gate").style.display = "none";
@@ -317,6 +324,31 @@ async function boot(){
   MENU = m.exists() ? JSON.parse(m.data().payload) : { name: SLUG, cats: [], items: [], brand: {} };
   paintMenu();
   watchOrders();
+  watchCalls();
+}
+
+/* the counter sees a bill or waiter call the moment it is tapped */
+let unsubCalls = null;
+function watchCalls(){
+  if(unsubCalls) unsubCalls();
+  const q = query(collection(db, "shops", SLUG, "calls"), orderBy("ts", "desc"), limit(20));
+  unsubCalls = onSnapshot(q, snap => {
+    const rows = [];
+    snap.forEach(d => {
+      const v = d.data();
+      if(v.status === "done") return;
+      if(!v.ts || Date.now() - v.ts > 3*3600*1000) return;
+      rows.push({id: d.id, kind: v.kind || "waiter", table: v.table || "", mins: Math.max(0, Math.round((Date.now() - v.ts)/60000))});
+    });
+    const bar = $("callsBar");
+    bar.style.display = rows.length ? "flex" : "none";
+    bar.innerHTML = rows.map(r =>
+      '<div class="callchip">'+(r.kind === "bill" ? "حساب" : "ويتر")+' · ترابيزة '+esc(r.table||"—")+
+      ' · '+r.mins+' د<button data-done-call="'+esc(r.id)+'">تم</button></div>').join("");
+    bar.querySelectorAll("[data-done-call]").forEach(b => b.onclick = async () => {
+      try{ await updateDoc(doc(db, "shops", SLUG, "calls", b.dataset.doneCall), {status:"done", doneAt: Date.now()}); }catch(e){}
+    });
+  }, () => {});
 }
 
 /* ---------------- orders ---------------- */
