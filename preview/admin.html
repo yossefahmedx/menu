@@ -247,12 +247,16 @@ async function removeShop(slug){
   const typed = window.prompt("اكتب لينك المطعم (" + slug + ") عشان تحذفه نهائيًا:", "");
   if(typed !== slug){ flash("الحذف اتلغى"); return; }
   try{
+    /* the shop goes first so it leaves every list at once; the leftovers under it are
+       best-effort because each subcollection has its own rules */
+    await deleteDoc(doc(db, "shops", slug));
     const subs = ["menu", "orders", "staff", "counters", "calls", "ratings"];
     for(const sub of subs){
-      const snap = await getDocs(collection(db, "shops", slug, sub));
-      for(const d of snap.docs){ await deleteDoc(doc(db, "shops", slug, sub, d.id)); }
+      try{
+        const snap = await getDocs(collection(db, "shops", slug, sub));
+        for(const d of snap.docs){ await deleteDoc(doc(db, "shops", slug, sub, d.id)); }
+      }catch(e){}
     }
-    await deleteDoc(doc(db, "shops", slug));
     SHOPS = SHOPS.filter(x => x.slug !== slug);
     paint(); flash("المطعم اتحذف");
   }catch(e){ flash("مش عارف أحذف — " + (e && e.code ? e.code : "خطأ")); }
