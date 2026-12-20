@@ -182,7 +182,7 @@ function paintOrders(){
     const age = minsAgo(o.ts);
     const items = (o.items||[]).map(it =>
       '<li><span class="q">'+esc(it.qty)+'×</span><span>'+esc(it.nameAr||it.name)+
-      (it.variant ? ' <span class="v">('+esc(it.variant)+')</span>' : '')+'</span></li>').join("");
+      (it.variant ? ' <span class="v">('+esc(it.variantAr||it.variant)+')</span>' : '')+'</span></li>').join("");
     const where = o.type === "dinein" ? ("ترابيزة " + esc(o.table||"—")) : "استلام";
     return '<div class="order '+(o.status === "doing" ? "doing" : "new")+'">'+
       '<div class="head"><span class="no">'+esc(o.no || "—")+'</span>'+
