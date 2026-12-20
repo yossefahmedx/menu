@@ -496,6 +496,7 @@ function openItemSheet(item, catId){
     $("sheet").classList.remove("on");
     paintMenu(); save(isNew ? "الصنف اتضاف" : "الصنف اتعدل");
   }
+  $("sheet").classList.add("on");
   paint();
 }
 $("sheet").onclick = e => { if(e.target.id === "sheet") $("sheet").classList.remove("on"); };
