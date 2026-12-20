@@ -235,7 +235,7 @@ function paintCalls(){
                           : (en ? "no table" : "من غير ترابيزة");
     return '<div class="call">'+
       '<span>'+who+' · '+where+'</span>'+
-      '<span style="font-weight:400;font-size:15px">'+esc(c.age)+' د</span>'+
+      '<span style="font-weight:400;font-size:15px">· '+(en ? esc(c.age)+' min' : esc(c.age)+' د')+'</span>'+
       '<button data-call-done="'+esc(c.id)+'">'+(en ? "Done" : "تم")+'</button>'+
     '</div>';
   }).join("");
