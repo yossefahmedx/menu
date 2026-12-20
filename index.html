@@ -867,16 +867,26 @@ function queueLocal(order){
     localStorage.setItem("nk_queue", JSON.stringify(q.slice(-30)));
   }catch(e){}
 }
+var GT = { tok:null, exp:0 };
+function guestAuth(){
+  if(GT.tok && Date.now() < GT.exp) return Promise.resolve(GT.tok);
+  return fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + CFG.live.key,
+    {method:"POST", headers:{"Content-Type":"application/json"}, body:'{"returnSecureToken":true}'})
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(d){ GT.tok = d.idToken; GT.exp = Date.now() + (parseInt(d.expiresIn,10)-60)*1000; return GT.tok; });
+}
 function pushOrder(order){
   if(CFG.live){
-    fetch(CFG.live.api + "/orders?key=" + CFG.live.key, {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({fields:{
-        payload:{stringValue: JSON.stringify(order)},
-        ts:{integerValue: String(order.ts)},
-        status:{stringValue: "new"}
-      }})
+    guestAuth().then(function(tok){
+      return fetch(CFG.live.api + "/orders", {
+        method:"POST",
+        headers:{"Content-Type":"application/json", Authorization:"Bearer " + tok},
+        body: JSON.stringify({fields:{
+          payload:{stringValue: JSON.stringify(order)},
+          ts:{integerValue: String(order.ts)},
+          status:{stringValue: "new"}
+        }})
+      });
     }).then(function(r){ if(!r.ok) throw 0; }).catch(function(){ queueLocal(order); });
     return;
   }
