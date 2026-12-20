@@ -315,11 +315,24 @@ footer{margin-block-start:36px;padding-block:26px 30px;border-top:1px solid var(
   .c1{height:250px}
   .c2{height:210px}
   .quote-card{inset-block-start:174px}
-  footer{padding-block:32px 96px}
-  /* the cart belongs to the column, not to the middle of the screen */
-  .cartbar{inset-inline-start:max(24px,calc((100vw - 1040px)/2));inset-inline-end:auto;
-    width:400px;max-width:400px;margin-inline:0;bottom:24px}
-  .toast{bottom:104px}
+  footer{padding-block:32px 56px}
+  /* the cart is a docked panel in its own column: it can never cover a dish,
+     and it stops being a phone bar dropped in the middle of a wide screen */
+  body{padding-bottom:0}
+  .page{display:grid;grid-template-columns:minmax(0,1fr) 348px;column-gap:48px;
+    max-width:1400px;margin-inline:auto;align-items:start}
+  .page>main{grid-column:1;grid-row:1;max-width:none;margin:0}
+  .cartbar{grid-column:2;grid-row:1;align-self:start;position:sticky;top:76px;
+    inset:auto;width:auto;max-width:none;margin:0;padding:18px;
+    flex-direction:column;align-items:stretch;gap:14px;display:none;
+    transform:none;transition:none}
+  .cartbar.show{display:flex}
+  .cartbar .cb-info{display:flex;flex-direction:column;gap:3px}
+  .cartbar .btn-accent{width:100%;text-align:center;padding:14px 16px;font-size:15px}
+  /* the nav and the quick actions line up with the column, not with the rail */
+  .nav-in{max-width:none;margin:0;padding:11px 32px;padding-inline-end:396px}
+  .hero-copy{padding-inline-end:396px}
+  .toast{bottom:32px}
   .sheet{align-items:center;justify-items:center}
   .sheet-card{width:580px;max-width:580px;border-radius:var(--r2);max-height:86vh}
 }
@@ -384,6 +397,7 @@ html.motion .hero-img{height:118%;inset-block-start:-9%}
 <nav class="nav"><div class="nav-in" id="nav"></div></nav>
   <div class="quick" id="quick"><button data-call="waiter" id="qWaiter"></button><button data-call="bill" id="qBill"></button></div>
 
+<div class="page">
 <main>
   <section id="featured-sec">
     <div class="sec-head rv">
@@ -420,6 +434,7 @@ html.motion .hero-img{height:118%;inset-block-start:-9%}
   </div>
   <button class="btn-accent" id="cbBtn"></button>
 </div>
+</div><!-- /.page -->
 
 <div class="sheet" id="sheet"><div class="sheet-card" id="sheetCard"></div></div>
 <div class="confirm" id="confirm"></div>
@@ -615,7 +630,8 @@ function applyMenu(p){
   if(p.hoursEn) T.en.hoursVal = p.hoursEn;
   /* every word on this page belongs to the shop, not to Al Nakhla */
   if(p.kicker){ T.ar.kicker = p.kicker.ar || p.kicker; T.en.kicker = p.kicker.en || p.kicker; }
-  if(p.currency){ T.ar.cur = p.currency; T.en.cur = p.currency; }
+  if(p.currency){ T.ar.cur = p.currency; T.en.cur = p.currencyEn || p.currency; }
+  if(p.currencyEn){ T.en.cur = p.currencyEn; }
   if(typeof p.eta === "number") CFG.eta = p.eta;
   if(p.hero) CFG.hero = p.hero;
   if(typeof p.service === "number") CFG.service = p.service;
@@ -973,6 +989,34 @@ function mixc(a, b, t){
   var A = hex2rgb(a) || [0,0,0], B = hex2rgb(b) || [255,255,255];
   return rgb2hex([A[0]+(B[0]-A[0])*t, A[1]+(B[1]-A[1])*t, A[2]+(B[2]-A[2])*t]);
 }
+/* a deep brick on a near-black paper reads as mud; in dark the accent keeps its
+   hue and gains lightness, so it is still the shop's colour but it carries */
+function rgb2hsl(r, g, b){
+  r /= 255; g /= 255; b /= 255;
+  var mx = Math.max(r,g,b), mn = Math.min(r,g,b), h = 0, sl = 0, l = (mx+mn)/2, d = mx-mn;
+  if(d){
+    sl = l > 0.5 ? d/(2-mx-mn) : d/(mx+mn);
+    if(mx === r) h = ((g-b)/d + (g<b ? 6 : 0));
+    else if(mx === g) h = (b-r)/d + 2;
+    else h = (r-g)/d + 4;
+    h /= 6;
+  }
+  return [h, sl, l];
+}
+function hsl2hex(h, sl, l){
+  function f(n){
+    var k = (n + h*12) % 12, a = sl * Math.min(l, 1-l);
+    var v = l - a * Math.max(-1, Math.min(k-3, 9-k, 1));
+    var x = Math.max(0, Math.min(255, Math.round(v*255))).toString(16);
+    return x.length === 1 ? "0"+x : x;
+  }
+  return "#" + f(0) + f(8) + f(4);
+}
+function liftForDark(hex){
+  var c = hex2rgb(hex); if(!c) return hex;
+  var h = rgb2hsl(c[0], c[1], c[2]);
+  return hsl2hex(h[0], Math.min(Math.max(h[1], 0.42), 0.66), Math.max(h[2], 0.54));
+}
 function paintBrand(){
   var b = CFG.brand || {};
   var accent = b.accent || "#B23A28", paper = b.paper || "#F7F1E6", ink = b.ink || "#17130F";
@@ -986,7 +1030,7 @@ function paintBrand(){
     r.setProperty("--ink2", mixc(paper, dp, 0.34));
     r.setProperty("--ink3", mixc(paper, dp, 0.60));
     r.setProperty("--line", mixc(paper, dp, 0.84));
-    r.setProperty("--accent", mixc(accent, "#FFFFFF", 0.20));
+    r.setProperty("--accent", liftForDark(accent));
     r.setProperty("--accent-soft", mixc(accent, dp, 0.74));
   }else{
     r.setProperty("--paper", paper);
