@@ -275,6 +275,12 @@ function shopLife(s){
   };
 }
 function planDate(ms){ try{ return new Date(ms).toLocaleDateString("ar-EG", {day:"numeric", month:"long"}); }catch(e){ return ""; } }
+function arNum(n){ return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+function daysWord(n){
+  if(n === 1) return "يوم";
+  if(n === 2) return "يومين";
+  return (n >= 3 && n <= 10) ? "أيام" : "يوم";
+}
 function paintPlan(s){
   const el = $("plan");
   const L = shopLife(s);
@@ -288,7 +294,7 @@ function paintPlan(s){
     el.innerHTML = 'الاشتراك شغال لحد '+planDate(L.until)+'.';
   }else{
     el.className = "plan" + (L.left <= 3 ? " bad" : (L.left <= 7 ? " warn" : ""));
-    el.innerHTML = 'التجربة فاضل فيها '+L.left+' '+(L.left === 1 ? 'يوم' : 'أيام')+' — لحد '+planDate(L.trialEnd)+'.';
+    el.innerHTML = 'التجربة فاضل فيها '+arNum(L.left)+' '+daysWord(L.left)+' — لحد '+planDate(L.trialEnd)+'.';
   }
 }
 
