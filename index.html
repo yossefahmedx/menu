@@ -745,9 +745,6 @@ function paintSections(){
       '<div class="items">'+items.map(function(m){return itemHTML(m);}).join("")+'</div>'+
     '</section>';
   }).join("");
-  host.querySelectorAll("[data-open]").forEach(function(b){
-    b.addEventListener("click", function(){ openItem(b.dataset.open); });
-  });
   host.querySelectorAll("[data-plus]").forEach(function(b){
     b.addEventListener("click", function(e){ e.stopPropagation(); quickAdd(b.dataset.plus); });
   });
@@ -829,6 +826,22 @@ function closeSheet(){
 sheet.addEventListener("click", function(e){
   if(e.target.closest("[data-close]")){ closeSheet(); return; }
   if(e.target===sheet) closeSheet();
+});
+
+/* One delegated handler for every card built with data-open: the featured row,
+   the category lists, search results, and anything rendered later. Binding per
+   element missed cards that were painted elsewhere (the featured row), so the
+   first six cards a person taps did nothing. */
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-open]");
+  if(!b || !b.dataset.open) return;
+  var id = b.dataset.open;
+  if(b.closest(".sheet")){
+    closeSheet();
+    setTimeout(function(){ openItem(id); }, 240);
+  } else {
+    openItem(id);
+  }
 });
 
 function openItem(id){
@@ -1198,10 +1211,6 @@ function openSearch(){
     sheetCard.innerHTML = '<div class="sheet-grip"></div>' + render(v);
     var q2 = sheetCard.querySelector("#q");
     if(q2){ q2.focus(); try{ q2.setSelectionRange(pos,pos); }catch(e){} }
-  });
-  sheetCard.addEventListener("click", function(e){
-    var b = e.target.closest("[data-open]");
-    if(b){ closeSheet(); setTimeout(function(){ openItem(b.dataset.open); }, 240); }
   });
   setTimeout(function(){ input.focus(); }, 260);
 }
