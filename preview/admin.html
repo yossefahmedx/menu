@@ -185,7 +185,7 @@ function paint(){
         '<label>تاريخ الإنشاء<input type="date" id="c-'+esc(s.slug)+'" value="'+dateVal(+s.createdAt||0)+'"></label>'+
         '<label>مدفوع لحد<input type="date" id="p-'+esc(s.slug)+'" value="'+dateVal(+s.paidUntil||0)+'"></label>'+
         '<button class="btn ink small" data-savedates="'+esc(s.slug)+'">حفظ التواريخ</button>'+
-        '<button class="btn ghost small" data-del="'+esc(s.slug)+'" style="color:#8f2c1f;border-color:rgba(178,58,40,.35)">حذف المطعم</button>'+
+        '<button class="btn ghost small" data-del="'+esc(s.slug)+'" style="color:#8f2c1f;border-color:rgba(178,58,40,.35)">'+(s._arm ? "متأكد؟ دوس تاني" : "حذف المطعم")+'</button>'+
       '</div>'+
     '</div>';
   }).join("");
@@ -244,8 +244,7 @@ async function saveDates(slug){
 async function removeShop(slug){
   const s = SHOPS.find(x => x.slug === slug);
   if(!s) return;
-  const typed = window.prompt("اكتب لينك المطعم (" + slug + ") عشان تحذفه نهائيًا:", "");
-  if(typed !== slug){ flash("الحذف اتلغى"); return; }
+  if(!s._arm){ s._arm = true; paint(); flash("دوس تاني عشان تحذف " + slug); return; }
   try{
     /* the shop goes first so it leaves every list at once; the leftovers under it are
        best-effort because each subcollection has its own rules */
