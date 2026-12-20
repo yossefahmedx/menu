@@ -377,7 +377,11 @@ footer{margin-block-start:36px;padding-block:26px 30px;border-top:1px solid var(
 
 /* ============ CONFIG — change these two lines for a new restaurant ============ */
 var CFG = {
-  live: null,   /* set to {key,api} when the orders backend is live */
+  live: {           /* the orders backend: orders land on the dashboard the moment they are sent */
+    key: "AIzaSyBHoOBKY9nl_3WAtedPXZZmuwsgjNjDIc0",
+    path: "projects/al-nakhla-menu/databases/(default)/documents",
+    api: "https://firestore.googleapis.com/v1/projects/al-nakhla-menu/databases/(default)/documents"
+  },
   wa: "201067121687",                       // restaurant WhatsApp number, international, no +
   hero: "https://images.pexels.com/photos/30307766/pexels-photo-30307766/free-photo-of-traditional-middle-eastern-feast-with-kebabs.jpeg?auto=compress&cs=tinysrgb&w=1100",
   tables: 12,
@@ -517,15 +521,35 @@ var MENU = [
    en:{n:"Soft drink", d:"Served chilled."}}
 ];
 
-/* owner overrides from the dashboard (same device / demo mode) */
-try{
-  var __so = JSON.parse(localStorage.getItem("nk_soldout") || "{}");
-  var __pr = JSON.parse(localStorage.getItem("nk_prices") || "{}");
+/* owner overrides from the dashboard: prices, sold out, hidden */
+MENU.forEach(function(m){ m.base = m.price; });
+function applyOv(ov){
   MENU.forEach(function(m){
-    if(__so[m.id]) m.sold = true;
-    if(__pr[m.id]) m.price = __pr[m.id];
+    var o = ov && ov[m.id];
+    m.price = (o && typeof o.price === "number") ? o.price : m.base;
+    m.sold = !!(o && o.soldOut);
+    m.hidden = !!(o && o.hidden);
   });
-}catch(e){}
+}
+try{ applyOv(JSON.parse(localStorage.getItem("nk_menu_ov") || "{}")); }catch(e){}
+function loadOv(){
+  if(!CFG.live) return;
+  fetch(CFG.live.api + "/menu?pageSize=80")
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if(!d || !d.documents) return;
+      var ov = {};
+      d.documents.forEach(function(doc){
+        var id = doc.name.split("/").pop();
+        var f = doc.fields || {};
+        var pr = f.price ? (f.price.integerValue != null ? +f.price.integerValue : (f.price.doubleValue != null ? +f.price.doubleValue : null)) : null;
+        ov[id] = {price: pr, soldOut: !!(f.soldOut && f.soldOut.booleanValue === true), hidden: !!(f.hidden && f.hidden.booleanValue === true)};
+      });
+      try{ localStorage.setItem("nk_menu_ov", JSON.stringify(ov)); }catch(e){}
+      applyOv(ov);
+      paintAll();
+    }).catch(function(){});
+}
 
 var T = {
   ar:{
@@ -701,7 +725,7 @@ function inCartQty(id){
 }
 
 function paintFeatured(){
-  var feat = MENU.filter(function(m){return m.top;}).slice(0,6);
+  var feat = MENU.filter(function(m){return m.top && !m.hidden;}).slice(0,6);
   document.getElementById("feat").innerHTML = feat.map(function(m){
     return '<button class="card" data-open="'+m.id+'">'+
       '<span class="ph">'+(m.img?'<img loading="lazy" src="'+m.img+'" alt="">':'')+'</span>'+
@@ -713,7 +737,7 @@ function paintFeatured(){
 function paintSections(){
   var host = document.getElementById("sections");
   host.innerHTML = CATS.map(function(c, ci){
-    var items = MENU.filter(function(m){return m.cat===c.id;});
+    var items = MENU.filter(function(m){return m.cat===c.id && !m.hidden;});
     var other = S.lang==="ar" ? c.en : c.ar;
     return '<section id="cat-'+c.id+'">'+
       '<div class="sec-head"><h2 class="display">'+esc(L(c))+'</h2><span class="sec-sub">'+esc(other)+'</span></div>'+
@@ -802,7 +826,10 @@ function closeSheet(){
   sheet.classList.remove("open");
   document.body.style.overflow = "";
 }
-sheet.addEventListener("click", function(e){ if(e.target===sheet) closeSheet(); });
+sheet.addEventListener("click", function(e){
+  if(e.target.closest("[data-close]")){ closeSheet(); return; }
+  if(e.target===sheet) closeSheet();
+});
 
 function openItem(id){
   var m = MENU.filter(function(x){return x.id===id;})[0];
@@ -967,7 +994,7 @@ function allocateNumber(day){
       method:"POST",
       headers:{"Content-Type":"application/json", Authorization:"Bearer " + tok},
       body: JSON.stringify({writes:[{transform:{
-        document: CFG.live.api + "/counters/day-" + day,
+        document: CFG.live.path + "/counters/day-" + day,
         fieldTransforms:[{fieldPath:"seq", increment:{integerValue:"1"}}]
       }}]})
     });
@@ -1042,12 +1069,24 @@ function submitOrder(){
     /* the tab is opened here, before any await, so the phone does not block it */
     var prewin = null;
     try{ prewin = window.open("", "_blank"); }catch(e){}
+    /* the backend must never stand between a hungry table and its order:
+       if the counter cannot answer in four seconds, the ticket still goes out */
+    var settled = false;
+    var timer = setTimeout(function(){
+      if(settled) return;
+      settled = true;
+      order.pendingNumber = true;
+      finishOrder(order, nextNo(day), prewin);
+    }, 4000);
     allocateNumber(day).then(function(no){
+      if(settled) return;
+      settled = true; clearTimeout(timer);
       finishOrder(order, no, prewin);
     }).catch(function(){
-      if(prewin){ try{ prewin.close(); }catch(e){} }
+      if(settled) return;
+      settled = true; clearTimeout(timer);
       order.pendingNumber = true;
-      finishOrder(order, nextNo(day), null);
+      finishOrder(order, nextNo(day), prewin);
     });
     return;
   }
@@ -1105,18 +1144,41 @@ function sendCall(kind){
     localStorage.setItem("nk_calls_v1", JSON.stringify(list.slice(0,50)));
     try{ new BroadcastChannel("nk_orders").postMessage({t:"call"}); }catch(e){}
   }catch(e){}
+  if(CFG.live){
+    guestAuth().then(function(tok){
+      return fetch(CFG.live.api + "/calls", {
+        method:"POST",
+        headers:{"Content-Type":"application/json", Authorization:"Bearer " + tok},
+        body: JSON.stringify({fields:{
+          payload:{stringValue: JSON.stringify(call)},
+          ts:{integerValue: String(call.ts)},
+          kind:{stringValue: kind}
+        }})
+      });
+    }).catch(function(){});
+  }
   toast(kind === "waiter" ? t("calledWaiter") : t("calledBill"));
 }
 
 /* ============ SEARCH ============ */
 function openSearch(){
+  /* Arabic typed on a phone often drops the hamza and the dots: أ/إ/آ → ا, ى → ي, ة → ه */
+  function norm(x){
+    return String(x||"").toLowerCase()
+      .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[ًٌٍَُِّْـ]/g,"");
+  }
+  function hitsFor(q){
+    var pool = MENU.filter(function(m){ return !m.hidden; });
+    var nq = norm(q).trim();
+    if(!nq) return pool;
+    return pool.filter(function(m){
+      var c = CATS.filter(function(x){ return x.id === m.cat; })[0] || {ar:"",en:""};
+      var hay = norm([m.ar.n, m.ar.d, m.en.n, m.en.d, c.ar, c.en].join(" "));
+      return hay.indexOf(nq) > -1;
+    });
+  }
   function render(q){
-    q = (q||"").trim().toLowerCase();
-    var hits = q ? MENU.filter(function(m){
-      var a = L(m).n.toLowerCase(), b = L(m).d.toLowerCase();
-      var a2 = (S.lang==="ar"?m.en.n:m.ar.n).toLowerCase();
-      return a.indexOf(q)>-1 || b.indexOf(q)>-1 || a2.indexOf(q)>-1;
-    }) : MENU.filter(function(m){return m.top;});
+    var hits = hitsFor(q);
     return '<div class="sheet-head"><h2 class="display">'+t("search")+'</h2><button class="x-btn" data-close>✕</button></div>'+
       '<div class="sheet-body"><div class="search-field">'+
       '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'+
@@ -1132,11 +1194,11 @@ function openSearch(){
   var input = sheetCard.querySelector("#q");
   input.addEventListener("input", function(){
     var pos = input.selectionStart;
-    sheetCard.innerHTML = '<div class="sheet-grip"></div>' + render(input.value);
+    var v = input.value;
+    sheetCard.innerHTML = '<div class="sheet-grip"></div>' + render(v);
     var q2 = sheetCard.querySelector("#q");
-    q2.focus(); try{ q2.setSelectionRange(pos,pos); }catch(e){}
+    if(q2){ q2.focus(); try{ q2.setSelectionRange(pos,pos); }catch(e){} }
   });
-  sheetCard.querySelector("[data-close]").onclick = closeSheet;
   sheetCard.addEventListener("click", function(e){
     var b = e.target.closest("[data-open]");
     if(b){ closeSheet(); setTimeout(function(){ openItem(b.dataset.open); }, 240); }
@@ -1181,6 +1243,7 @@ function observeSections(){
 
 if(/[?&]lang=en/.test(location.search)) S.lang = "en";
 applyTheme();
+loadOv();
 /* the category bar steps out of the way going down, and comes back the moment
    the guest scrolls up — the cart bar is fixed and never moves */
 (function(){
