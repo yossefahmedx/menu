@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>النخلة · لوحة المطعم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F7F1E6; --paper2:#EFE6D5; --card:#FFFDF8;
+  --ink:#17130F; --ink2:#4C4238; --ink3:#8B7F70; --line:#E1D5C1;
+  --accent:#B23A28; --accent-soft:#F7E4DC; --ok:#3F8F4A;
+  --r:18px; --gut:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;
+     -webkit-font-smoothing:antialiased;padding-bottom:40px}
+.display{font-family:'Amiri',serif;font-weight:700;line-height:1.05}
+header{position:sticky;top:0;z-index:20;background:var(--paper2);border-bottom:1px solid var(--line);
+       padding:calc(12px + env(safe-area-inset-top)) var(--gut) 12px;display:flex;align-items:center;gap:10px}
+.mark{width:32px;height:32px;border-radius:10px;background:var(--accent);display:grid;place-items:center;flex:none}
+.mark svg{width:21px;height:21px}
+.brand{font-family:'Amiri',serif;font-weight:700;font-size:21px;line-height:1}
+.sub{font-size:11.5px;color:var(--ink3);margin-top:3px}
+.status{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
+.dot.on{background:var(--ok)}
+.dot.off{background:var(--accent)}
+
+.gate{max-width:420px;margin:60px auto;padding:0 var(--gut);text-align:center}
+.gate h1{font-size:30px;margin:0 0 8px}
+.gate p{color:var(--ink2);font-size:14px;line-height:1.7;margin:0 0 22px}
+.btn{height:50px;border-radius:999px;border:0;font:600 15px/1 'IBM Plex Sans Arabic',sans-serif;
+     display:flex;align-items:center;justify-content:center;gap:9px;width:100%;cursor:pointer}
+.btn.ink{background:var(--ink);color:var(--paper)}
+.btn.accent{background:var(--accent);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:active{transform:scale(.99)}
+.err{color:var(--accent);font-size:13px;margin-top:12px;min-height:18px}
+
+.tabs{display:flex;gap:8px;padding:14px var(--gut) 6px}
+.tab{flex:1;height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;
+     color:var(--ink2);font:600 14px/1 'IBM Plex Sans Arabic',sans-serif}
+.tab.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+.wrap{padding:8px var(--gut)}
+.hint{font-size:12.5px;color:var(--ink3);line-height:1.7;margin:6px 0 14px}
+.cat{margin:18px 0 8px;display:flex;align-items:center;gap:10px}
+.cat h2{font-size:20px;margin:0}
+.cat .count{font-size:11.5px;color:var(--ink3)}
+
+.row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;
+     background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:8px}
+.row.sold{opacity:.62}
+.row .nm{font-size:15px;font-weight:600;line-height:1.3}
+.row .nm span{display:block;font-size:11.5px;color:var(--ink3);font-weight:400;margin-top:2px}
+.row .ctl{display:flex;align-items:center;gap:8px}
+.pricebox{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:0 10px;height:38px;background:var(--paper)}
+.pricebox input{width:58px;border:0;background:transparent;font:600 14px/1 'IBM Plex Sans Arabic',sans-serif;
+                color:var(--ink);text-align:center;outline:none}
+.pricebox .cur{font-size:10.5px;color:var(--ink3)}
+.sw{width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;
+           background:#fff;transition:transform .2s ease}
+.sw.on{background:var(--accent)}
+.sw.on::after{transform:translateX(-18px)}
+html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
+.mini{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--paper);
+      color:var(--ink2);display:grid;place-items:center;font-size:15px;cursor:pointer}
+.mini.danger{color:var(--accent);border-color:#EBCFC7}
+.additem{margin-top:10px;height:46px;border-radius:12px;border:1px dashed var(--line);background:transparent;
+         color:var(--ink2);font:600 14px/1 'IBM Plex Sans Arabic',sans-serif;width:100%}
+
+.sheet{position:fixed;inset:0;background:rgba(23,19,15,.42);display:none;z-index:50;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet-card{background:var(--paper);width:100%;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px var(--gut) 26px}
+.sheet-card h3{margin:0 0 14px;font-size:20px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--ink3);margin-bottom:6px}
+.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);
+      padding:12px 13px;font:400 14px/1.5 'IBM Plex Sans Arabic',sans-serif;color:var(--ink);outline:none}
+.field input:focus,.field textarea:focus{border-color:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,14px);opacity:0;background:var(--ink);color:var(--paper);
+       padding:11px 18px;border-radius:999px;font-size:13px;transition:.25s;pointer-events:none;z-index:80}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.code{font:600 15px/1 ui-monospace,monospace;letter-spacing:.08em;background:var(--paper2);
+      border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;word-break:break-all}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="mark">
+    <svg viewBox="0 0 512 512" aria-hidden="true"><g fill="#F7F1E6">
+      <path d="M278 234L275 225L271 216L267 207L262 198L257 190L252 182L247 175L241 168L235 161L229 155L223 149L216 143L210 138L204 133L198 128L190 136L195 142L198 148L202 155L206 162L209 169L212 176L215 183L218 191L221 199L223 206L226 214L228 222L230 230L232 238L234 246Z"/>
+      <path d="M280 236L278 227L277 218L276 208L274 199L273 190L271 181L270 172L269 164L267 155L266 146L265 138L263 129L262 121L262 113L261 104L251 104L249 112L247 120L245 128L243 137L241 145L239 154L237 163L236 173L235 182L234 191L233 201L232 211L232 220L232 230L232 240Z"/>
+      <path d="M269 237L258 232L247 228L236 225L225 224L215 224L204 225L194 227L184 230L174 235L166 240L157 246L149 253L142 260L135 268L128 277L136 283L144 278L152 273L160 269L168 266L176 263L184 262L191 262L198 262L205 262L212 264L218 266L224 268L231 271L237 275L243 279Z"/>
+      <path d="M269 279L275 275L281 271L288 268L294 266L300 264L307 262L314 262L321 262L328 262L336 263L344 266L352 269L360 273L368 278L376 283L384 277L377 268L370 260L363 253L355 246L346 240L338 235L328 230L318 227L308 225L297 224L287 224L276 225L265 228L254 232L243 237Z"/>
+      <path d="M233 434C238 384 242 318 248 260L264 260C270 318 274 384 279 434Z"/></g></svg>
+  </div>
+  <div>
+    <div class="brand" id="shopName">النخلة</div>
+    <div class="sub" id="shopSub">لوحة المطعم</div>
+  </div>
+  <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">جارٍ الاتصال</span></div>
+</header>
+
+<!-- gate: sign in -->
+<div id="gate" class="gate">
+  <h1 class="display">لوحة المطعم</h1>
+  <p>ادخل بحساب Google بتاعك، وهنفتحلك مطعمك على طول.</p>
+  <button class="btn ink" id="googleBtn">الدخول بحساب Google</button>
+  <div class="err" id="gErr"></div>
+</div>
+
+<!-- gate: redeem invite -->
+<div id="invite" class="gate" style="display:none">
+  <h1 class="display">كود الدعوة</h1>
+  <p>الحساب ده لسه مش مربوط بمطعم. الزق الكود اللي وصلك.</p>
+  <div class="field"><input id="codeInput" placeholder="الكود" autocomplete="off" spellcheck="false"></div>
+  <button class="btn accent" id="redeemBtn">اربط المطعم بالحساب ده</button>
+  <div class="err" id="iErr"></div>
+</div>
+
+<!-- the dashboard -->
+<div id="app" style="display:none">
+  <div class="tabs">
+    <button class="tab on" data-tab="orders">الطلبات</button>
+    <button class="tab" data-tab="menu">المنيو والأسعار</button>
+  </div>
+  <div class="wrap" id="tab-orders">
+    <div class="hint">الطلبات بتوصل هنا لحظة ما تتطلب. دوس «بدأت» لما تبدأ تحضرها، و«تم التسليم» لما تخرج.</div>
+    <div id="orders"></div>
+  </div>
+  <div class="wrap" id="tab-menu" style="display:none">
+    <div class="hint">غيّر السعر بالكتابة، اقفل الصنف لو خلص (بيظهر مقفول عند الزبون في نفس اللحظة)، أو امسحه. الترتيب بالسهام.</div>
+    <div id="menuList"></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-card" id="sheetCard"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, setPersistence, browserLocalPersistence, signOut }
+  from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, onSnapshot, writeBatch, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyBHoOBKY9nl_3WAtedPXZZmuwsgjNjDIc0",
+  authDomain: "al-nakhla-menu.firebaseapp.com",
+  projectId: "al-nakhla-menu",
+  storageBucket: "al-nakhla-menu.firebasestorage.app",
+  messagingSenderId: "1091618263987",
+  appId: "1:1091618263987:web:0000000000000000000000"
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
+setPersistence(auth, browserLocalPersistence).catch(()=>{});
+
+const SLUG = (new URLSearchParams(location.search).get("s") || "alnakhla").replace(/[^a-z0-9-]/gi,"").toLowerCase();
+const shopRef = doc(db, "shops", SLUG);
+const menuRef = doc(db, "shops", SLUG, "menu", "main");
+
+const $ = id => document.getElementById(id);
+let MENU = null;          // { brand, name, nameEn, phone, address, loc, hours, tables, cats, items, dishOfDay }
+let UID = null;
+let unsubOrders = null;
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove("on"), 1800);
+}
+function setOnline(ok){
+  $("dot").className = "dot " + (ok ? "on" : "off");
+  $("statusTxt").textContent = ok ? "متصل" : "مش متصل";
+}
+
+/* ---------------- sign in ---------------- */
+$("googleBtn").onclick = async () => {
+  const provider = new GoogleAuthProvider();
+  try{
+    await signInWithPopup(auth, provider);
+  }catch(e){
+    if(e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")){
+      await signInWithRedirect(auth, provider);
+    }else{
+      $("gErr").textContent = "مش عارف أفتح جوجل: " + (e.code || e.message);
+    }
+  }
+};
+
+onAuthStateChanged(auth, async user => {
+  if(!user){
+    $("gate").style.display = "block";
+    $("invite").style.display = "none";
+    $("app").style.display = "none";
+    return;
+  }
+  UID = user.uid;
+  const staff = await getDoc(doc(db, "shops", SLUG, "staff", user.uid)).catch(()=>null);
+  if(!staff || !staff.exists()){
+    $("gate").style.display = "none";
+    $("invite").style.display = "block";
+    $("app").style.display = "none";
+    return;
+  }
+  await boot();
+});
+
+/* ---------------- redeem an invite, atomically ---------------- */
+$("redeemBtn").onclick = async () => {
+  const code = $("codeInput").value.trim();
+  $("iErr").textContent = "";
+  if(!code){ $("iErr").textContent = "اكتب الكود الأول."; return; }
+  try{
+    const inv = await getDoc(doc(db, "invites", code));
+    if(!inv.exists()){ $("iErr").textContent = "الكود مش موجود."; return; }
+    const d = inv.data();
+    if(d.slug !== SLUG){ $("iErr").textContent = "الكود ده لمطعم تاني."; return; }
+    if(d.claimedBy){ $("iErr").textContent = "الكود ده اتستخدم قبل كده."; return; }
+    if(d.expiresAt && d.expiresAt.toMillis && d.expiresAt.toMillis() < Date.now()){
+      $("iErr").textContent = "الكود انتهت صلاحيته."; return;
+    }
+    // one atomic write: the code is burned and the account is bound, or neither happens
+    const batch = writeBatch(db);
+    batch.update(doc(db, "invites", code), { claimedBy: UID });
+    batch.set(doc(db, "shops", SLUG, "staff", UID), {
+      role: "owner",
+      email: auth.currentUser.email || "",
+      joinedAt: Date.now(),
+      invite: code
+    });
+    await batch.commit();
+    await boot();
+  }catch(e){
+    $("iErr").textContent = "مش عارف أربط: " + (e.code || e.message);
+  }
+};
+
+/* ---------------- boot ---------------- */
+async function boot(){
+  $("gate").style.display = "none";
+  $("invite").style.display = "none";
+  $("app").style.display = "block";
+  const shop = await getDoc(shopRef);
+  if(shop.exists()){
+    const s = shop.data();
+    $("shopName").textContent = s.name || SLUG;
+    $("shopSub").textContent = s.address || "لوحة المطعم";
+  }
+  const m = await getDoc(menuRef);
+  MENU = m.exists() ? JSON.parse(m.data().payload) : { name: SLUG, cats: [], items: [], brand: {} };
+  paintMenu();
+  watchOrders();
+}
+
+/* ---------------- orders ---------------- */
+function watchOrders(){
+  if(unsubOrders) unsubOrders();
+  const start = new Date(); start.setHours(2,0,0,0);
+  if(start.getTime() > Date.now()) start.setDate(start.getDate()-1);
+  const q = query(collection(db, "shops", SLUG, "orders"),
+                  where("ts", ">=", start.getTime()), orderBy("ts","desc"), limit(80));
+  unsubOrders = onSnapshot(q, snap => {
+    setOnline(true);
+    const rows = [];
+    snap.forEach(d => {
+      let o = {};
+      try{ o = JSON.parse(d.data().payload); }catch(e){}
+      o.id = d.id; o.status = d.data().status; rows.push(o);
+    });
+    paintOrders(rows);
+  }, () => setOnline(false));
+}
+
+function paintOrders(rows){
+  const host = $("orders");
+  const open = rows.filter(o => o.status !== "done");
+  if(!open.length){
+    host.innerHTML = '<div class="hint">مفيش طلبات مفتوحة دلوقتي. أول ما حد يطلب هتلاقيه هنا على طول.</div>';
+    return;
+  }
+  host.innerHTML = open.map(o => {
+    const items = (o.items||[]).map(it =>
+      '<div class="oi"><span>'+esc(it.name)+' × '+it.qty+'</span><span>'+money(it.price*it.qty)+'</span></div>').join("");
+    return '<div class="row" style="grid-template-columns:1fr;gap:8px">'+
+      '<div style="display:flex;align-items:center;gap:10px">'+
+        '<div class="nm" style="flex:1">'+esc(o.name||"—")+
+          '<span>'+(o.type==="delivery" ? "دليفري" : "ترابيزة "+(o.table||"—"))+' · '+timeStr(o.ts)+'</span></div>'+
+        '<div style="font-size:22px;font-weight:700">'+money(o.total||0)+'</div>'+
+      '</div>'+ items +
+      '<div style="display:flex;gap:8px;margin-top:6px">'+
+        '<button class="btn ghost" style="height:42px" data-set="'+o.id+'" data-to="started">بدأت</button>'+
+        '<button class="btn ink" style="height:42px" data-set="'+o.id+'" data-to="done">تم التسليم</button>'+
+      '</div></div>';
+  }).join("");
+  host.querySelectorAll("[data-set]").forEach(b => {
+    b.onclick = async () => {
+      try{
+        await updateDoc(doc(db, "shops", SLUG, "orders", b.dataset.set), { status: b.dataset.to });
+        toast(b.dataset.to === "done" ? "تم التسليم" : "بدأت التحضير");
+      }catch(e){ setOnline(false); toast("مش عارف أحدّث الطلب"); }
+    };
+  });
+}
+
+/* ---------------- menu editor ---------------- */
+function paintMenu(){
+  const host = $("menuList");
+  const cats = (MENU.cats && MENU.cats.length) ? MENU.cats : [{id:"all", ar:"الأصناف", en:"Items"}];
+  host.innerHTML = cats.map(c => {
+    const items = (MENU.items||[]).filter(m => m.cat === c.id);
+    return '<div class="cat"><h2 class="display">'+esc(c.ar)+'</h2>'+
+             '<span class="count">'+items.length+' صنف</span></div>'+
+      items.map(m => rowHTML(m)).join("") +
+      '<button class="additem" data-add="'+c.id+'">+ ضيف صنف في '+esc(c.ar)+'</button>';
+  }).join("");
+
+  host.querySelectorAll("[data-price]").forEach(inp => {
+    inp.onchange = () => {
+      const id = inp.dataset.price;
+      const v = parseInt(inp.value.replace(/[^\d]/g,""),10);
+      const item = MENU.items.find(x=>x.id===id);
+      if(!v || v < 1){ inp.value = item ? item.price : ""; return; }
+      item.price = v; inp.value = v;
+      save("السعر اتغير");
+    };
+  });
+  host.querySelectorAll("[data-sold]").forEach(sw => {
+    sw.onclick = () => {
+      const id = sw.dataset.sold;
+      const item = MENU.items.find(x=>x.id===id);
+      item.sold = !item.sold;
+      sw.classList.toggle("on", !!item.sold);
+      sw.closest(".row").classList.toggle("sold", !!item.sold);
+      save(item.sold ? "الصنف اتقفل" : "الصنف رجع");
+    };
+  });
+  host.querySelectorAll("[data-del]").forEach(b => {
+    b.onclick = () => {
+      const id = b.dataset.del;
+      const item = MENU.items.find(x=>x.id===id);
+      if(!item) return;
+      if(!confirm("تمسح «"+item.ar.n+"»؟")) return;
+      MENU.items = MENU.items.filter(x=>x.id!==id);
+      paintMenu(); save("الصنف اتمسح");
+    };
+  });
+  host.querySelectorAll("[data-up],[data-down]").forEach(b => {
+    b.onclick = () => {
+      const id = b.dataset.up || b.dataset.down;
+      const dir = b.dataset.up ? -1 : 1;
+      const i = MENU.items.findIndex(x=>x.id===id);
+      const j = i + dir;
+      if(i<0 || j<0 || j>=MENU.items.length) return;
+      const t = MENU.items[i]; MENU.items[i] = MENU.items[j]; MENU.items[j] = t;
+      paintMenu(); save("الترتيب اتغير");
+    };
+  });
+  host.querySelectorAll("[data-add]").forEach(b => {
+    b.onclick = () => openItemSheet(null, b.dataset.add);
+  });
+  host.querySelectorAll("[data-edit]").forEach(b => {
+    b.onclick = () => openItemSheet(MENU.items.find(x=>x.id===b.dataset.edit), null);
+  });
+}
+
+function rowHTML(m){
+  return '<div class="row'+(m.sold?' sold':'')+'">'+
+    '<div class="nm">'+esc(m.ar?m.ar.n:m.id)+'<span>'+esc(m.en?m.en.n:"")+'</span></div>'+
+    '<div class="ctl">'+
+      '<div class="pricebox"><input data-price="'+m.id+'" inputmode="numeric" value="'+m.price+'"><span class="cur">ج.م</span></div>'+
+      '<button class="sw'+(m.sold?' on':'')+'" data-sold="'+m.id+'" aria-label="خلص"></button>'+
+      '<button class="mini" data-edit="'+m.id+'" aria-label="تعديل">✎</button>'+
+      '<button class="mini" data-up="'+m.id+'" aria-label="فوق">↑</button>'+
+      '<button class="mini" data-down="'+m.id+'" aria-label="تحت">↓</button>'+
+      '<button class="mini danger" data-del="'+m.id+'" aria-label="مسح">✕</button>'+
+    '</div></div>';
+}
+
+function openItemSheet(item, catId){
+  const isNew = !item;
+  const m = item || {id:"", cat:catId, price:"", ar:{n:"",d:""}, en:{n:"",d:""}, img:""};
+  $("sheetCard").innerHTML =
+    '<h3 class="display">'+(isNew ? "صنف جديد" : "تعديل الصنف")+'</h3>'+
+    '<div class="field"><label>الاسم بالعربي</label><input id="fAr" value="'+esc(m.ar?m.ar.n:"")+'"></div>'+
+    '<div class="field"><label>الوصف بالعربي</label><textarea id="fArD" rows="2">'+esc(m.ar?m.ar.d:"")+'</textarea></div>'+
+    '<div class="two">'+
+      '<div class="field"><label>Name in English</label><input id="fEn" dir="ltr" value="'+esc(m.en?m.en.n:"")+'"></div>'+
+      '<div class="field"><label>Price</label><input id="fPrice" inputmode="numeric" value="'+(m.price||"")+'"></div>'+
+    '</div>'+
+    '<div class="field"><label>Description in English</label><textarea id="fEnD" dir="ltr" rows="2">'+esc(m.en?m.en.d:"")+'</textarea></div>'+
+    '<div class="field"><label>صورة (لينك)</label><input id="fImg" dir="ltr" placeholder="https://…" value="'+esc(m.img||"")+'"></div>'+
+    '<div style="display:flex;gap:10px;margin-top:6px">'+
+      '<button class="btn ghost" id="cancelItem">إلغاء</button>'+
+      '<button class="btn ink" id="saveItem">حفظ</button>'+
+    '</div>';
+  $("sheet").classList.add("on");
+  $("cancelItem").onclick = () => $("sheet").classList.remove("on");
+  $("saveItem").onclick = () => {
+    const arN = $("fAr").value.trim(), enN = $("fEn").value.trim();
+    const price = parseInt($("fPrice").value.replace(/[^\d]/g,""),10);
+    if(!arN || !enN || !price){ toast("الاسم والسعر مطلوبين"); return; }
+    if(isNew){
+      const id = "i" + Date.now().toString(36);
+      MENU.items.push({id, cat:catId, price, ar:{n:arN,d:$("fArD").value.trim()}, en:{n:enN,d:$("fEnD").value.trim()}, img:$("fImg").value.trim()});
+    }else{
+      m.ar = {n:arN, d:$("fArD").value.trim()};
+      m.en = {n:enN, d:$("fEnD").value.trim()};
+      m.price = price;
+      m.img = $("fImg").value.trim();
+    }
+    $("sheet").classList.remove("on");
+    paintMenu(); save(isNew ? "الصنف اتضاف" : "الصنف اتعدل");
+  };
+}
+$("sheet").onclick = e => { if(e.target.id === "sheet") $("sheet").classList.remove("on"); };
+
+/* ---------------- saving: one document, one write ---------------- */
+let saveTimer = null, pendingMsg = "";
+function save(msg){
+  pendingMsg = msg || pendingMsg;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try{
+      MENU.updatedAt = Date.now();
+      await setDoc(menuRef, { updatedAt: Date.now(), payload: JSON.stringify(MENU) }, { merge: true });
+      setOnline(true);
+      toast(pendingMsg || "اتحفظ");
+    }catch(e){
+      setOnline(false);
+      toast("مش عارف أحفظ — جرّب تاني");
+    }
+  }, 450);
+}
+
+/* ---------------- tabs ---------------- */
+document.querySelectorAll(".tab").forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x===t));
+    $("tab-orders").style.display = t.dataset.tab === "orders" ? "block" : "none";
+    $("tab-menu").style.display = t.dataset.tab === "menu" ? "block" : "none";
+  };
+});
+
+/* ---------------- helpers ---------------- */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function money(n){ return (n||0).toLocaleString("en-US"); }
+function timeStr(ts){
+  try{
+    const d = new Date(ts);
+    return d.toLocaleTimeString("ar-EG", {hour:"numeric", minute:"2-digit"});
+  }catch(e){ return ""; }
+}
+</script>
+</body>
+</html>
