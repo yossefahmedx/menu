@@ -596,9 +596,12 @@ function applyMark(mark, accent){
     if(head) head.innerHTML = '<use href="#mk"/>';
     return;
   }
-  var glyph = '<text x="256" y="336" text-anchor="middle" font-family="Amiri,serif" font-weight="700" font-size="310" fill="#F7F1E6">'+letter+'</text>';
-  if(head) head.innerHTML = glyph;
-  var fav = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="'+acc+'"/>'+glyph+'</svg>';
+  /* the chip is paper, so the letter is drawn in the shop's accent;
+     the icon on the home screen is the inverse: accent ground, paper letter */
+  var headGlyph = '<text x="256" y="336" text-anchor="middle" font-family="Amiri,serif" font-weight="700" font-size="310" fill="'+acc+'">'+letter+'</text>';
+  var favGlyph  = '<text x="256" y="336" text-anchor="middle" font-family="Amiri,serif" font-weight="700" font-size="310" fill="#F7F1E6">'+letter+'</text>';
+  if(head) head.innerHTML = headGlyph;
+  var fav = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="'+acc+'"/>'+favGlyph+'</svg>';
   var link = document.querySelector('link[rel="icon"]');
   if(link) link.href = "data:image/svg+xml," + encodeURIComponent(fav);
   var apple = document.querySelector('link[rel="apple-touch-icon"]');
