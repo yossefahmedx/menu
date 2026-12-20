@@ -330,6 +330,9 @@ footer{margin-block-start:36px;padding-block:26px 30px;border-top:1px solid var(
   body{padding-bottom:0}
   .page{display:grid;grid-template-columns:minmax(0,1fr) 348px;column-gap:48px;
     max-width:1400px;margin-inline:auto;align-items:start}
+  /* an empty cart reserves no column: with nothing in it the page is one column,
+     so a shop without a photograph does not sit beside a 400px gap */
+  .page:not(:has(.cartbar.show)){grid-template-columns:minmax(0,1fr)}
   .page>main{grid-column:1;grid-row:1;max-width:none;margin:0}
   .cartbar{grid-column:2;grid-row:1;align-self:start;position:sticky;top:76px;
     inset:auto;width:auto;max-width:none;margin:0;padding:18px;
