@@ -989,7 +989,15 @@ function applyTheme(){
 /* ============ NAV ============ */
 function paintNav(){
   var nav = document.getElementById("nav");
-  nav.innerHTML = CATS.map(function(c){
+  /* the bar lists what the shop actually has, not the categories the page was born with */
+  var known = {}; CATS.forEach(function(c){ known[c.id] = 1; });
+  var loose = MENU.filter(function(m){ return !m.hidden && !known[m.cat]; });
+  var groups = [];
+  if(loose.length) groups.push({id:"all", ar:"المنيو", en:"Menu"});
+  CATS.forEach(function(c){
+    if(MENU.some(function(m){ return m.cat === c.id && !m.hidden; })) groups.push(c);
+  });
+  nav.innerHTML = groups.map(function(c){
     return '<a class="chip" href="#cat-'+c.id+'" data-cat="'+c.id+'">'+esc(L(c))+'</a>';
   }).join("");
   nav.querySelectorAll("a").forEach(function(a){
