@@ -12,21 +12,29 @@
 <style>
   :root{
     --paper:#F7F1E6; --card:#FFFDF8; --ink:#17130F; --ink2:#4A423A; --ink3:#8A7F73;
-    --line:#E4D9C7; --accent:#B23A28; --ok:#3F7A4B; --warn:#B4791F; --r:18px;
+    --line:#E4D9C7; --accent:#B23A28; --ok:#3F7A4B; --warn:#B4791F; --r:20px;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--paper);color:var(--ink);height:100%;
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);
     font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-  header{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);
-    position:sticky;top:0;background:rgba(247,241,230,.95);backdrop-filter:blur(8px);z-index:6}
-  .mark{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--paper);
-    display:grid;place-items:center;font-family:Amiri,serif;font-size:24px;font-weight:700}
-  .brand{font-family:Amiri,serif;font-size:22px;font-weight:700}
-  .sub{font-size:13px;color:var(--ink3);margin-top:2px}
+  body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+  header{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);
+    background:var(--paper);z-index:6;flex:none}
+  .mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--paper);
+    display:grid;place-items:center;font-family:Amiri,serif;font-size:20px;font-weight:700}
+  .brand{font-family:Amiri,serif;font-size:20px;font-weight:700;line-height:1.1}
+  .sub{font-size:12px;color:var(--ink3)}
   .right{margin-inline-start:auto;display:flex;align-items:center;gap:14px}
-  .clock{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
-  .dot{width:10px;height:10px;border-radius:50%;background:var(--warn)}
+  .clock{font-size:clamp(18px,1.8vw,24px);font-weight:600;font-variant-numeric:tabular-nums}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--warn)}
   .dot.on{background:var(--ok)}
+
+  /* the one thing that must never be missed: the connection */
+  .alarm{display:none;align-items:center;gap:12px;background:var(--accent);color:#fff;
+    padding:12px 18px;font-size:clamp(17px,1.8vw,24px);font-weight:700;flex:none}
+  .alarm.on{display:flex}
+  .alarm small{font-weight:500;opacity:.9;font-size:.8em}
+
   .gate{max-width:440px;margin:12vh auto;text-align:center;background:var(--card);border:1px solid var(--line);
     border-radius:var(--r);padding:28px}
   .gate h1{font-family:Amiri,serif;font-size:28px;margin:0 0 10px}
@@ -34,35 +42,65 @@
   .btn{border:0;border-radius:14px;padding:16px 20px;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
   .btn.ink{background:var(--ink);color:var(--paper);width:100%}
   .err{color:var(--accent);font-size:14px;margin-top:12px;min-height:20px}
-  main{padding:18px 20px 60px}
-  .calls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-  .call{display:flex;align-items:center;gap:14px;background:rgba(178,58,40,.09);border:1px solid rgba(178,58,40,.25);
-    border-radius:14px;padding:12px 16px;font-size:18px;font-weight:600;color:#7d2b1d}
-  .call button{border:0;background:var(--ink);color:var(--paper);border-radius:10px;padding:10px 16px;
-    font:inherit;font-size:15px;font-weight:700;cursor:pointer}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
-  .order{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;
-    display:flex;flex-direction:column;gap:12px;min-height:220px}
-  .order.new{border-color:var(--accent);box-shadow:0 0 0 3px rgba(178,58,40,.18)}
+
+  main{flex:1;min-height:0;overflow:auto;padding:clamp(10px,1.4vw,20px);display:flex;flex-direction:column;gap:clamp(10px,1.2vw,18px)}
+
+  .calls{display:flex;gap:12px;flex-wrap:wrap;flex:none}
+  .call{display:flex;align-items:center;gap:16px;background:rgba(178,58,40,.10);border:1.5px solid rgba(178,58,40,.3);
+    border-radius:16px;padding:10px 16px;font-size:clamp(17px,1.7vw,24px);font-weight:700;color:#7d2b1d}
+  .call button{border:0;background:var(--ink);color:var(--paper);border-radius:12px;
+    padding:12px 22px;font:inherit;font-size:clamp(15px,1.5vw,20px);font-weight:700;cursor:pointer}
+
+  /* the board: cards tile the width and fill it */
+  .grid{display:grid;align-content:start;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,clamp(300px,31vw,560px)),1fr));
+    gap:clamp(10px,1.2vw,20px)}
+  .order{background:var(--card);border:2px solid var(--line);border-radius:var(--r);
+    padding:clamp(12px,1.3vw,20px);display:flex;flex-direction:column;
+    gap:clamp(8px,1vw,14px);min-height:min(46vh,420px)}
   .order.doing{border-color:var(--warn)}
-  .head{display:flex;align-items:baseline;gap:12px}
-  .no{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
-  .where{font-size:17px;color:var(--ink2);font-weight:600}
-  .cnt{font-size:14px;color:var(--ink3);font-weight:600}
-  .age{margin-inline-start:auto;font-size:15px;color:var(--ink3);font-variant-numeric:tabular-nums}
-  .age.late{color:var(--accent);font-weight:700}
-  .who{font-size:16px;color:var(--ink2)}
-  ul.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;flex:1}
-  ul.items li{display:flex;gap:10px;font-size:19px;font-weight:600;line-height:1.5}
-  ul.items .q{color:var(--accent);font-variant-numeric:tabular-nums;min-width:34px}
-  ul.items .v{font-size:15px;color:var(--ink3);font-weight:500}
-  .note{font-size:15px;color:#7d2b1d;background:rgba(178,58,40,.07);border-radius:10px;padding:8px 12px}
-  .acts{display:flex;gap:12px}
-  .acts button{flex:1;border:0;border-radius:14px;padding:20px 10px;font:inherit;font-size:20px;font-weight:700;cursor:pointer}
+  .order.b1{border-color:var(--accent);box-shadow:0 0 0 4px rgba(178,58,40,.14)}
+  .order.b3{border-color:var(--warn);box-shadow:0 0 0 4px rgba(180,121,31,.14)}
+  .order.b4{border-width:3px;border-color:var(--accent);box-shadow:0 0 0 4px rgba(178,58,40,.20)}
+
+  .top{display:flex;align-items:flex-start;gap:10px}
+  .tbl{display:flex;flex-direction:column;line-height:.95}
+  .tbl .lbl{font-size:clamp(12px,1.25vw,17px);color:var(--ink3);font-weight:600}
+  .tbl .num{font-size:clamp(56px,7.6vw,112px);font-weight:700;font-variant-numeric:tabular-nums;
+    letter-spacing:-.02em;line-height:.92}
+  .meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;align-self:flex-start}
+  .ord{font-size:clamp(12px,1.2vw,16px);color:var(--ink3);font-weight:600;font-variant-numeric:tabular-nums}
+  .cnt{font-size:clamp(12px,1.25vw,17px);color:var(--ink2);font-weight:600}
+  .age{margin-inline-start:auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+    font-size:clamp(19px,2.1vw,32px);font-weight:700;font-variant-numeric:tabular-nums;
+    color:var(--ink3);align-self:flex-end;line-height:1.1}
+  .age .at{font-size:clamp(12px,1.15vw,16px);font-weight:600;color:var(--ink3);opacity:.85}
+  .age.b3{color:var(--warn)}
+  .age.b4{color:var(--accent)}
+
+  ul.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:clamp(4px,.7vw,10px);flex:1}
+  ul.items li{display:flex;gap:12px;font-size:clamp(19px,2vw,30px);font-weight:600;line-height:1.32}
+  ul.items .q{color:var(--accent);font-variant-numeric:tabular-nums;min-width:1.5em}
+  ul.items .v{font-size:.72em;color:var(--ink3);font-weight:500}
+  .who{font-size:clamp(13px,1.15vw,17px);color:var(--ink3);order:-1}
+  .note{font-size:clamp(15px,1.5vw,21px);color:#7d2b1d;background:rgba(178,58,40,.08);
+    border-radius:12px;padding:8px 12px;font-weight:600}
+
+  /* the two actions: bigger than any text on the card, one thumb each */
+  .acts{display:flex;gap:clamp(8px,1vw,14px);margin-top:auto}
+  .acts button{flex:1;border:0;border-radius:16px;height:clamp(68px,9vh,104px);
+    font:inherit;font-size:clamp(23px,2.6vw,36px);font-weight:700;cursor:pointer}
   .go{background:var(--warn);color:#fff}
   .done{background:var(--ok);color:#fff}
-  .empty{color:var(--ink3);font-size:19px;padding:40px 0;text-align:center}
-  .total{font-size:17px;font-weight:700;margin-inline-start:auto}
+  .acts button[disabled]{opacity:.55}
+
+  .empty{color:var(--ink3);font-size:clamp(17px,1.8vw,22px);padding:12vh 0;text-align:center}
+  @media (prefers-reduced-motion:no-preference){
+    .order.new{animation:land .35s ease-out}
+    .age.b4{animation:breathe 2.4s ease-in-out infinite}
+  }
+  @keyframes land{from{transform:scale(.985);opacity:.4}to{transform:none;opacity:1}}
+  @keyframes breathe{0%,100%{opacity:1}50%{opacity:.55}}
 </style>
 </head>
 <body>
@@ -71,13 +109,18 @@
   <div class="mark">ن</div>
   <div>
     <div class="brand" id="shopName">النخلة</div>
-    <div class="sub">شاشة المطبخ · الطلبات بتوصل هنا لوحدها</div>
+    <div class="sub">شاشة المطبخ</div>
   </div>
   <div class="right">
     <span class="clock" id="clock">--:--</span>
     <span class="dot" id="dot"></span>
   </div>
 </header>
+
+<div class="alarm" id="alarm" role="alert">
+  <span>النت وقع — الشاشة مش بتستقبل طلبات</span>
+  <small id="alarmSub">بنجرّب نوصل تاني لوحدنا</small>
+</div>
 
 <div class="gate" id="gate">
   <h1>شاشة المطبخ</h1>
@@ -89,7 +132,7 @@
 <main id="app" style="display:none">
   <div class="calls" id="calls"></div>
   <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" style="display:none">مفيش طلبات مفتوحة دلوقتي. أول ما طلب يوصل هيظهر هنا بصوت.</div>
+  <div class="empty" id="empty" style="display:none">مفيش طلبات مفتوحة دلوقتي · أول ما طلب يوصل هيظهر هنا بصوت</div>
 </main>
 
 <script type="module">
@@ -133,6 +176,14 @@ var CNT_OPEN = {one:"طلب واحد مفتوح", two:"طلبين مفتوحين
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function clockStr(d){ return d.toLocaleTimeString("ar-EG", {hour:"numeric", minute:"2-digit"}); }
 function minsAgo(ts){ return Math.max(0, Math.round((Date.now() - ts) / 60000)); }
+/* «٧ د» reads as seven pounds: the wait always says what it is */
+function ageStr(m){
+  if(m < 1) return "لسه واصل";
+  if(m === 1) return "من دقيقة";
+  if(m === 2) return "من دقيقتين";
+  if(m <= 10) return "من " + arNum(m) + " دقايق";
+  return "من " + arNum(m) + " دقيقة";
+}
 
 /* the sound: a short two-tone chime, made in the browser, no file to load */
 let audioCtx = null;
@@ -155,9 +206,23 @@ function chime(){
 
 let ORDERS = [], CALLS = [], seen = null, unsubOrders = null, unsubCalls = null, titleTimer = null;
 
+let lastPing = Date.now(), wasOffline = false;
 function setOnline(ok){
+  lastPing = Date.now();
   $("dot").classList.toggle("on", ok);
+  const a = $("alarm");
+  if(!ok){
+    a.classList.add("on");
+    $("alarmSub").textContent = "آخر طلب وصل قبل " + Math.max(1, Math.round((Date.now()-lastPing)/60000)) + " دقيقة · بنجرّب نوصل تاني لوحدنا";
+    wasOffline = true;
+  }else{
+    if(wasOffline){ a.classList.remove("on"); wasOffline = false; }
+  }
 }
+/* a listener that dies quietly must not look connected: if nothing arrives for 90s, say so */
+setInterval(() => {
+  if(Date.now() - lastPing > 90000){ setOnline(false); }
+}, 15000);
 
 function paintCalls(){
   const host = $("calls");
@@ -180,15 +245,18 @@ function paintOrders(){
   $("empty").style.display = open.length ? "none" : "block";
   host.innerHTML = open.map(o => {
     const age = minsAgo(o.ts);
+    const ageCls = age >= 12 ? " b4" : (age >= 5 ? " b3" : (age < 2 ? " b1" : ""));
     const items = (o.items||[]).map(it =>
-      '<li><span class="q">'+esc(it.qty)+'×</span><span>'+esc(it.name)+
-      (it.variant ? ' <span class="v">('+esc(it.variant)+')</span>' : '')+'</span></li>').join("");
-    const where = o.type === "dinein" ? ("ترابيزة " + esc(o.table||"—")) : "استلام";
-    return '<div class="order '+(o.status === "doing" ? "doing" : "new")+'">'+
-      '<div class="head"><span class="no">'+esc(o.no || "—")+'</span>'+
-        '<span class="where">'+where+'</span>'+
-        '<span class="cnt">'+countOf((o.items||[]).length, CNT_DISH)+'</span>'+
-        '<span class="age'+(age >= 12 ? " late" : "")+'">'+age+' د</span></div>'+
+      '<li><span class="q">'+esc(it.qty)+'×</span><span>'+esc(it.nameAr||it.name)+
+      (it.variant ? ' <span class="v">('+esc(it.variantAr||it.variant)+')</span>' : '')+'</span></li>').join("");
+    const dine = o.type === "dinein";
+    const big = dine ? esc(o.table || "—") : esc(o.no || "—");
+    const lbl = dine ? "ترابيزة" : "استلام";
+    return '<div class="order '+(o.status === "doing" ? "doing" : "new")+ageCls+'">'+
+      '<div class="top"><div class="tbl"><span class="lbl">'+lbl+'</span><span class="num">'+big+'</span></div>'+
+        '<span class="age'+ageCls+'">'+ageStr(age)+'<b class="at">'+clockStr(new Date(o.ts))+'</b></span>'+
+        '<div class="meta"><span class="ord">#'+esc(o.no || "—")+'</span>'+
+        '<span class="cnt">'+countOf((o.items||[]).length, CNT_DISH)+'</span></div></div>'+
       (o.name ? '<div class="who">'+esc(o.name)+'</div>' : '')+
       '<ul class="items">'+items+'</ul>'+
       (o.notes ? '<div class="note">'+esc(o.notes)+'</div>' : '')+
@@ -280,6 +348,7 @@ onAuthStateChanged(auth, async user => {
 setInterval(() => {
   $("clock").textContent = clockStr(new Date());
   if(ORDERS.length) paintOrders();
+  if(!document.hidden) setOnline(Date.now() - lastPing < 90000);
   if(CALLS.length){
     CALLS.forEach(c => { c.age = c.age + 1; });
   }
