@@ -61,6 +61,23 @@
   .edit label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ink3)}
   .edit input{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 10px;font:inherit;font-size:13px}
   .empty{color:var(--ink3);font-size:14px;padding:20px 0}
+.sum{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:12px 16px;margin:0 0 10px}
+.sum span{font-size:13px;color:var(--ink2)}
+.sum b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);margin-inline-end:6px}
+.sum .lapsed b{color:var(--accent)}
+.sum .soon b{color:var(--warn)}
+.note.one{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);
+  color:var(--ink2);border-radius:var(--r);padding:11px 14px;font-size:13px;margin-bottom:10px}
+.note.one button{background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:var(--accent);
+  text-decoration:underline;cursor:pointer}
+.note.full{display:none;margin-top:-4px}
+.undo{position:fixed;inset-inline:12px;bottom:14px;z-index:60;max-width:560px;margin-inline:auto;
+  background:var(--ink);color:var(--paper);border-radius:14px;padding:12px 14px;display:none;
+  align-items:center;gap:12px;box-shadow:0 14px 34px rgba(23,19,15,.3);font-size:13.5px}
+.undo.show{display:flex}
+.undo button{margin-inline-start:auto;background:var(--paper);color:var(--ink);border:0;border-radius:10px;
+  padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -82,18 +99,24 @@
 </div>
 
 <main id="app" style="display:none">
-  <div class="note">
+  <div class="note one">
+    <span>التجربة ١٤ يوم من يوم الإنشاء، والتحصيل يدوي — مفيش حاجة هنا بتلمس فلوس.</span>
+    <button id="howBtn" type="button">إزاي بيشتغل؟</button>
+  </div>
+  <div class="note full" id="howFull">
     التجربة بتبدأ من يوم إنشاء المطعم، وبتخلص بعد <b>١٤ يوم</b> من غير أي أيام سماح.
     لو مطعم صرف تجربته وهو لسه بيجهّز، دوس <b>+١٤ يوم تجربة</b> — الزر ده معمول للحالة دي بالظبط.
-    بعد كده التحصيل يدوي: فلوس على فودافون كاش أو إنستاباي، وانت بتكتب <b>مدفوع لحد</b> بإيدك.
+    بعد كده التحصيل يدوي: فلوس على فودافون كاش أو إنستابي، وانت بتكتب <b>مدفوع لحد</b> بإيدك.
     مفيش أي حاجة هنا بتلمس فلوس.
   </div>
+  <div class="sum" id="sum"></div>
   <div class="search"><input id="q" placeholder="دوّر بالاسم أو اللينك أو الرقم…" autocomplete="off"></div>
   <div class="search" style="margin-top:-4px">
     <input id="cleanSlug" placeholder="تنظيف مطعم محذوف: اكتب اللينك وسيب الباقي" autocomplete="off">
     <button class="btn ghost small" id="cleanBtn" style="color:#8f2c1f;border-color:rgba(178,58,40,.35)">امسح الباقي</button>
   </div>
   <div class="list" id="list"></div>
+  <div class="undo" id="undo"><span id="undoTxt"></span><button id="undoBtn" type="button">رجّع</button></div>
   <div class="empty" id="empty" style="display:none">مفيش مطاعم لسه.</div>
 </main>
 
@@ -124,6 +147,15 @@ const DAY_MS = 86400000;
 
 const $ = id => document.getElementById(id);
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+/* one number, one shape, everywhere in the product: +20 106 712 1687 */
+function waPretty(n){
+  const d = String(n||"").replace(/\D/g,"");
+  if(!d) return "";
+  const cc = d.slice(0,2), rest = d.slice(2), out = [];
+  if(rest.length >= 9){ out.push(rest.slice(0,3), rest.slice(3,6), rest.slice(6)); }
+  else { for(let i=0;i<rest.length;i+=3) out.push(rest.slice(i,i+3)); }
+  return "+" + cc + " " + out.join(" ");
+}
 function dateStr(ms){ if(!ms) return "—"; try{ return new Date(ms).toLocaleDateString("ar-EG", {day:"numeric", month:"long", year:"numeric"}); }catch(e){ return "—"; } }
 function dateVal(ms){ if(!ms) return ""; try{ const d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }catch(e){ return ""; } }
 function fromDateInput(v){ if(!v) return 0; const p = v.split("-").map(Number); return new Date(p[0], p[1]-1, p[2], 0, 0, 0, 0).getTime(); }
@@ -159,6 +191,13 @@ function paint(){
       return (a.L.until || 9e15) - (b.L.until || 9e15);
     });
 
+  const live = SHOPS.filter(s => shopLife(s).status === "active" || shopLife(s).status === "trial");
+  const lapsed = SHOPS.filter(s => shopLife(s).status === "lapsed");
+  const soon = SHOPS.filter(s => { const L = shopLife(s); return (L.status === "active" || L.status === "trial") && L.left <= 7; });
+  $("sum").innerHTML =
+    '<span>شغال <b>'+live.length+'</b></span>'+
+    '<span class="lapsed">موقوف <b>'+lapsed.length+'</b></span>'+
+    '<span class="soon">بيخلص في ٧ أيام <b>'+soon.length+'</b></span>';
   $("empty").style.display = rows.length ? "none" : "block";
   $("list").innerHTML = rows.map(({s, L}) => {
     const chip = L.status === "active" ? '<span class="chip active">مدفوع</span>'
@@ -177,7 +216,7 @@ function paint(){
         '<span>آخر التجربة: <b>'+dateStr(L.trialEnd)+'</b></span>'+
         '<span>مدفوع لحد: <b>'+dateStr(L.paidUntil)+'</b></span>'+
         '<span>'+left+'</span>'+
-        (s.phone ? '<span>واتساب: <b dir="ltr">'+esc(s.phone)+'</b></span>' : '')+
+        (s.phone ? '<span>واتساب: <b dir="ltr">'+esc(waPretty(s.phone))+'</b></span>' : '')+
       '</div>'+
       '<div class="acts">'+
         '<button class="btn ink small" data-add30="'+esc(s.slug)+'">+٣٠ يوم</button>'+
@@ -214,14 +253,34 @@ async function extend(slug, days, isTrial){
   const base = Math.max(now, L.paidUntil || 0, isTrial ? (L.trialEnd || 0) : 0);
   const until = base + days * DAY_MS;
   const patch = isTrial ? { trialDays: Math.max(1, Math.ceil((until - (+s.createdAt || now)) / DAY_MS)) } : { paidUntil: until };
+  const before = { paidUntil: +s.paidUntil || 0, trialDays: +s.trialDays || 0 };
   try{
     await setDoc(doc(db, "shops", slug), patch, {merge:true});
     Object.assign(s, patch);
     paint();
     flash(isTrial ? "اتزادت ١٤ يوم تجربة" : "اتسجل شهر مدفوع");
+    offerUndo(isTrial ? ("اتزادت ١٤ يوم تجربة — " + (s.name || slug)) : ("اتسجل شهر مدفوع — " + (s.name || slug)),
+      async function(){
+        try{
+          await setDoc(doc(db, "shops", slug), before, {merge:true});
+          Object.assign(s, before);
+          paint();
+          flash("رجعت زي ما كانت");
+        }catch(e){ flash("مش عارف أرجّع — " + (e && e.code ? e.code : "خطأ")); }
+      });
   }catch(e){
     flash("مش عارف أحفظ — " + (e && e.code ? e.code : "خطأ"));
   }
+}
+
+/* undo: the last change to a shop's dates, held for eight seconds */
+let undoAction = null, undoTimer = null;
+function offerUndo(msg, undo){
+  undoAction = undo;
+  $("undoTxt").textContent = msg;
+  $("undo").classList.add("show");
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(function(){ $("undo").classList.remove("show"); undoAction = null; }, 8000);
 }
 
 let flashTimer;function flash(msg){
@@ -291,6 +350,19 @@ $("googleBtn").onclick = async () => {
   }
 };
 $("q").addEventListener("input", paint);
+$("howBtn").onclick = function(){
+  const box = $("howFull");
+  const open = box.style.display === "block";
+  box.style.display = open ? "none" : "block";
+  $("howBtn").textContent = open ? "إزاي بيشتغل؟" : "اقفل الشرح";
+};
+$("undoBtn").onclick = function(){
+  const act = undoAction;
+  undoAction = null;
+  $("undo").classList.remove("show");
+  clearTimeout(undoTimer);
+  if(act) act();
+};
 $("cleanBtn").onclick = async () => {
   const slug = ($("cleanSlug").value || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
   if(!slug){ flash("اكتب لينك المطعم الأول"); return; }
