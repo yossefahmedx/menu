@@ -230,7 +230,7 @@ function paintCalls(){
   if(!CALLS.length){ host.innerHTML = ""; return; }
   host.innerHTML = CALLS.map(c =>
     '<div class="call">'+
-      '<span>'+(c.kind === "bill" ? "حساب" : "ويتر")+' · ترابيزة '+esc(c.table || "—")+'</span>'+
+      '<span>'+(c.kind === "bill" ? "حساب" : "ويتر")+' · '+(c.table ? 'ترابيزة '+esc(c.table) : 'من غير ترابيزة')+'</span>'+
       '<span style="font-weight:400;font-size:15px">'+esc(c.age)+' د</span>'+
       '<button data-call-done="'+esc(c.id)+'">تم</button>'+
     '</div>').join("");
