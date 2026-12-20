@@ -144,6 +144,7 @@ main{max-width:var(--max);margin-inline:auto;padding-inline:var(--gut)}
 .tag.muted{background:#E9E0CF;color:var(--ink3)}
 .price-line{display:flex;align-items:baseline;gap:6px;margin-block-start:5px}
 .price-line .val{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.price-line .from{font-size:11px;color:var(--ink3)}
 .price-line .cur{font-size:11px;color:var(--ink3);font-weight:500}
 .sold .it-name,.sold .price-line{opacity:.45}
 .add{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;color:var(--ink)}
@@ -869,6 +870,16 @@ function setActive(id){
 
 /* ============ RENDER MENU ============ */
 function priceHTML(item, extra){
+  /* a dish sold by size has no single price: the card says where it starts */
+  var sizes = (item.variants||[]).filter(function(v){ return v.price; });
+  if(sizes.length && !extra){
+    /* the card advertises the cheapest size you can actually order today:
+       a sold-out small must never be the price on the front of the shop */
+    var open = sizes.filter(function(v){ return !v.sold; });
+    var pool = open.length ? open : sizes;
+    var low = Math.min.apply(null, pool.map(function(v){ return v.price; }));
+    return '<span class="from">'+t("from")+'</span><span class="val">'+money(low)+'</span><span class="cur">'+t("cur")+'</span>';
+  }
   var v = item.price + (extra||0);
   return '<span class="val">'+money(v)+'</span><span class="cur">'+t("cur")+'</span>';
 }

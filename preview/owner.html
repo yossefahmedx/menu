@@ -71,6 +71,7 @@ header{position:sticky;top:0;z-index:20;background:var(--paper2);border-bottom:1
 html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
 .mini{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--paper);
       color:var(--ink2);display:grid;place-items:center;font-size:15px;cursor:pointer}
+.vsw.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .mini.danger{color:var(--accent);border-color:#EBCFC7}
 .additem{margin-top:10px;height:46px;border-radius:12px;border:1px dashed var(--line);background:transparent;
          color:var(--ink2);font:600 14px/1 'IBM Plex Sans Arabic',sans-serif;width:100%}
@@ -401,6 +402,7 @@ function openItemSheet(item, catId){
       '<input class="va" placeholder="صغير" value="'+esc(v.ar||"")+'">'+
       '<input class="ve" dir="ltr" placeholder="Small" value="'+esc(v.en||"")+'">'+
       '<input class="vp" inputmode="numeric" placeholder="السعر" value="'+(v.price!=null?v.price:"")+'">'+
+      '<button class="mini vsw'+(v.sold?' on':'')+'" data-vsold="'+i+'" title="الحجم ده خلص">خلص</button>'+
       '<button class="mini danger" data-vdel="'+i+'">✕</button></div>';
   const addRow = (a,i) => '<div class="arow" data-a="'+i+'">'+
       '<input class="aa" placeholder="لبن زيادة" value="'+esc(a.ar||"")+'">'+
@@ -443,6 +445,8 @@ function openItemSheet(item, catId){
       '</div>';
     $("addVar").onclick = () => { collect(); variants.push({ar:"",en:"",price:""}); paint(); };
     $("addAdd").onclick = () => { collect(); addons.push({ar:"",en:"",price:""}); paint(); };
+    $("sheetCard").querySelectorAll("[data-vsold]").forEach(b=>b.onclick=()=>{
+      collect(); var k=+b.dataset.vsold; variants[k].sold=!variants[k].sold; paint(); });
     $("sheetCard").querySelectorAll("[data-vdel]").forEach(b=>b.onclick=()=>{ collect(); variants.splice(+b.dataset.vdel,1); paint(); });
     $("sheetCard").querySelectorAll("[data-adel]").forEach(b=>b.onclick=()=>{ collect(); addons.splice(+b.dataset.adel,1); paint(); });
     $("cancelItem").onclick = () => $("sheet").classList.remove("on");
@@ -469,7 +473,8 @@ function openItemSheet(item, catId){
       variants[k] = Object.assign(variants[k]||{}, {
         ar: row.querySelector(".va").value.trim(),
         en: row.querySelector(".ve").value.trim(),
-        price: parseInt(row.querySelector(".vp").value.replace(/[^\d]/g,""),10) || 0
+        price: parseInt(row.querySelector(".vp").value.replace(/[^\d]/g,""),10) || 0,
+        sold: row.querySelector(".vsw").classList.contains("on")
       });
     });
     $("sheetCard").querySelectorAll("[data-a]").forEach(row=>{
