@@ -594,7 +594,7 @@ var MENU = [
    en:{n:"Mango juice", d:"Fresh mango, with or without milk."}},
 
   {id:"water", cat:"drinks", price:15, veg:true,
-   ar:{n:"مياه معدنية", d:"٦٠٠ مل."},
+   ar:{n:"مياه معدنية", d:"600 مل."},
    en:{n:"Still water", d:"600 ml."}},
 
   {id:"soda", cat:"drinks", price:25, veg:true,
@@ -768,11 +768,11 @@ function loadMenu(){
 
 var T = {
   ar:{
-    brand:"النخلة", kicker:"مشاوي على الفحم · الدقي", open:"مفتوح دلوقتي · لحد ٢ بعد نص الليل",
+    brand:"النخلة", kicker:"مشاوي على الفحم · الدقي", open:"مفتوح دلوقتي · لحد 2 بعد نص الليل",
     featTitle:"الأكثر طلباً", featSub:"", menuSub:"",
     cur:"ج.م", top:"الأكثر طلباً", veg:"نباتي", sold:"نفدت النهاردة", extras:"إضافات",
     addr:"العنوان", hours:"المواعيد", phone:"واتساب",
-    addrVal:"٧ شارع التحرير، الدقي، الجيزة", hoursVal:"يومياً من ١ الظهر لحد ٢ بعد نص الليل",
+    addrVal:"7 شارع التحرير، الدقي، الجيزة", hoursVal:"يومياً من 1 الظهر لحد 2 بعد نص الليل",
     credit:"الموقع من تطوير Syntax Development · للتواصل ",
     items:"أصناف", showCart:"اعرض السلة", yourOrder:"طلبك", addToOrder:"أضف للطلب",
     cart:"السلة", empty:"السلة فاضية", orderType:"نوع الطلب", dinein:"داخل المطعم", takeaway:"تيك أواي",
@@ -785,11 +785,11 @@ var T = {
     search:"دوّر على صنف", searchPh:"اكتب اسم الصنف…", noResults:"مفيش نتايج",
     close:"اقفل", req:"مطلوب", choose:"اختيار", tableChip:"ترابيزة", from:"من",
     service:"الأسعار شاملة الضريبة · الطلب من الترابيزة",
-    storyEyebrow:"من ٢٠١٤", storyTitle:"حكايتنا",
+    storyEyebrow:"من 2014", storyTitle:"حكايتنا",
     storyLede:"بدأنا بشواية واحدة على رصيف التحرير. الفكرة ما اتغيرتش: لحمة بلدية بتتبل كل صباح، خضار من السوق، وعيش بيتعمل قدامك. مفيش وصفات سرية — فيه صبر، وفحم ابن بلد.",
     storyQuote:"«الفحم مش بس بيشوي، بيحكي.»", storyBy:"— عم سيد، على الشواية من أول يوم",
     fact1:"سنة على نفس الفحم", fact2:"كيلو لحمة كل يوم", fact3:"أجيال على نفس التتبيلة",
-    closed:"مقفول دلوقتي · بيفتح ١ الظهر", openShort:"مفتوح دلوقتي", closedShort:"مقفول",
+    closed:"مقفول دلوقتي · بيفتح 1 الظهر", openShort:"مفتوح دلوقتي", closedShort:"مقفول",
     goneSold:"خلصت — شيلها", goneVariant:"الحجم ده مش موجود — شيلها", goneDeleted:"الصنف اتشال من المنيو — شيلها",
     removeIt:"شيلها", closedBlock:"الطلبات مقفولة دلوقتي — بنفتح", sendClosed:"مقفول دلوقتي، مش بنستقبل طلبات", fixCart:"فيه صنف خلص — شيله الأول", excluded:"الأصناف اللي خلصت مش محسوبة في الإجمالي",
     lapsedBlock:"الطلبات مقفولة مؤقتًا — كلّم المطعم", lapsedToast:"المطعم مقفول مؤقتًا، كلّمهم على واتساب", waWord:"واتساب",
@@ -844,7 +844,7 @@ function L(o){ return o[S.lang] || o.ar; }
 function money(n){ return n.toLocaleString("en-US"); }
 /* Arabic counts take three shapes; a number glued to a plural noun is not Arabic:
    صنف واحد · صنفين · ٣ أصناف · ١١ صنف */
-function arNum(n){ return Number(n||0).toLocaleString("ar-EG"); }
+function arNum(n){ return Number(n||0).toLocaleString("ar-EG-u-nu-latn"); }
 function countOf(n, f){
   n = Number(n) || 0;
   if(n === 1) return f.one;
@@ -916,9 +916,9 @@ function paintStatic(){
   document.getElementById("storyImg1").alt = L({ar:"الشواية على الفحم",en:"The charcoal grill"});
   document.getElementById("storyImg2").alt = L({ar:"مقبلات على الترابيزة",en:"Mezze on the table"});
   document.getElementById("storyFacts").innerHTML =
-    '<div><b>١١</b><small>'+t("fact1")+'</small></div>'+
-    '<div><b>٤٠</b><small>'+t("fact2")+'</small></div>'+
-    '<div><b>٣</b><small>'+t("fact3")+'</small></div>';
+    '<div><b>11</b><small>'+t("fact1")+'</small></div>'+
+    '<div><b>40</b><small>'+t("fact2")+'</small></div>'+
+    '<div><b>3</b><small>'+t("fact3")+'</small></div>';
   if(S.lang==="en") document.getElementById("storyFacts").innerHTML =
     '<div><b>11</b><small>'+t("fact1")+'</small></div>'+
     '<div><b>40</b><small>'+t("fact2")+'</small></div>'+
@@ -959,7 +959,7 @@ function nextOpenText(){
   var now = new Date(), mins = now.getHours()*60 + now.getMinutes();
   function fmt(m){
     var d = new Date(); d.setHours(Math.floor(m/60)%24, m%60, 0, 0);
-    return d.toLocaleTimeString(S.lang==="en" ? "en-GB" : "ar-EG", {hour:"numeric", minute:"2-digit"});
+    return d.toLocaleTimeString(S.lang==="en" ? "en-GB" : "ar-EG-u-nu-latn", {hour:"numeric", minute:"2-digit"});
   }
   if(CFG.hoursDays){
     for(var k=0;k<8;k++){
