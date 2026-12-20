@@ -26,6 +26,10 @@ header{position:sticky;top:0;z-index:20;background:var(--paper2);border-bottom:1
 .mark svg{width:21px;height:21px}
 .brand{font-family:'Amiri',serif;font-weight:700;font-size:21px;line-height:1}
 .sub{font-size:11.5px;color:var(--ink3);margin-top:3px}
+.plan{margin:10px 16px 0;padding:12px 14px;border-radius:14px;background:rgba(23,19,15,.05);font-size:13.5px;line-height:1.6}
+.plan.warn{background:rgba(224,160,58,.18)}
+.plan.bad{background:rgba(178,58,40,.12);color:#8f2c1f;font-weight:600}
+.plan a{color:inherit;text-decoration:underline}
 .status{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
 .dot.on{background:var(--ok)}
@@ -110,6 +114,7 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
   </div>
   <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">جارٍ الاتصال</span></div>
 </header>
+<div id="plan" class="plan" style="display:none"></div>
 
 <!-- gate: sign in -->
 <div id="gate" class="gate">
@@ -249,6 +254,45 @@ $("redeemBtn").onclick = async () => {
   }
 };
 
+/* ---------------- the shop's account: trial, paid-until, lapsed ---------------- */
+/* change this line only: the support number and who can run the admin view */
+const NK_CONF = { support: "201067121687", adminUids: ["ZWOrQpMZNLYaRsZSiQdkPTFyBS53"] };
+const DAY_MS = 86400000;
+function shopLife(s){
+  s = s || {};
+  const now = Date.now();
+  const created = +s.createdAt || 0;
+  const trialDays = +s.trialDays || 14;
+  const paidUntil = +s.paidUntil || 0;
+  const trialEnd = created ? created + trialDays * DAY_MS : 0;
+  const until = Math.max(paidUntil, trialEnd);
+  if(!until) return { status: "trial", left: 0, until: 0, trialEnd: 0, paidUntil: paidUntil, noDates: true };
+  const live = now < until;
+  return {
+    status: live ? ((paidUntil && paidUntil >= trialEnd) ? "active" : "trial") : "lapsed",
+    left: live ? Math.ceil((until - now) / DAY_MS) : 0,
+    until: until, trialEnd: trialEnd, paidUntil: paidUntil, noDates: false
+  };
+}
+function planDate(ms){ try{ return new Date(ms).toLocaleDateString("ar-EG", {day:"numeric", month:"long"}); }catch(e){ return ""; } }
+function paintPlan(s){
+  const el = $("plan");
+  const L = shopLife(s);
+  if(L.noDates){ el.style.display = "none"; return; }
+  el.style.display = "block";
+  if(L.status === "lapsed"){
+    el.className = "plan bad";
+    el.innerHTML = 'الاشتراك وقف — الطلبات الجديدة مش بتوصل، والمنيو لسه ظاهر للزبون. كلّم '+'
+      '<a href="https://wa.me/'+NK_CONF.support+'" target="_blank" rel="noopener">واتساب</a> وهنفعّله في نفس اليوم.';
+  }else if(L.status === "active"){
+    el.className = "plan";
+    el.innerHTML = 'الاشتراك شغال لحد '+planDate(L.until)+'.';
+  }else{
+    el.className = "plan" + (L.left <= 3 ? " bad" : (L.left <= 7 ? " warn" : ""));
+    el.innerHTML = 'التجربة فاضل فيها '+L.left+' '+(L.left === 1 ? 'يوم' : 'أيام')+' — لحد '+planDate(L.trialEnd)+'.';
+  }
+}
+
 /* ---------------- boot ---------------- */
 async function boot(){
   $("gate").style.display = "none";
@@ -260,6 +304,7 @@ async function boot(){
     $("shopName").textContent = s.name || SLUG;
     $("shopSub").textContent = s.address || "لوحة المطعم";
   }
+  paintPlan(shop.exists() ? shop.data() : {});
   const m = await getDoc(menuRef);
   MENU = m.exists() ? JSON.parse(m.data().payload) : { name: SLUG, cats: [], items: [], brand: {} };
   paintMenu();

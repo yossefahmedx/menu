@@ -616,6 +616,23 @@ function applyMark(mark, accent){
   if(apple) apple.parentNode.removeChild(apple);
 }
 var MENU_AT = 0, MENU_STALE = false, CART_OPEN = false;
+
+/* ---------------- the shop's account: trial, paid-until, lapsed ---------------- */
+/* change this line only: where "كلّم المطعم" points */
+var NK_CONF = { support: "201067121687" };
+var DAY_MS = 86400000;
+function shopLife(s){
+  s = s || {};
+  var now = Date.now();
+  var created = +s.createdAt || 0;
+  var trialDays = +s.trialDays || 14;
+  var paidUntil = +s.paidUntil || 0;
+  var trialEnd = created ? created + trialDays * DAY_MS : 0;
+  var until = Math.max(paidUntil, trialEnd);
+  if(!until) return { status: "trial", until: 0, noDates: true };
+  return { status: (now < until) ? ((paidUntil && paidUntil >= trialEnd) ? "active" : "trial") : "lapsed", until: until };
+}
+function lapsed(){ return !!(CFG.life && CFG.life.status === "lapsed"); }
 function cachedMenu(){
   try{
     var raw = localStorage.getItem("nk_menu_" + CFG.slug);
@@ -646,6 +663,20 @@ function loadMenu(){
         MENU_AT = Date.now(); MENU_STALE = false;
         paintMenuParts();
         if(CART_OPEN && S.cart.length) openCart();
+        /* the shop's own record says whether the account is still live */
+        fetch(shopApi(), {cache:"no-store"})
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(d){
+            if(!d || !d.fields) return;
+            var f = d.fields;
+            CFG.life = shopLife({
+              createdAt: f.createdAt ? +f.createdAt.integerValue : 0,
+              trialDays: f.trialDays ? +f.trialDays.integerValue : 14,
+              paidUntil: f.paidUntil ? +f.paidUntil.integerValue : 0
+            });
+            if(CART_OPEN && S.cart.length) openCart();
+          })
+          .catch(function(){});
       })
       .catch(function(err){
         MENU_STALE = true;
@@ -691,6 +722,7 @@ var T = {
     closed:"مقفول دلوقتي · بيفتح ١ الظهر", openShort:"مفتوح دلوقتي", closedShort:"مقفول",
     goneSold:"خلصت — شيلها", goneVariant:"الحجم ده مش موجود — شيلها", goneDeleted:"الصنف اتشال من المنيو — شيلها",
     removeIt:"شيلها", closedBlock:"الطلبات مقفولة دلوقتي — بنفتح", sendClosed:"مقفول دلوقتي، مش بنستقبل طلبات", fixCart:"فيه صنف خلص — شيله الأول", excluded:"الأصناف اللي خلصت مش محسوبة في الإجمالي",
+    lapsedBlock:"الطلبات مقفولة مؤقتًا — كلّم المطعم", lapsedToast:"المطعم مقفول مؤقتًا، كلّمهم على واتساب", waWord:"واتساب",
     qWaiter:"نادي الويتر", qBill:"الحساب", calledWaiter:"الويتر جاي", calledBill:"الحساب جاي",
     eta:"جاهز في حوالي", etaUnit:"دقيقة", min:"د"
   },
@@ -719,6 +751,7 @@ var T = {
     closed:"Closed now · opens 1 pm", openShort:"Open now", closedShort:"Closed",
     goneSold:"sold out — remove it", goneVariant:"that size is gone — remove it", goneDeleted:"no longer on the menu — remove it",
     removeIt:"Remove", closedBlock:"Orders are closed right now — we open", sendClosed:"We are closed, orders are off", fixCart:"One dish sold out — remove it first", excluded:"Sold-out dishes are not counted in the total",
+    lapsedBlock:"Ordering is paused — call the restaurant", lapsedToast:"The restaurant is paused, message them on WhatsApp", waWord:"WhatsApp",
     qWaiter:"Call waiter", qBill:"The bill", calledWaiter:"Waiter is coming", calledBill:"Bill is coming",
     eta:"Ready in about", etaUnit:"min", min:"min"
   }
@@ -819,7 +852,7 @@ function paintOpen(){
   dot.style.boxShadow = open ? "0 0 0 4px rgba(111,191,115,.18)" : "0 0 0 4px rgba(224,160,58,.18)";
 }
 /* closed hours block ordering unless the shop switched that off */
-function canOrder(){ return isOpenNow() || !!CFG.acceptClosed; }
+function canOrder(){ return (isOpenNow() || !!CFG.acceptClosed) && !lapsed(); }
 function nextOpenText(){
   var now = new Date(), mins = now.getHours()*60 + now.getMinutes();
   function fmt(m){
@@ -978,7 +1011,7 @@ function quickAdd(id){
 }
 var MAX_QTY = 20;
 function addLine(id, variant, addons, qty){
-  if(!canOrder()){ toast(t("closedBlock") + " " + nextOpenText()); return; }
+  if(!canOrder()){ toast(lapsed() ? t("lapsedToast") : (t("closedBlock") + " " + nextOpenText())); return; }
   addons = addons || [];
   var key = id + "|" + (variant||"") + "|" + addons.slice().sort().join(",");
   var line = S.cart.filter(function(l){return l.key===key;})[0];
@@ -1183,7 +1216,7 @@ function openCart(){
         '<div class="wa-note"><span>↗</span><span>'+t("waNote")+'</span></div>'+
       '</div>'+
       '<div class="sheet-actions">'+
-        (!canOrder() ? '<div class="cart-note closed">'+t("closedBlock")+' '+esc(nextOpenText())+'</div>' : '')+
+        (lapsed() ? '<div class="cart-note closed">'+t("lapsedBlock")+' <a href="https://wa.me/'+NK_CONF.support+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">'+t("waWord")+'</a></div>' : (!canOrder() ? '<div class="cart-note closed">'+t("closedBlock")+' '+esc(nextOpenText())+'</div>' : ''))+
         '<button class="btn-ink" data-send'+((!canOrder() || cartIssues()) ? ' disabled' : '')+'>'+t("send")+'</button></div>'
     );
     sheetCard.querySelector("[data-close]").onclick = closeSheet;
@@ -1346,7 +1379,7 @@ function buildMessage(no, ts){
   return {text:lines.join("\n"), name:name, table:table};
 }
 function submitOrder(){
-  if(!canOrder()){ toast(t("sendClosed")); return; }
+  if(!canOrder()){ toast(lapsed() ? t("lapsedToast") : t("sendClosed")); return; }
   if(cartIssues()){ toast(t("fixCart")); if(S.cart.length) openCart(); return; }
   var msg = buildMessage(0, Date.now());
   var ok = true;
