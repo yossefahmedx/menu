@@ -506,6 +506,31 @@ function shopPath(){ return CFG.live.path + "/shops/" + CFG.slug; }
 /* the whole menu lives in one document per restaurant: brand, categories, dishes,
    dish of the day. One read per visit, and every open phone hears a sold-out the
    moment the owner taps it. */
+/* the shop's own record: its name, its address, and whether the account is live.
+   Read whether or not it has a menu, so a new restaurant is never nameless. */
+function pullShop(){
+  fetch(shopApi(), {cache:"no-store"})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if(!d || !d.fields) return;
+      var f = d.fields;
+      if(f.name && f.name.stringValue){
+        T.ar.brand = f.name.stringValue;
+        T.en.brand = (f.nameEn && f.nameEn.stringValue) || f.name.stringValue;
+      }
+      if(f.address && f.address.stringValue){ T.ar.addrVal = f.address.stringValue; T.en.addrVal = f.address.stringValue; }
+      if(f.phone && f.phone.stringValue && !CFG.wa) CFG.wa = f.phone.stringValue;
+      CFG.life = shopLife({
+        createdAt: f.createdAt ? +f.createdAt.integerValue : 0,
+        trialDays: f.trialDays ? +f.trialDays.integerValue : 14,
+        paidUntil: f.paidUntil ? +f.paidUntil.integerValue : 0
+      });
+      paintMenuParts();
+      if(CART_OPEN && S.cart.length) openCart();
+    })
+    .catch(function(){});
+}
+
 function applyMenu(p){
   if(!p) return false;
   /* a shop with no dishes still owns its name, its phone and its photograph:
@@ -610,6 +635,7 @@ function cachedMenu(){
    you can see in the code path instead of a mystery. */
 function loadMenu(){
   if(!CFG.live) return;
+  pullShop();
   var c = cachedMenu();
   if(c && applyMenu(c)) paintMenuParts();
   var tries = 0;
@@ -626,28 +652,7 @@ function loadMenu(){
         MENU_AT = Date.now(); MENU_STALE = false;
         paintMenuParts();
         if(CART_OPEN && S.cart.length) openCart();
-        /* the shop's own record says whether the account is still live */
-        fetch(shopApi(), {cache:"no-store"})
-          .then(function(r){ return r.ok ? r.json() : null; })
-          .then(function(d){
-            if(!d || !d.fields) return;
-            var f = d.fields;
-            /* the shop's own record carries its name: a restaurant with no menu yet
-               still greets its guests by name, never by someone else's */
-            if(!T.ar.brand && f.name && f.name.stringValue){
-              T.ar.brand = f.name.stringValue;
-              T.en.brand = (f.nameEn && f.nameEn.stringValue) || f.name.stringValue;
-              if(f.address && f.address.stringValue){ T.ar.addrVal = f.address.stringValue; T.en.addrVal = f.address.stringValue; }
-              paintMenuParts();
-            }
-            CFG.life = shopLife({
-              createdAt: f.createdAt ? +f.createdAt.integerValue : 0,
-              trialDays: f.trialDays ? +f.trialDays.integerValue : 14,
-              paidUntil: f.paidUntil ? +f.paidUntil.integerValue : 0
-            });
-            if(CART_OPEN && S.cart.length) openCart();
-          })
-          .catch(function(){});
+
       })
       .catch(function(err){
         MENU_STALE = true;
@@ -784,12 +789,12 @@ function paintStatic(){
     heroEl.alt = L({ar:"صورة من المطعم", en:"A photograph from the restaurant"});
     heroEl.style.display = "";
     var heroBoxOn = document.querySelector(".hero");
-    if(heroBoxOn) heroBoxOn.style.height = "";
+    if(heroBoxOn){ heroBoxOn.style.height = ""; heroBoxOn.style.minHeight = ""; }
   }else{
     heroEl.removeAttribute("src");
     heroEl.style.display = "none";
     var heroBox = document.querySelector(".hero");
-    if(heroBox) heroBox.style.height = "168px";
+    if(heroBox){ heroBox.style.height = "150px"; heroBox.style.minHeight = "0"; }
   }
   document.getElementById("brandSmall").textContent = t("brand");
   var qw = document.getElementById("qWaiter"), qb = document.getElementById("qBill");
@@ -806,6 +811,10 @@ function paintStatic(){
   document.getElementById("valAddr").textContent = t("addrVal");
   document.getElementById("lblHours").textContent = t("hours");
   document.getElementById("valHours").textContent = t("hoursVal");
+  [["valAddr","addrVal"],["valHours","hoursVal"]].forEach(function(pair){
+    var el = document.getElementById(pair[0]); if(!el) return;
+    el.parentNode.style.display = t(pair[1]) ? "" : "none";
+  });
   var ph = document.getElementById("valPhone"), phRow = ph.parentNode, phLbl = document.getElementById("lblPhone");
   if(CFG.wa){
     phRow.style.display = "";
@@ -1044,6 +1053,8 @@ function paintSections(){
     if(navEl) navEl.style.display = "none";
     var storyEl = document.querySelector("section.story");
     if(storyEl) storyEl.style.display = "none";
+    var quickEl = document.getElementById("quick");
+    if(quickEl) quickEl.style.display = "none";
     /* a restaurant with no dishes yet. Its own name, its own address if it has one,
        and one line that says what is happening. Nothing borrowed, nothing invented. */
     var nm = t("brand") || "";
@@ -1057,6 +1068,8 @@ function paintSections(){
   }
   var navEl = document.querySelector("nav.nav");
   if(navEl) navEl.style.display = "";
+  var quickEl2 = document.getElementById("quick");
+  if(quickEl2) quickEl2.style.display = "";
   var storyEl = document.querySelector("section.story");
   if(storyEl) storyEl.style.display = (t("storyTitle") || t("storyLede")) ? "" : "none";
   host.innerHTML = CATS.map(function(c, ci){
