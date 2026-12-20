@@ -58,7 +58,7 @@ function darkPalette(){
     "--ink":    hsl(p.h, Math.min(p.s, .12), .96),
     "--ink2":   hsl(p.h, Math.min(p.s, .10), .80),
     "--ink3":   hsl(p.h, Math.min(p.s, .08), .62),
-    "--line":   hsl(p.h, Math.min(p.s, .16), .22),
+    "--line":   hsl(p.h, Math.min(p.s, .14), .15),
     /* the accent is lifted for dark only: on dark paper the shop's own accent goes muddy */
     "--accent": hsl(a.h, Math.max(a.s, .42), Math.max(a.l, .54)),
     "--accent-soft": hsl(a.h, Math.max(a.s, .35), .18),
@@ -108,6 +108,56 @@ function mount(){
   b.addEventListener("click", () => { setTheme(theme() === "dark" ? "light" : "dark"); draw(); });
   host.appendChild(b);
   document.addEventListener("owner:theme", draw);
+  draw();
+}
+
+
+/* ---------- language: the shop's, not this browser's ---------- */
+let LANG = "ar", DICT = null, SHOP = null, FS = null, getDocFn = null, setDocFn = null;
+export function lang(){ return LANG; }
+export function t(key){
+  if(!DICT) return key;
+  const row = DICT[key];
+  if(!row) return key;
+  return row[LANG] != null ? row[LANG] : (row.ar != null ? row.ar : key);
+}
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+  document.body.classList.toggle("lang-en", LANG === "en");
+  document.dispatchEvent(new CustomEvent("owner:lang", {detail: LANG}));
+}
+export async function setLang(next){
+  LANG = next === "en" ? "en" : "ar";
+  applyLang();
+  try{
+    if(SHOP && FS && setDocFn) await setDocFn(SHOP, {lang: LANG}, {merge:true});
+  }catch(e){}
+}
+/* pages call this once they have firestore ready and a shop document */
+export async function initLang({shop, getDoc, setDoc, dict}){
+  SHOP = shop; FS = true; getDocFn = getDoc; setDocFn = setDoc; DICT = dict;
+  try{
+    const snap = await getDoc(shop);
+    if(snap && snap.exists && snap.exists() && snap.data().lang) LANG = snap.data().lang === "en" ? "en" : "ar";
+  }catch(e){}
+  applyLang();
+  mountLang();
+  return LANG;
+}
+function mountLang(){
+  if(document.body.dataset.langControl !== "on") return;   /* dashboard only */
+  const host = document.querySelector("header .right") || document.querySelector("header");
+  if(!host || document.getElementById("langBtn")) return;
+  const b = document.createElement("button");
+  b.id = "langBtn"; b.type = "button";
+  b.style.cssText = "display:inline-grid;place-items:center;height:34px;padding:0 12px;border-radius:999px;" +
+    "border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:none;" +
+    "font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.04em";
+  const draw = () => { b.textContent = LANG === "ar" ? "EN" : "ع"; };
+  b.addEventListener("click", () => { setLang(LANG === "ar" ? "en" : "ar"); draw(); });
+  host.appendChild(b);
+  document.addEventListener("owner:lang", draw);
   draw();
 }
 
