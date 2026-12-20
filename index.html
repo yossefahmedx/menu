@@ -293,6 +293,11 @@ footer{margin-block-start:36px;padding-block:26px 30px;border-top:1px solid var(
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
 }
+.quick{display:flex;gap:8px;padding:0 16px 4px;max-width:720px;margin:0 auto}
+.quick button{flex:1;height:42px;border:1px solid var(--line);background:var(--card);color:var(--ink2);
+  border-radius:999px;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer}
+.quick button:active{background:var(--accent-soft);border-color:#EBC3B6;color:#8C2A1C}
+.eta{font-size:13px;color:var(--ink3);margin-top:10px}
 </style>
 </head>
 <body>
@@ -320,6 +325,7 @@ footer{margin-block-start:36px;padding-block:26px 30px;border-top:1px solid var(
 </div>
 
 <nav class="nav"><div class="nav-in" id="nav"></div></nav>
+  <div class="quick" id="quick"><button data-call="waiter" id="qWaiter"></button><button data-call="bill" id="qBill"></button></div>
 
 <main>
   <section id="featured-sec">
@@ -372,7 +378,8 @@ var CFG = {
   live: null,   /* set to {key,api} when the orders backend is live */
   wa: "201067121687",                       // restaurant WhatsApp number, international, no +
   hero: "https://images.pexels.com/photos/30307766/pexels-photo-30307766/free-photo-of-traditional-middle-eastern-feast-with-kebabs.jpeg?auto=compress&cs=tinysrgb&w=1100",
-  tables: 12
+  tables: 12,
+  opens: 13, closes: 2      /* 1 pm → 2 am; the same boundary the order numbers use */
 };
 var PX = function(id, slug, w){ return "https://images.pexels.com/photos/"+id+"/pexels-photo-"+id+"/free-photo-of-"+slug+".jpeg?auto=compress&cs=tinysrgb&w="+(w||600); };
 
@@ -541,7 +548,9 @@ var T = {
     storyLede:"بدأنا بشواية واحدة على رصيف التحرير. الفكرة ما اتغيرتش: لحمة بلدية بتتبل كل صباح، خضار من السوق، وعيش بيتعمل قدامك. مفيش وصفات سرية — فيه صبر، وفحم ابن بلد.",
     storyQuote:"«الفحم مش بس بيشوي، بيحكي.»", storyBy:"— عم سيد، على الشواية من أول يوم",
     fact1:"سنة على نفس الفحم", fact2:"كيلو لحمة كل يوم", fact3:"أجيال على نفس التتبيلة",
-    closed:"مقفول دلوقتي · بيفتح ١ الظهر", openShort:"مفتوح دلوقتي", closedShort:"مقفول"
+    closed:"مقفول دلوقتي · بيفتح ١ الظهر", openShort:"مفتوح دلوقتي", closedShort:"مقفول",
+    qWaiter:"نادي الويتر", qBill:"الحساب", calledWaiter:"الويتر جاي", calledBill:"الحساب جاي",
+    eta:"جاهز في حوالي", etaUnit:"دقيقة", min:"د"
   },
   en:{
     brand:"Al Nakhla", kicker:"Charcoal grill & mezze · Dokki", open:"Open now · until 2 am",
@@ -565,7 +574,9 @@ var T = {
     storyLede:"We started with one grill on the Tahrir sidewalk. The idea never changed: local meat marinated every morning, vegetables from the market, bread baked in front of you. No secret recipes — just patience, and proper charcoal.",
     storyQuote:"“Charcoal doesn't just grill — it tells the story.”", storyBy:"— Uncle Sayed, on the grill since day one",
     fact1:"years on the same charcoal", fact2:"kg of local meat a day", fact3:"generations on one marinade",
-    closed:"Closed now · opens 1 pm", openShort:"Open now", closedShort:"Closed"
+    closed:"Closed now · opens 1 pm", openShort:"Open now", closedShort:"Closed",
+    qWaiter:"Call waiter", qBill:"The bill", calledWaiter:"Waiter is coming", calledBill:"Bill is coming",
+    eta:"Ready in about", etaUnit:"min", min:"min"
   }
 };
 
@@ -591,6 +602,9 @@ function paintStatic(){
   document.getElementById("heroImg").src = CFG.hero;
   document.getElementById("heroImg").alt = L({ar:"صينية مشاوي على ترابيزة", en:"A grill platter on the table"});
   document.getElementById("brandSmall").textContent = t("brand");
+  var qw = document.getElementById("qWaiter"), qb = document.getElementById("qBill");
+  if(qw) qw.textContent = t("qWaiter");
+  if(qb) qb.textContent = t("qBill");
   document.getElementById("wordmark").textContent = t("brand");
   document.getElementById("kicker").textContent = t("kicker");
   document.getElementById("openLine").textContent = t("open");
@@ -633,7 +647,7 @@ var STORY_IMG2 = "https://images.pexels.com/photos/36355420/pexels-photo-3635542
 
 function isOpenNow(){
   var h = new Date().getHours();
-  return (h >= 13 || h < 2);
+  return (h >= CFG.opens || h < CFG.closes);
 }
 function paintOpen(){
   var el = document.getElementById("openLine");
@@ -915,15 +929,28 @@ function serviceDay(ts){
   d.setHours(d.getHours() - SHIFT_START);
   return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2);
 }
-function whenStr(ts, ar){
+function timeStr(ts, ar){
   var d = new Date(ts);
   var h = d.getHours(), mi = d.getMinutes();
   var ap = ar ? (h < 12 ? "ص" : "م") : (h < 12 ? "AM" : "PM");
   var h12 = h % 12; if(h12 === 0) h12 = 12;
-  return d.getDate() + "/" + (d.getMonth()+1) + " · " + h12 + ":" + ("0"+mi).slice(-2) + " " + ap;
+  return h12 + ":" + ("0"+mi).slice(-2) + " " + ap;
 }
+function dayLabel(dayKey){
+  var p = String(dayKey).split("-");
+  return (+p[2]) + "/" + (+p[1]);
+}
+/* the business day is what the kitchen calls "today", so the date next to an
+   order number is the day the shift started, not the calendar date at 1:30am */
+function whenStr(ts, ar){ return dayLabel(serviceDay(ts)) + " · " + timeStr(ts, ar); }
 function localOrders(){
   try{ return JSON.parse(localStorage.getItem("nk_orders_v1") || "[]"); }catch(e){ return []; }
+}
+function etaMinutes(){
+  var day = serviceDay(Date.now());
+  var open = localOrders().filter(function(o){ return o.day === day && o.status !== "done"; }).length;
+  var eta = 10 + open * 4;
+  return Math.min(eta, 45);
 }
 function nextNo(day){
   var max = 0;
@@ -1043,6 +1070,7 @@ function showConfirm(no, url, text){
     '<h2 class="display">'+t("done")+'</h2>'+
     '<p>'+t("doneSub")+'</p>'+
     '<div class="order-no">'+t("orderNo")+' '+no+'</div>'+
+    '<div class="eta">'+t("eta")+' '+etaMinutes()+' '+t("etaUnit")+'</div>'+
     '<div class="confirm-actions">'+
       '<button class="btn-ink" id="openWa">'+t("openWa")+'</button>'+
       '<button class="btn-ghost" id="copyBtn">'+t("copy")+'</button>'+
@@ -1063,6 +1091,19 @@ function showConfirm(no, url, text){
     c.classList.remove("open"); document.body.style.overflow="";
     window.scrollTo({top:0, behavior:"smooth"});
   };
+}
+
+/* ============ CALLS (waiter / bill) ============ */
+function sendCall(kind){
+  if(!S.table){ toast(t("needTable")); return; }
+  var call = {id: "c" + Date.now() + Math.floor(Math.random()*99), kind: kind, table: S.table, ts: Date.now(), day: serviceDay(Date.now())};
+  try{
+    var list = JSON.parse(localStorage.getItem("nk_calls_v1") || "[]");
+    list.unshift(call);
+    localStorage.setItem("nk_calls_v1", JSON.stringify(list.slice(0,50)));
+    try{ new BroadcastChannel("nk_orders").postMessage({t:"call"}); }catch(e){}
+  }catch(e){}
+  toast(kind === "waiter" ? t("calledWaiter") : t("calledBill"));
 }
 
 /* ============ SEARCH ============ */
@@ -1138,6 +1179,9 @@ function observeSections(){
 
 if(/[?&]lang=en/.test(location.search)) S.lang = "en";
 applyTheme();
+document.querySelectorAll("[data-call]").forEach(function(b){
+  b.onclick = function(){ sendCall(b.dataset.call); };
+});
 paintAll(); observeSections(); flushQueue();
 setActive("grill");
 /* deep links for demos: #cart, #item, #search */

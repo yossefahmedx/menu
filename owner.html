@@ -126,6 +126,23 @@ main{padding:12px var(--gut) 0;display:flex;flex-direction:column;gap:12px}
   .order.new{animation:pop .35s ease-out}
   @keyframes pop{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
 }
+.today{display:none;margin:10px var(--gut) 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:12px 14px;grid-template-columns:repeat(3,1fr);gap:8px}
+.today.on{display:grid}
+.today .cell{text-align:center}
+.today .k{font-size:10.5px;color:var(--ink3);margin-bottom:3px}
+.today .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.today .v.sm{font-size:13.5px;font-weight:600;line-height:1.35}
+.calls{margin:10px var(--gut) 0;display:flex;flex-direction:column;gap:8px}
+.calls:empty{display:none}
+.call{display:flex;align-items:center;gap:10px;background:var(--accent-soft);border:1px solid #EBC3B6;
+  border-radius:14px;padding:10px 12px}
+.call .t{width:34px;height:34px;border-radius:10px;background:var(--accent);color:#FFF6EF;display:flex;
+  align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:none}
+.call .w{flex:1;font-size:14px;color:#7A2418;font-weight:600}
+.call .w small{display:block;font-weight:400;font-size:11.5px;opacity:.8;margin-top:2px}
+.call button{border:0;background:var(--accent);color:#FFF6EF;border-radius:10px;height:34px;padding:0 12px;
+  font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 </style>
 <style>
 .gate{position:fixed;inset:0;z-index:90;background:var(--paper);display:none;align-items:center;justify-content:center;padding:24px}
@@ -176,7 +193,9 @@ body.live .outbtn{display:inline-block}
     <button class="outbtn" id="outBtn">خروج</button><div class="status" id="status"><span class="dot"></span><span id="statusTxt">متصل</span></div>
   </div>
 </header>
+<div class="today" id="today"></div>
 
+<div class="calls" id="calls"></div>
 <div class="counts" id="counts"></div>
 <main id="orders"></main>
 <div class="empty" id="empty">
@@ -235,12 +254,21 @@ function serviceDay(ts){
   d.setHours(d.getHours() - SHIFT_START);
   return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2);
 }
-function whenStr(ts){
+function timeStr(ts){
   var d = new Date(ts);
   var h = d.getHours(), mi = d.getMinutes();
   var ap = h < 12 ? "ص" : "م";
   var h12 = h % 12; if(h12 === 0) h12 = 12;
-  return d.getDate() + "/" + (d.getMonth()+1) + " · " + h12 + ":" + ("0"+mi).slice(-2) + " " + ap;
+  return h12 + ":" + ("0"+mi).slice(-2) + " " + ap;
+}
+function dayLabel(dayKey){
+  var q = String(dayKey).split("-");
+  return (+q[2]) + "/" + (+q[1]);
+}
+function whenStr(ts, day){
+  var today = serviceDay(Date.now());
+  var d = day || serviceDay(ts);
+  return (d === today ? "" : dayLabel(d) + " · ") + timeStr(ts);
 }
 function uidOf(o){ return o.uid || ((o.day || serviceDay(o.ts)) + "-" + (o.no != null ? o.no : o.code)); }
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -373,7 +401,7 @@ function orderHTML(o){
       '<div>'+
         '<div class="who">'+esc(o.name||"")+(o.status==="new"?'<span class="flag">جديد</span>':'')+'</div>'+
         '<div class="ono"><span class="hash">أوردر</span><b class="num">'+esc(num)+'</b></div>'+
-        '<div class="meta"><span dir="ltr">'+whenStr(o.ts)+'</span></div>'+
+        '<div class="meta"><span dir="ltr">'+whenStr(o.ts, o.day)+'</span></div>'+
       '</div>'+
     '</div>'+
     '<ul class="items">'+lines+'</ul>'+
@@ -386,6 +414,30 @@ function orderHTML(o){
   '</article>';
 }
 
+function readCalls(){
+  try{ return JSON.parse(localStorage.getItem("nk_calls_v1") || "[]"); }catch(e){ return []; }
+}
+function paintCalls(){
+  var el = document.getElementById("calls");
+  if(!el) return;
+  var list = readCalls();
+  el.innerHTML = list.slice(0,4).map(function(c){
+    return '<div class="call" data-id="'+esc(c.id)+'">'+
+      '<div class="t">'+esc(c.table)+'</div>'+
+      '<div class="w">'+(c.kind === "bill" ? "عايزين الحساب" : "بينادي الويتر")+
+        '<small>ترابيزة '+esc(c.table)+' · '+timeStr(c.ts)+'</small></div>'+
+      '<button data-done="'+esc(c.id)+'">تم</button></div>';
+  }).join("");
+  el.querySelectorAll("[data-done]").forEach(function(b){
+    b.onclick = function(){
+      var id = b.dataset.done;
+      var rest = readCalls().filter(function(c){ return c.id !== id; });
+      localStorage.setItem("nk_calls_v1", JSON.stringify(rest));
+      paintCalls();
+    };
+  });
+}
+
 function paint(){
   var list = S.orders.slice().sort(function(a,b){ return b.ts - a.ts; });
   var open = list.filter(function(o){ return o.status !== "done"; });
@@ -396,12 +448,28 @@ function paint(){
   document.getElementById("orders").innerHTML = open.map(orderHTML).join("") +
     (done.length ? '<div class="hint" style="margin:6px 2px 0">تم التسليم ('+done.length+')</div>' + done.slice(0,4).map(orderHTML).join("") : "");
 
+  var todayKey = serviceDay(Date.now());
+  var today = list.filter(function(o){ return (o.day || serviceDay(o.ts)) === todayKey; });
+  var moneyToday = today.reduce(function(s,o){ return s + (o.total||0); }, 0);
+  var tally = {};
+  today.forEach(function(o){ (o.items||[]).forEach(function(it){ tally[it.name] = (tally[it.name]||0) + it.qty; }); });
+  var top = Object.keys(tally).sort(function(a,b){ return tally[b]-tally[a]; })[0];
+  var tEl = document.getElementById("today");
+  if(today.length){
+    tEl.classList.add("on");
+    tEl.innerHTML =
+      '<div class="cell"><div class="k">طلبات النهاردة</div><div class="v">'+today.length+'</div></div>'+
+      '<div class="cell"><div class="k">الإجمالي</div><div class="v">'+money(moneyToday)+'</div></div>'+
+      '<div class="cell"><div class="k">الأكثر مبيعاً</div><div class="v sm">'+esc(top||"—")+'</div></div>';
+  } else { tEl.classList.remove("on"); tEl.innerHTML = ""; }
+
   document.getElementById("counts").innerHTML =
     (news.length ? '<span class="pill hot"><b>'+news.length+'</b> جديد</span>' : '') +
     (cooking.length ? '<span class="pill"><b>'+cooking.length+'</b> جاري تحضيره</span>' : '') +
     (!news.length && !cooking.length ? '<span class="pill">مفيش طلبات مفتوحة</span>' : '');
 
   document.getElementById("empty").classList.toggle("on", list.length === 0);
+  paintCalls();
 
   document.querySelectorAll(".order").forEach(function(el){
     var uid = el.dataset.uid;
@@ -495,8 +563,8 @@ document.getElementById("soundBtn").classList.toggle("off", !S.sound);
 
 window.addEventListener("online", function(){ if(CFG.live) setOnline(true); load(); });
 window.addEventListener("offline", function(){ setOnline(false); });
-if(bus) bus.onmessage = function(){ if(!CFG.live) load(); };
-window.addEventListener("storage", function(e){ if(e.key === "nk_orders_v1" && !CFG.live) load(); });
+if(bus) bus.onmessage = function(){ if(!CFG.live){ load(); paintCalls(); } };
+window.addEventListener("storage", function(e){ if(!CFG.live && (e.key === "nk_orders_v1" || e.key === "nk_calls_v1")){ load(); paintCalls(); } });
 
 (function seed(){
   if(CFG.live) return;
