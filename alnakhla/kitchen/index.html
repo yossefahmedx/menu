@@ -175,7 +175,7 @@ var CNT_DISH = {one:"صنف واحد", two:"صنفين", few:"أصناف", many:
 var CNT_OPEN = {one:"طلب واحد مفتوح", two:"طلبين مفتوحين", few:"طلبات مفتوحة", many:"طلب مفتوح"};
 
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function clockStr(d){ return d.toLocaleTimeString("ar-EG-u-nu-latn", {hour:"numeric", minute:"2-digit"}); }
+function clockStr(d){ var en = document.documentElement.lang === "en"; return d.toLocaleTimeString(en ? "en-US" : "ar-EG-u-nu-latn", {hour:"numeric", minute:"2-digit"}); }
 function minsAgo(ts){ return Math.max(0, Math.round((Date.now() - ts) / 60000)); }
 /* «٧ د» reads as seven pounds: the wait always says what it is */
 function ageStr(m){
