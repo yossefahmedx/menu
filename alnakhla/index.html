@@ -551,7 +551,11 @@ function applyMenu(p){
   if(p.hours) T.ar.hoursVal = p.hours;
   if(p.hoursEn) T.en.hoursVal = p.hoursEn;
   /* every word on this page belongs to the shop, not to Al Nakhla */
-  if(p.kicker){ T.ar.kicker = p.kicker.ar || p.kicker; T.en.kicker = p.kicker.en || p.kicker; }
+  if(p.kicker){
+    /* a half-filled kicker used to fall back to the object itself and print [object Object] */
+    T.ar.kicker = (p.kicker && p.kicker.ar != null) ? p.kicker.ar : (typeof p.kicker === "string" ? p.kicker : "");
+    T.en.kicker = (p.kicker && p.kicker.en != null) ? p.kicker.en : (typeof p.kicker === "string" ? p.kicker : "");
+  }
   if(p.currency){ T.ar.cur = p.currency; T.en.cur = p.currencyEn || p.currency; }
   if(p.currencyEn){ T.en.cur = p.currencyEn; }
   if(typeof p.eta === "number") CFG.eta = p.eta;
@@ -1058,7 +1062,8 @@ function paintSections(){
     if(quickEl) quickEl.style.display = "none";
     /* a restaurant with no dishes yet. Its own name, its own address if it has one,
        and one line that says what is happening. Nothing borrowed, nothing invented. */
-    var nm = t("brand") || "";
+    /* with a photograph the hero already carries the name: say it once */
+    var nm = (document.querySelector("#heroImg").getAttribute("src")) ? "" : (t("brand") || "");
     var ad = t("addrVal") || "";
     host.innerHTML = '<section id="cat-empty"><div class="empty-menu">'+
       (nm ? '<h2 class="display">'+esc(nm)+'</h2>' : '')+
