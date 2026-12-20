@@ -386,7 +386,7 @@ $("addBtn").onclick = async () => {
     batch.set(doc(db, "invites", code), {slug: slug, createdAt: now, claimedBy: null});
     await batch.commit();
     const base = location.origin + "/menu";
-    const guest = base + "/?r=" + slug;
+    const guest = base + "/alnakhla/?r=" + slug;
     const dashLink = base + "/alnakhla/dash/?s=" + slug;
     const kitLink = base + "/alnakhla/kitchen/?s=" + slug;
     $("newOut").innerHTML =
