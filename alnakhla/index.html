@@ -1750,7 +1750,10 @@ function paintAll(){
 /* repainting the menu must never start another menu read: loadMenu paints through
    this, and loadMenu itself runs only at startup, on a retry, or when the tab wakes */
 function paintMenuParts(){
-  paintNav(); paintFeatured(); paintSections(); paintCartBar();
+  /* the shop's own hours, address and brand arrive with the menu: the open/closed
+     line on the hero and the hours in the footer have to be repainted with them,
+     or a shop that is open all day still greets the guest with «مقفول» */
+  paintStatic(); paintNav(); paintFeatured(); paintSections(); paintCartBar();
 }
 
 document.getElementById("langBtn").addEventListener("click", function(){
