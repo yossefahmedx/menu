@@ -125,8 +125,9 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, setPersistence, browserLocalPersistence }
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc }
+import { getFirestore, collection, getDocs, doc, getDoc, setDoc, deleteDoc }
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import { initLang } from "../owner.js";
 
 /* change these two lines only: who can run this page, and the number the shops are told to call */
 const NK_CONF = { support: "201067121687", adminUids: ["ZWOrQpMZNLYaRsZSiQdkPTFyBS53"] };
@@ -382,6 +383,7 @@ onAuthStateChanged(auth, async user => {
   $("app").style.display = "block";
   $("dot").classList.add("on");
   $("statusTxt").textContent = "متصل";
+  await initLang({shop: doc(db, "config", "platform"), getDoc, setDoc});
   try{ await load(); }
   catch(e){
     $("dot").classList.remove("on");
