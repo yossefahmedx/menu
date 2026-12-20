@@ -48,6 +48,7 @@
   .head{display:flex;align-items:baseline;gap:12px}
   .no{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
   .where{font-size:17px;color:var(--ink2);font-weight:600}
+  .cnt{font-size:14px;color:var(--ink3);font-weight:600}
   .age{margin-inline-start:auto;font-size:15px;color:var(--ink3);font-variant-numeric:tabular-nums}
   .age.late{color:var(--accent);font-weight:700}
   .who{font-size:16px;color:var(--ink2)}
@@ -116,6 +117,19 @@ getRedirectResult(auth).catch(()=>{});
 
 const $ = id => document.getElementById(id);
 const money = n => (n||0).toLocaleString("en-US");
+/* Arabic counts take three shapes; a number glued to a plural noun is not Arabic:
+   صنف واحد · صنفين · ٣ أصناف · ١١ صنف */
+function arNum(n){ return Number(n||0).toLocaleString("ar-EG"); }
+function countOf(n, f){
+  n = Number(n) || 0;
+  if(n === 1) return f.one;
+  if(n === 2) return f.two;
+  if(n >= 3 && n <= 10) return arNum(n) + " " + f.few;
+  return arNum(n) + " " + f.many;
+}
+var CNT_DISH = {one:"صنف واحد", two:"صنفين", few:"أصناف", many:"صنف"};
+var CNT_OPEN = {one:"طلب واحد مفتوح", two:"طلبين مفتوحين", few:"طلبات مفتوحة", many:"طلب مفتوح"};
+
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function clockStr(d){ return d.toLocaleTimeString("ar-EG", {hour:"numeric", minute:"2-digit"}); }
 function minsAgo(ts){ return Math.max(0, Math.round((Date.now() - ts) / 60000)); }
@@ -173,6 +187,7 @@ function paintOrders(){
     return '<div class="order '+(o.status === "doing" ? "doing" : "new")+'">'+
       '<div class="head"><span class="no">'+esc(o.no || "—")+'</span>'+
         '<span class="where">'+where+'</span>'+
+        '<span class="cnt">'+countOf((o.items||[]).length, CNT_DISH)+'</span>'+
         '<span class="age'+(age >= 12 ? " late" : "")+'">'+age+' د</span></div>'+
       (o.name ? '<div class="who">'+esc(o.name)+'</div>' : '')+
       '<ul class="items">'+items+'</ul>'+
