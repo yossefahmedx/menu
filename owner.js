@@ -347,6 +347,8 @@ const PATTERNS = [
   [/^من (\d+) دقيقة$/, "waiting $1 min"],
   [/^آخر طلب وصل قبل (\d+) دقيقة$/, "Last order arrived $1 min ago"],
   [/^(ويتر|حساب) · ترابيزة (.*) · (\d+) د$/, "CALL"],
+  [/^(ويتر|حساب) · ترابيزة ?(.*)$/, "CALL2"],
+  [/^(\d+) د$/, "$1 min"],
   [/^التجربة فاضل فيها (\d+) يوم — لحد (\d+) (\S+)\.?$/, "Trial: $1 days left - until $2 $3"],
   [/^الاشتراك شغال لحد (\d+) (\S+)$/, "Active until $1 $2"],
   [/^فاضل (\d+) يوم$/, "$1 days left"],
@@ -366,6 +368,8 @@ function en(text){
     if(!m) continue;
     if(p[1] === "CALL"){
       out = (m[1] === "حساب" ? "Bill" : "Waiter") + " · Table " + m[2] + " · " + m[3] + " min";
+    }else if(p[1] === "CALL2"){
+      out = (m[1] === "حساب" ? "Bill" : "Waiter") + " · Table " + (m[2] || "—");
     }else{
       out = months(p[1].replace(/\$(\d)/g, function(_, i){ return m[+i]; }));
     }
