@@ -139,6 +139,7 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
   </div>
   <div class="wrap" id="tab-menu" style="display:none">
     <div class="hint">غيّر السعر بالكتابة، اقفل الصنف لو خلص (بيظهر مقفول عند الزبون في نفس اللحظة)، أو امسحه. الترتيب بالسهام.</div>
+    <button class="btn ghost" id="shopBtn" style="margin-bottom:12px">إعدادات المطعم · الاسم والبراند والصورة والساعات</button>
     <div id="menuList"></div>
   </div>
 </div>
@@ -391,38 +392,111 @@ function rowHTML(m){
 function openItemSheet(item, catId){
   const isNew = !item;
   const m = item || {id:"", cat:catId, price:"", ar:{n:"",d:""}, en:{n:"",d:""}, img:""};
-  $("sheetCard").innerHTML =
-    '<h3 class="display">'+(isNew ? "صنف جديد" : "تعديل الصنف")+'</h3>'+
-    '<div class="field"><label>الاسم بالعربي</label><input id="fAr" value="'+esc(m.ar?m.ar.n:"")+'"></div>'+
-    '<div class="field"><label>الوصف بالعربي</label><textarea id="fArD" rows="2">'+esc(m.ar?m.ar.d:"")+'</textarea></div>'+
-    '<div class="two">'+
-      '<div class="field"><label>Name in English</label><input id="fEn" dir="ltr" value="'+esc(m.en?m.en.n:"")+'"></div>'+
-      '<div class="field"><label>Price</label><input id="fPrice" inputmode="numeric" value="'+(m.price||"")+'"></div>'+
-    '</div>'+
-    '<div class="field"><label>Description in English</label><textarea id="fEnD" dir="ltr" rows="2">'+esc(m.en?m.en.d:"")+'</textarea></div>'+
-    '<div class="field"><label>صورة (لينك)</label><input id="fImg" dir="ltr" placeholder="https://…" value="'+esc(m.img||"")+'"></div>'+
-    '<div style="display:flex;gap:10px;margin-top:6px">'+
-      '<button class="btn ghost" id="cancelItem">إلغاء</button>'+
-      '<button class="btn ink" id="saveItem">حفظ</button>'+
-    '</div>';
-  $("sheet").classList.add("on");
-  $("cancelItem").onclick = () => $("sheet").classList.remove("on");
-  $("saveItem").onclick = () => {
-    const arN = $("fAr").value.trim(), enN = $("fEn").value.trim();
-    const price = parseInt($("fPrice").value.replace(/[^\d]/g,""),10);
-    if(!arN || !enN || !price){ toast("الاسم والسعر مطلوبين"); return; }
-    if(isNew){
-      const id = "i" + Date.now().toString(36);
-      MENU.items.push({id, cat:catId, price, ar:{n:arN,d:$("fArD").value.trim()}, en:{n:enN,d:$("fEnD").value.trim()}, img:$("fImg").value.trim()});
+  const UNITS = [["piece","قطعة","piece"],["kilo","كيلو","kilo"],["half","نص كيلو","half kilo"],["box","علبة","box"],["cup","كوب","cup"],["plate","صحن","plate"]];
+  const curUnit = m.unit ? (m.unit.id || "custom") : "";
+  const unitOpts = UNITS.map(u=>'<option value="'+u[0]+'"'+(curUnit===u[0]?" selected":"")+'>'+u[1]+'</option>').join("")
+    + '<option value="custom"'+(curUnit==="custom"?" selected":"")+'>مخصص…</option><option value=""'+(!curUnit?" selected":"")+'>بدون وحدة</option>';
+
+  const varRow = (v,i) => '<div class="vrow" data-v="'+i+'">'+
+      '<input class="va" placeholder="صغير" value="'+esc(v.ar||"")+'">'+
+      '<input class="ve" dir="ltr" placeholder="Small" value="'+esc(v.en||"")+'">'+
+      '<input class="vp" inputmode="numeric" placeholder="السعر" value="'+(v.price!=null?v.price:"")+'">'+
+      '<button class="mini danger" data-vdel="'+i+'">✕</button></div>';
+  const addRow = (a,i) => '<div class="arow" data-a="'+i+'">'+
+      '<input class="aa" placeholder="لبن زيادة" value="'+esc(a.ar||"")+'">'+
+      '<input class="ae" dir="ltr" placeholder="Extra milk" value="'+esc(a.en||"")+'">'+
+      '<input class="ap" inputmode="numeric" placeholder="السعر" value="'+(a.price!=null?a.price:"")+'">'+
+      '<button class="mini danger" data-adel="'+i+'">✕</button></div>';
+
+  let variants = (m.variants||[]).map(v=>({ar:v.ar,en:v.en,price:v.price,sold:!!v.sold,id:v.id}));
+  let addons = (m.addons||[]).map(a=>({ar:a.ar,en:a.en,price:a.price,id:a.id}));
+
+  function paint(){
+    $("sheetCard").innerHTML =
+      '<h3 class="display">'+(isNew ? "صنف جديد" : "تعديل الصنف")+'</h3>'+
+      '<div class="field"><label>الاسم بالعربي</label><input id="fAr" value="'+esc(m.ar?m.ar.n:"")+'"></div>'+
+      '<div class="two">'+
+        '<div class="field"><label>Name in English</label><input id="fEn" dir="ltr" value="'+esc(m.en?m.en.n:"")+'"></div>'+
+        '<div class="field"><label>السعر</label><input id="fPrice" inputmode="numeric" value="'+(m.price!=null?m.price:"")+'"></div>'+
+      '</div>'+
+      '<div class="two">'+
+        '<div class="field"><label>الوحدة</label><select id="fUnit">'+unitOpts+'</select></div>'+
+        '<div class="field"><label>الوحدة (لو مخصص)</label><input id="fUnitTxt" placeholder="ربع كيلو" value="'+esc(m.unit&&m.unit.id==="custom"?m.unit.ar:"")+'"></div>'+
+      '</div>'+
+      '<div class="two">'+
+        '<div class="field"><label>أقل كمية</label><input id="fMin" inputmode="decimal" value="'+(m.qty&&m.qty.min||"")+'"></div>'+
+        '<div class="field"><label>الزيادة كل</label><input id="fStep" inputmode="decimal" value="'+(m.qty&&m.qty.step||"")+'"></div>'+
+      '</div>'+
+      '<div class="field"><label>الوصف بالعربي</label><textarea id="fArD" rows="2">'+esc(m.ar?m.ar.d:"")+'</textarea></div>'+
+      '<div class="field"><label>Description in English</label><textarea id="fEnD" dir="ltr" rows="2">'+esc(m.en?m.en.d:"")+'</textarea></div>'+
+      '<div class="field"><label>صورة (لينك)</label><input id="fImg" dir="ltr" placeholder="https://…" value="'+esc(m.img||"")+'"></div>'+
+      '<div class="cat"><h2 class="display" style="font-size:18px">أحجام أو أوزان</h2><span class="count">'+variants.length+'</span></div>'+
+      '<div class="hint">لو حطيت أحجام، السعر فوق بيتجاهل والسعر بيبقى سعر الحجم.</div>'+
+      variants.map(varRow).join("")+
+      '<button class="additem" id="addVar">+ ضيف حجم</button>'+
+      '<div class="cat"><h2 class="display" style="font-size:18px">إضافات</h2><span class="count">'+addons.length+'</span></div>'+
+      addons.map(addRow).join("")+
+      '<button class="additem" id="addAdd">+ ضيف إضافة</button>'+
+      '<div style="display:flex;gap:10px;margin-top:16px">'+
+        '<button class="btn ghost" id="cancelItem">إلغاء</button>'+
+        '<button class="btn ink" id="saveItem">حفظ</button>'+
+      '</div>';
+    $("addVar").onclick = () => { collect(); variants.push({ar:"",en:"",price:""}); paint(); };
+    $("addAdd").onclick = () => { collect(); addons.push({ar:"",en:"",price:""}); paint(); };
+    $("sheetCard").querySelectorAll("[data-vdel]").forEach(b=>b.onclick=()=>{ collect(); variants.splice(+b.dataset.vdel,1); paint(); });
+    $("sheetCard").querySelectorAll("[data-adel]").forEach(b=>b.onclick=()=>{ collect(); addons.splice(+b.dataset.adel,1); paint(); });
+    $("cancelItem").onclick = () => $("sheet").classList.remove("on");
+    $("saveItem").onclick = commit;
+  }
+  function collect(){
+    m.ar = {n:$("fAr").value.trim(), d:$("fArD").value.trim()};
+    m.en = {n:$("fEn").value.trim(), d:$("fEnD").value.trim()};
+    m.price = parseInt($("fPrice").value.replace(/[^\d]/g,""),10) || 0;
+    m.img = $("fImg").value.trim();
+    const uSel = $("fUnit").value;
+    if(!uSel) m.unit = null;
+    else if(uSel === "custom"){
+      const txt = $("fUnitTxt").value.trim();
+      m.unit = txt ? {id:"custom", ar:txt, en:txt} : null;
     }else{
-      m.ar = {n:arN, d:$("fArD").value.trim()};
-      m.en = {n:enN, d:$("fEnD").value.trim()};
-      m.price = price;
-      m.img = $("fImg").value.trim();
+      const u = UNITS.filter(x=>x[0]===uSel)[0];
+      m.unit = {id:u[0], ar:u[1], en:u[2]};
+    }
+    const mn = parseFloat($("fMin").value), st = parseFloat($("fStep").value);
+    m.qty = (mn>0 || st>0) ? {min: mn>0?mn:1, step: st>0?st:1, max: m.qty&&m.qty.max||20} : null;
+    $("sheetCard").querySelectorAll("[data-v]").forEach(row=>{
+      const k = +row.dataset.v;
+      variants[k] = Object.assign(variants[k]||{}, {
+        ar: row.querySelector(".va").value.trim(),
+        en: row.querySelector(".ve").value.trim(),
+        price: parseInt(row.querySelector(".vp").value.replace(/[^\d]/g,""),10) || 0
+      });
+    });
+    $("sheetCard").querySelectorAll("[data-a]").forEach(row=>{
+      const k = +row.dataset.a;
+      addons[k] = Object.assign(addons[k]||{}, {
+        ar: row.querySelector(".aa").value.trim(),
+        en: row.querySelector(".ae").value.trim(),
+        price: parseInt(row.querySelector(".ap").value.replace(/[^\d]/g,""),10) || 0
+      });
+    });
+  }
+  function commit(){
+    collect();
+    if(!m.ar.n || !m.en.n || !m.price){ toast("الاسم والسعر مطلوبين"); return; }
+    m.variants = variants.filter(v=>v.ar && v.price).map((v,i)=>({id:v.id||("v"+i), ar:v.ar, en:v.en||v.ar, price:v.price, sold:!!v.sold}));
+    m.addons = addons.filter(a=>a.ar && a.price).map((a,i)=>({id:a.id||("a"+i), ar:a.ar, en:a.en||a.ar, price:a.price}));
+    if(!m.variants.length) delete m.variants;
+    if(!m.addons.length) delete m.addons;
+    if(isNew){
+      m.id = "i" + Date.now().toString(36);
+      m.cat = catId;
+      MENU.items.push(m);
     }
     $("sheet").classList.remove("on");
     paintMenu(); save(isNew ? "الصنف اتضاف" : "الصنف اتعدل");
-  };
+  }
+  paint();
 }
 $("sheet").onclick = e => { if(e.target.id === "sheet") $("sheet").classList.remove("on"); };
 
@@ -444,7 +518,69 @@ function save(msg){
   }, 450);
 }
 
+/* ---------------- the shop itself ---------------- */
+function openShopSheet(){
+  const b = MENU.brand || {};
+  $("sheetCard").innerHTML =
+    '<h3 class="display">إعدادات المطعم</h3>'+
+    '<div class="two">'+
+      '<div class="field"><label>الاسم بالعربي</label><input id="sName" value="'+esc(MENU.name||"")+'"></div>'+
+      '<div class="field"><label>Name in English</label><input id="sNameEn" dir="ltr" value="'+esc(MENU.nameEn||"")+'"></div>'+
+    '</div>'+
+    '<div class="two">'+
+      '<div class="field"><label>السطر تحت الاسم (عربي)</label><input id="sKickAr" value="'+esc(MENU.kicker&&MENU.kicker.ar||"")+'"></div>'+
+      '<div class="field"><label>Same line (English)</label><input id="sKickEn" dir="ltr" value="'+esc(MENU.kicker&&MENU.kicker.en||"")+'"></div>'+
+    '</div>'+
+    '<div class="two">'+
+      '<div class="field"><label>رقم الواتساب (بدون +)</label><input id="sPhone" dir="ltr" value="'+esc(MENU.phone||"")+'"></div>'+
+      '<div class="field"><label>عدد الترابيزات (٠ = استلام فقط)</label><input id="sTables" inputmode="numeric" value="'+(MENU.tables!=null?MENU.tables:12)+'"></div>'+
+    '</div>'+
+    '<div class="two">'+
+      '<div class="field"><label>العملة</label><input id="sCur" value="'+esc(MENU.currency||"ج.م")+'"></div>'+
+      '<div class="field"><label>وقت التحضير (دقايق)</label><input id="sEta" inputmode="numeric" value="'+(MENU.eta||10)+'"></div>'+
+    '</div>'+
+    '<div class="field"><label>صورة الغلاف (لينك)</label><input id="sHero" dir="ltr" value="'+esc(MENU.hero||"")+'"></div>'+
+    '<div class="field"><label>العنوان</label><input id="sAddr" value="'+esc(MENU.address||"")+'"></div>'+
+    '<div class="two">'+
+      '<div class="field"><label>لون البراند</label><input id="sAccent" dir="ltr" value="'+esc(b.accent||"#B23A28")+'"></div>'+
+      '<div class="field"><label>المارك</label><select id="sMark">'+
+        '<option value="letter"'+((b.mark||"letter")==="letter"?" selected":"")+'>أول حرف من الاسم</option>'+
+        '<option value="palm"'+((b.mark==="palm")?" selected":"")+'>النخلة</option>'+
+      '</select></div>'+
+    '</div>'+
+    '<div style="display:flex;gap:10px;margin-top:16px">'+
+      '<button class="btn ghost" id="cancelShop">إلغاء</button>'+
+      '<button class="btn ink" id="saveShop">حفظ</button>'+
+    '</div>';
+  $("sheet").classList.add("on");
+  $("cancelShop").onclick = () => $("sheet").classList.remove("on");
+  $("saveShop").onclick = async () => {
+    MENU.name = $("sName").value.trim();
+    MENU.nameEn = $("sNameEn").value.trim();
+    MENU.kicker = {ar:$("sKickAr").value.trim(), en:$("sKickEn").value.trim()};
+    MENU.phone = $("sPhone").value.replace(/[^\d]/g,"");
+    MENU.tables = parseInt($("sTables").value,10) || 0;
+    MENU.currency = $("sCur").value.trim() || "ج.م";
+    MENU.eta = parseInt($("sEta").value,10) || 10;
+    MENU.hero = $("sHero").value.trim();
+    MENU.address = $("sAddr").value.trim();
+    MENU.brand = Object.assign({}, MENU.brand, {accent:$("sAccent").value.trim(), mark:$("sMark").value});
+    try{
+      await setDoc(shopRef, {
+        name: MENU.name, nameEn: MENU.nameEn, phone: MENU.phone, address: MENU.address,
+        tables: MENU.tables, brand: MENU.brand
+      }, {merge:true});
+      $("shopName").textContent = MENU.name || SLUG;
+      $("shopSub").textContent = MENU.address || "لوحة المطعم";
+      $("sheet").classList.remove("on");
+      save("إعدادات المطعم اتحفظت");
+    }catch(e){ setOnline(false); toast("مش عارف أحفظ — جرّب تاني"); }
+  };
+}
+
 /* ---------------- tabs ---------------- */
+document.getElementById("shopBtn").onclick = openShopSheet;
+
 document.querySelectorAll(".tab").forEach(t => {
   t.onclick = () => {
     document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x===t));
