@@ -298,14 +298,14 @@ async function boot(){
   $("gate").style.display = "none";
   $("invite").style.display = "none";
   $("app").style.display = "block";
-  const shop = await getDoc(shopRef);
+  const shop = await getDoc(shopRef, {source:"server"}).catch(() => getDoc(shopRef));
   if(shop.exists()){
     const s = shop.data();
     $("shopName").textContent = s.name || SLUG;
     $("shopSub").textContent = s.address || "لوحة المطعم";
   }
   paintPlan(shop.exists() ? shop.data() : {});
-  const m = await getDoc(menuRef);
+  const m = await getDoc(menuRef, {source:"server"}).catch(() => getDoc(menuRef));
   MENU = m.exists() ? JSON.parse(m.data().payload) : { name: SLUG, cats: [], items: [], brand: {} };
   paintMenu();
   watchOrders();
