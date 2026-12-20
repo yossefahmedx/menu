@@ -795,12 +795,7 @@ function openItem(id){
     );
     sheetCard.querySelector("[data-close]").onclick = closeSheet;
     sheetCard.querySelectorAll("[data-opt]").forEach(function(b){
-      b.onclick = function(){
-        var i = chosen.indexOf(b.dataset.opt);
-        if(i>-1) chosen.splice(i,1); else chosen.push(b.dataset.opt);
-        if(!chosen.length) chosen.push(b.dataset.opt);
-        render();
-      };
+      b.onclick = function(){ chosen = [b.dataset.opt]; render(); };
     });
     sheetCard.querySelector("[data-minus]").onclick = function(){ qty = Math.max(1, qty-1); render(); };
     sheetCard.querySelector("[data-plus2]").onclick = function(){ if(qty>=MAX_QTY){ toast(t("maxQty")); return; } qty++; render(); };
