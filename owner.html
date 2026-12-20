@@ -444,7 +444,7 @@ function paintCalls(){
     return '<div class="call" data-id="'+esc(c.id)+'">'+
       '<div class="t">'+esc(c.table)+'</div>'+
       '<div class="w">'+(c.kind === "bill" ? "عايزين الحساب" : "بينادي الويتر")+
-        '<small>ترابيزة '+esc(c.table)+' · '+timeStr(c.ts)+'</small></div>'+
+        '<small>ترابيزة '+esc(c.table)+(c.ts ? ' · '+timeStr(c.ts) : '')+'</small></div>'+
       '<button data-done="'+esc(c.id)+'">تم</button></div>';
   }).join("");
   el.querySelectorAll("[data-done]").forEach(function(b){
@@ -752,7 +752,15 @@ if (C && C.live) {
         const arr = [];
         snap.forEach(d => {
           const f = d.data();
-          try { const c = JSON.parse(f.payload); c.docId = d.id; arr.push(c); } catch (e) {}
+          try {
+            const c = JSON.parse(f.payload);
+            /* the row is cleared by the document id, not the guest's own id:
+               the guest's id only exists on the phone that sent the call */
+            c.docId = d.id; c.id = d.id;
+            if (!c.ts && f.ts) c.ts = Number(f.ts);
+            if (!c.table && f.table) c.table = f.table;
+            arr.push(c);
+          } catch (e) {}
         });
         window.S.liveCalls = arr;
         window.paintCalls();
