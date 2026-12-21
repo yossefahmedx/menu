@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../theme.css">
 <style>
 :root{
   --paper:#F7F1E6; --paper2:#EFE6D5; --card:#FFFDF8;
@@ -102,6 +103,17 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .code{font:600 15px/1 ui-monospace,monospace;letter-spacing:.08em;background:var(--paper2);
       border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;word-break:break-all}
+.rsum{display:flex;align-items:baseline;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.rbig{font-size:30px;font-weight:700;line-height:1}
+.rstars{color:var(--accent);letter-spacing:3px;font-size:15px;direction:ltr;unicode-bidi:isolate}
+.rcount{font-size:12px;color:var(--ink3)}
+.rrow{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}
+.rhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.rmeta{font-size:11.5px;color:var(--ink3)}
+.rnote{font-size:13.5px;color:var(--ink2);line-height:1.6;margin-top:6px}
+.rdel{font-size:11.5px;color:var(--accent);margin-top:10px;text-decoration:underline}
+.tipchip{display:flex;align-items:center;gap:8px;background:rgba(63,143,74,.12);border:1px solid rgba(63,143,74,.30);
+  border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:600;color:#2f6b38}
 </style>
 </head>
 <body>
@@ -125,6 +137,7 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
 </header>
 <div id="plan" class="plan" style="display:none"></div>
 <div id="callsBar" class="callsbar" style="display:none"></div>
+<div id="tipsBar" class="callsbar" style="display:none"></div>
 
 <!-- gate: sign in -->
 <div id="gate" class="gate">
@@ -148,6 +161,7 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
   <div class="tabs">
     <button class="tab on" data-tab="orders">الطلبات</button>
     <button class="tab" data-tab="menu">المنيو والأسعار</button>
+    <button class="tab" data-tab="ratings">التقييمات</button>
   </div>
   <div class="wrap" id="tab-orders">
     <div class="hint">الطلبات بتوصل هنا لحظة ما تتطلب. دوس «بدأت» لما تبدأ تحضرها، و«تم التسليم» لما تخرج.</div>
@@ -158,6 +172,11 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
     <div class="hint">غيّر السعر بالكتابة، اقفل الصنف لو خلص (بيظهر مقفول عند الزبون في نفس اللحظة)، أو امسحه. الترتيب بالسهام.</div>
     <button class="btn ghost" id="shopBtn" style="margin-bottom:12px">إعدادات المطعم · الاسم والبراند والصورة والساعات</button>
     <div id="menuList"></div>
+  </div>
+  <div class="wrap" id="tab-ratings" style="display:none">
+    <div class="hint">تقييمات الزبائن بعد ما الأوردر يوصل. النجوم والملاحظة والأوردر اللي جاي منه.</div>
+    <div id="rateSummary"></div>
+    <div id="ratingList"></div>
   </div>
 </div>
 
@@ -172,7 +191,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAut
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, onSnapshot, writeBatch, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-import { initLang } from "../../owner.js";
+import { initLang } from "../../owner.js?v=3";
 
 const app = initializeApp({
   apiKey: "AIzaSyBHoOBKY9nl_3WAtedPXZZmuwsgjNjDIc0",
@@ -255,16 +274,23 @@ $("redeemBtn").onclick = async () => {
     if(d.expiresAt && d.expiresAt.toMillis && d.expiresAt.toMillis() < Date.now()){
       $("iErr").textContent = "الكود انتهت صلاحيته."; return;
     }
-    // one atomic write: the code is burned and the account is bound, or neither happens
-    const batch = writeBatch(db);
-    batch.update(doc(db, "invites", code), { claimedBy: UID });
-    batch.set(doc(db, "shops", SLUG, "staff", UID), {
-      role: "owner",
-      email: auth.currentUser.email || "",
-      joinedAt: Date.now(),
-      invite: code
-    });
-    await batch.commit();
+    /* two writes, in this order, because the rules will not take them together:
+       burning the code is one commit, and the staff record may only be written once
+       the invite already carries this account as the one that burnt it. So the code
+       is spent first; if binding then fails, the code is gone and support has to
+       issue a new one - which is why nothing sits between the two writes. */
+    await updateDoc(doc(db, "invites", code), { claimedBy: UID });
+    try{
+      await setDoc(doc(db, "shops", SLUG, "staff", UID), {
+        role: "owner",
+        email: auth.currentUser.email || "",
+        joinedAt: Date.now(),
+        invite: code
+      });
+    }catch(e2){
+      $("iErr").textContent = "الكود اتفعّل بس الربط مكملش — كلم الدعم: " + (e2.code || e2.message);
+      return;
+    }
     await boot();
   }catch(e){
     $("iErr").textContent = "مش عارف أربط: " + (e.code || e.message);
@@ -332,6 +358,8 @@ async function boot(){
   paintMenu();
   watchOrders();
   watchCalls();
+  watchRatings();
+  watchTips();
 }
 
 /* the counter sees a bill or waiter call the moment it is tapped */
@@ -349,12 +377,43 @@ function watchCalls(){
     });
     const bar = $("callsBar");
     bar.style.display = rows.length ? "flex" : "none";
-    bar.innerHTML = rows.map(r =>
-      '<div class="callchip">'+(r.kind === "bill" ? "حساب" : "ويتر")+' · ترابيزة '+esc(r.table||"—")+
-      ' · '+r.mins+' د<button data-done-call="'+esc(r.id)+'">تم</button></div>').join("");
+    const en = document.documentElement.lang === "en";
+    bar.innerHTML = rows.map(r => {
+      const who = r.kind === "bill" ? (en ? "Bill" : "حساب") : (en ? "Waiter" : "ويتر");
+      const where = r.table ? (en ? "Table " + esc(r.table) : "ترابيزة " + esc(r.table))
+                            : (en ? "no table" : "من غير ترابيزة");
+      const mins = en ? r.mins + " min" : r.mins + " د";
+      return '<div class="callchip">'+who+' · '+where+' · '+mins+
+        '<button data-done-call="'+esc(r.id)+'">'+(en ? "Done" : "تم")+'</button></div>';
+    }).join("");
     bar.querySelectorAll("[data-done-call]").forEach(b => b.onclick = async () => {
       try{ await updateDoc(doc(db, "shops", SLUG, "calls", b.dataset.doneCall), {status:"done", doneAt: Date.now()}); }catch(e){}
     });
+  }, () => {});
+}
+
+
+/* ---------------- tips ---------------- */
+/* a tip the guest left after the food arrived: a record against the order, not a
+   card charge. It shows here so the counter knows to collect it with the bill. */
+let unsubTips = null;
+function watchTips(){
+  if(unsubTips) unsubTips();
+  const start = new Date(); start.setHours(2,0,0,0);
+  if(start.getTime() > Date.now()) start.setDate(start.getDate()-1);
+  const q = query(collection(db, "shops", SLUG, "tips"), where("ts", ">=", start.getTime()), orderBy("ts","desc"), limit(30));
+  unsubTips = onSnapshot(q, snap => {
+    const rows = [];
+    snap.forEach(d => { const v = d.data() || {}; rows.push(v); });
+    const bar = $("tipsBar");
+    if(!bar) return;
+    if(!rows.length){ bar.style.display = "none"; bar.innerHTML = ""; return; }
+    const en = document.documentElement.lang === "en";
+    let total = 0;
+    rows.forEach(r => { total += Number(r.amount) || 0; });
+    bar.style.display = "flex";
+    bar.innerHTML = '<div class="tipchip">' + (en ? "Tips today " : "تيبس النهاردة ") + money(total) + ' ' + (en ? "EGP" : "ج") +
+      (rows.length > 1 ? ' · ' + rows.length + (en ? "" : " تيبس") : "") + '</div>';
   }, () => {});
 }
 
@@ -388,15 +447,16 @@ function paintOrders(rows){
     const items = (o.items||[]).map(it =>
       '<div class="oi"><span>'+esc(it.nameAr||it.name)+
         (it.variant ? ' <span style="color:var(--ink3);font-weight:500">('+esc(it.variantAr||it.variant)+')</span>' : '')+
-        '</span><span class="oq">× '+esc(it.qty)+'</span><span class="op">'+money(it.lineTotal!=null?it.lineTotal:((it.unitPrice||0)*it.qty))+'</span></div>').join("");
+        '</span><span class="oq">× '+esc(it.qty)+'</span><span class="op">'+esc(money(it.lineTotal!=null?it.lineTotal:((it.unitPrice||0)*it.qty)))+'</span></div>').join("");
     return '<div class="row" style="grid-template-columns:1fr;gap:8px">'+
       '<div style="display:flex;align-items:center;gap:10px">'+
         '<div class="nm" style="flex:1">'+esc(o.name||"—")+
-          '<span>'+(o.type==="delivery" ? "دليفري" : "ترابيزة "+(o.table||"—"))+' · '+timeStr(o.ts)+'</span></div>'+
-        '<div style="font-size:22px;font-weight:700">'+money(o.total||0)+'</div>'+
+          '<span>'+(o.type==="delivery" ? "دليفري" : "ترابيزة "+esc(o.table||"—"))+' · '+timeStr(o.ts)+'</span></div>'+
+        '<div style="font-size:22px;font-weight:700">'+esc(money(o.total||0))+'</div>'+
       '</div>'+ items +
       '<div style="display:flex;gap:8px;margin-top:6px">'+
         '<button class="btn ghost" style="height:42px" data-set="'+o.id+'" data-to="doing">بدأت</button>'+
+        '<button class="btn ghost" style="height:42px" data-set="'+o.id+'" data-to="way">في الطريق</button>'+
         '<button class="btn ink" style="height:42px" data-set="'+o.id+'" data-to="done">تم التسليم</button>'+
       '</div></div>';
   }).join("");
@@ -407,6 +467,66 @@ function paintOrders(rows){
         toast(b.dataset.to === "done" ? "تم التسليم" : "بدأت التحضير");
       }catch(e){ setOnline(false); toast("مش عارف أحدّث الطلب"); }
     };
+  });
+}
+
+
+/* ---------------- ratings ---------------- */
+/* what a guest thought, after the kitchen marked the order delivered */
+let unsubRatings = null, rateRows = [], orderNo = {};
+function starLine(n){
+  n = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
+  let s = "";
+  for(let i=1;i<=5;i++) s += (i <= n ? "★" : "☆");
+  return s;
+}
+function watchRatings(){
+  if(unsubRatings) unsubRatings();
+  const q = query(collection(db, "shops", SLUG, "ratings"), orderBy("ts", "desc"), limit(40));
+  unsubRatings = onSnapshot(q, snap => {
+    rateRows = [];
+    snap.forEach(d => { const r = d.data() || {}; r.id = d.id; rateRows.push(r); });
+    paintRatings();
+  }, () => {});
+}
+function paintRatings(){
+  const sum = $("rateSummary"), host = $("ratingList");
+  if(!host) return;
+  if(!rateRows.length){
+    sum.innerHTML = "";
+    host.innerHTML = '<div class="hint">لسه مفيش تقييمات. أول ما زبون يقيّم بعد ما الأوردر يوصل، هتلاقيه هنا.</div>';
+    return;
+  }
+  const avg = rateRows.reduce((a,r) => a + (Number(r.stars)||0), 0) / rateRows.length;
+  sum.innerHTML = '<div class="rsum"><span class="rbig">' + avg.toFixed(1) + '</span>' +
+    '<span class="rstars">' + starLine(avg) + '</span>' +
+    '<span class="rcount">' + rateRows.length + ' تقييم</span></div>';
+  host.innerHTML = rateRows.map(r => {
+    const when = r.ts ? new Date(Number(r.ts)) : null;
+    const date = when ? (when.getDate() + "/" + (when.getMonth()+1)) : "";
+    const no = orderNo[r.orderId];
+    return '<div class="rrow">' +
+      '<div class="rhead"><span class="rstars">' + starLine(r.stars) + '</span>' +
+        '<span class="rmeta">' + date + (no ? ' · أوردر ' + esc(no) : '') + '</span></div>' +
+      (r.note ? '<div class="rnote">' + esc(r.note) + '</div>' : '') +
+      '<button class="rdel" data-delrate="' + esc(r.id) + '">مسح التقييم</button>' +
+    '</div>';
+  }).join("");
+  host.querySelectorAll("[data-delrate]").forEach(b => {
+    b.onclick = async () => {
+      try{ await deleteDoc(doc(db, "shops", SLUG, "ratings", b.dataset.delrate)); toast("التقييم اتمسح"); }
+      catch(e){ toast("مش عارف أمسح التقييم"); }
+    };
+  });
+  /* the order number each rating came from: read once per order */
+  rateRows.forEach(r => {
+    if(!r.orderId || orderNo[r.orderId] !== undefined) return;
+    orderNo[r.orderId] = "";
+    getDoc(doc(db, "shops", SLUG, "orders", r.orderId)).then(s => {
+      if(!s.exists()) return;
+      let o = {}; try{ o = JSON.parse(s.data().payload || "{}"); }catch(e){}
+      if(o.no){ orderNo[r.orderId] = String(o.no); paintRatings(); }
+    }).catch(() => {});
   });
 }
 
@@ -692,6 +812,7 @@ document.querySelectorAll(".tab").forEach(t => {
     document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x===t));
     $("tab-orders").style.display = t.dataset.tab === "orders" ? "block" : "none";
     $("tab-menu").style.display = t.dataset.tab === "menu" ? "block" : "none";
+    $("tab-ratings").style.display = t.dataset.tab === "ratings" ? "block" : "none";
   };
 });
 
