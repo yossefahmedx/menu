@@ -74,6 +74,23 @@ h1,h2,h3,p{margin:0}
 .wrap{max-width:var(--max);margin-inline:auto;padding-inline:var(--gut)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
+/* ---------- rating: one card, after a delivered order ---------- */
+.rate{background:var(--paper2);border:1px solid var(--line);border-radius:var(--r2);
+  padding:16px 18px;margin-block:16px 2px;display:flex;flex-direction:column;gap:8px}
+.rate-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.rate-kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.rate-no{font-size:12px;color:var(--ink3)}
+.rate h3{font-family:'Amiri',serif;font-size:22px;font-weight:700;line-height:1.2}
+.rate p{font-size:13px;color:var(--ink2);line-height:1.5}
+.rate.thanks{padding-block:18px}
+.stars{display:flex;gap:6px;direction:ltr;margin-block-start:2px}
+.star{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+  color:var(--ink3);background:var(--paper);border:1px solid var(--line)}
+.star svg{width:23px;height:23px;display:block}
+.star.on{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.star:active{transform:scale(.96)}
+.rate-sub{font-size:12.5px;color:var(--ink3);margin-block-end:10px}
+
 /* ---------- hero ---------- */
 .hero{position:relative;height:78svh;min-height:480px;max-height:720px;overflow:hidden;background:#1b1511}
 .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
@@ -412,6 +429,7 @@ html.motion .hero-img{height:118%;inset-block-start:-9%}
 
 <div class="page">
 <main>
+  <div id="rateHost"></div>
   <section id="featured-sec">
     <div class="sec-head rv">
       <h2 class="display" id="featTitle"></h2>
@@ -708,6 +726,11 @@ var T = {
     removeIt:"شيلها", closedBlock:"الطلبات مقفولة دلوقتي — بنفتح", sendClosed:"مقفول دلوقتي، مش بنستقبل طلبات", fixCart:"فيه صنف خلص — شيله الأول", excluded:"الأصناف اللي خلصت مش محسوبة في الإجمالي",
     lapsedBlock:"الطلبات مقفولة مؤقتًا — كلّم المطعم", lapsedToast:"المطعم مقفول مؤقتًا، كلّمهم على واتساب", waWord:"واتساب",
     qWaiter:"نادي الويتر", qBill:"الحساب", calledWaiter:"الويتر جاي", calledBill:"الحساب جاي",
+    rateKicker:"طلبك وصل", rateTitle:"قيّم تجربتك", rateLine:"أوردر", rateSub:"تقييمك بيوصل للمطعم على طول، وبيساعدنا نبقى أحسن.",
+    rateNote:"حاجة تحب تقولها؟ (اختياري)", rateNotePh:"الخدمة، الأكل، أي حاجة",
+    rateSend:"ابعت التقييم", rateSent:"وصل تقييمك — شكرًا", rateFail:"مش عارفين نبعت التقييم دلوقتي، جرّب تاني",
+    ratePick:"اختار النجوم الأول", rateThanks:"شكرًا لتقييمك", rateCount:"تقييم",
+    callLimit:"الترابيزة دي نادت كتير النهاردة — كلّم المطعم على واتساب", callWait:"استنى شوية قبل ما تنادي تاني",
     bill:"الحساب", billEmpty:"مفيش طلبات على الترابيزة دي لسه", billService:"خدمة", billAsk:"اطلب الحساب", billAsked:"طلبنا الحساب من الكاشير", billThanks:"شكرًا ليك — الكاشير جاي",
     eta:"جاهز في حوالي", etaUnit:"دقيقة", min:"د"
   },
@@ -738,6 +761,11 @@ var T = {
     removeIt:"Remove", closedBlock:"Orders are closed right now — we open", sendClosed:"We are closed, orders are off", fixCart:"One dish sold out — remove it first", excluded:"Sold-out dishes are not counted in the total",
     lapsedBlock:"Ordering is paused — call the restaurant", lapsedToast:"The restaurant is paused, message them on WhatsApp", waWord:"WhatsApp",
     qWaiter:"Call waiter", qBill:"The bill", calledWaiter:"Waiter is coming", calledBill:"Bill is coming",
+    rateKicker:"Your order arrived", rateTitle:"How was it?", rateLine:"Order", rateSub:"Your rating goes straight to the restaurant and helps us get better.",
+    rateNote:"Anything to add? (optional)", rateNotePh:"Service, food, anything",
+    rateSend:"Send rating", rateSent:"Rating sent — thank you", rateFail:"Could not send the rating, try again",
+    ratePick:"Pick your stars first", rateThanks:"Thanks for rating", rateCount:"ratings",
+    callLimit:"This table has called a lot today — message the restaurant", callWait:"Wait a moment before calling again",
     bill:"The bill", billEmpty:"Nothing ordered on this table yet", billService:"Service", billAsk:"Ask for the bill", billAsked:"We asked the counter for your bill", billThanks:"Thank you — the counter is on the way",
     eta:"Ready in about", etaUnit:"min", min:"min"
   }
@@ -1432,36 +1460,95 @@ function queueLocal(order){
     localStorage.setItem("nk_queue", JSON.stringify(q.slice(-30)));
   }catch(e){}
 }
-var GT = { tok:null, exp:0 };
-function guestAuth(){
-  if(GT.tok && Date.now() < GT.exp) return Promise.resolve(GT.tok);
+/* the guest keeps one identity across visits: a refresh token in this browser, so
+   an order placed tonight can be read back tomorrow (delivered? rated?) by the same
+   account that placed it. A first visit mints an anonymous account, as before. */
+var GT = { tok:null, exp:0, uid:null, p:null };
+function jwtUid(tok){
+  try{
+    var p = String(tok).split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+    var d = JSON.parse(atob(p + "===".slice((p.length + 3) % 4)));
+    return d.user_id || d.sub || null;
+  }catch(e){ return null; }
+}
+function saveAuth(refresh, tok){
+  GT.uid = jwtUid(tok) || GT.uid;
+  try{ localStorage.setItem("nk_gt", JSON.stringify({r:refresh, uid:GT.uid, exp:Date.now() + 50*60*1000})); }catch(e){}
+}
+function freshAuth(){
   return fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + CFG.live.key,
     {method:"POST", headers:{"Content-Type":"application/json"}, body:'{"returnSecureToken":true}'})
     .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-    .then(function(d){ GT.tok = d.idToken; GT.exp = Date.now() + (parseInt(d.expiresIn,10)-60)*1000; return GT.tok; });
+    .then(function(d){
+      GT.tok = d.idToken; GT.exp = Date.now() + (parseInt(d.expiresIn,10)-60)*1000;
+      saveAuth(d.refreshToken, d.idToken);
+      return GT.tok;
+    });
+}
+function guestAuth(){
+  if(GT.tok && Date.now() < GT.exp) return Promise.resolve(GT.tok);
+  if(GT.p) return GT.p;
+  var saved = null;
+  try{ saved = JSON.parse(localStorage.getItem("nk_gt") || "null"); }catch(e){}
+  if(saved && saved.r && saved.exp > Date.now()){
+    GT.uid = saved.uid || null;
+    GT.p = fetch("https://securetoken.googleapis.com/v1/token?key=" + CFG.live.key,
+      {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
+       body:"grant_type=refresh_token&refresh_token=" + encodeURIComponent(saved.r)})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if(!d || !d.id_token) return freshAuth();
+        GT.tok = d.id_token; GT.exp = Date.now() + (parseInt(d.expires_in,10)-60)*1000;
+        saveAuth(d.refresh_token || saved.r, d.id_token);
+        return GT.tok;
+      })
+      .catch(function(){ return freshAuth(); });
+  }else{
+    GT.p = freshAuth();
+  }
+  var p = GT.p;
+  p.then(function(){ if(GT.p === p) GT.p = null; }, function(){ if(GT.p === p) GT.p = null; });
+  return p;
+}
+
+/* one list of what this phone ordered, whether or not the backend was reachable:
+   the bill at the table and the rating both read it, and it is the only place
+   that knows which order on the dashboard belongs to this guest. */
+function rememberOrder(order){
+  try{
+    var list = localOrders().filter(function(o){ return !(o.day === order.day && String(o.no) === String(order.no)); });
+    list.unshift(order);
+    localStorage.setItem("nk_orders_v1", JSON.stringify(list.slice(0,200)));
+    try{ new BroadcastChannel("nk_orders").postMessage({t:"new", code:order.code}); }catch(e){}
+  }catch(e){ queueLocal(order); }
 }
 function pushOrder(order){
   if(CFG.live){
     guestAuth().then(function(tok){
+      order.uid = GT.uid || jwtUid(tok) || null;
       return fetch(shopApi() + "/orders", {
         method:"POST",
         headers:{"Content-Type":"application/json", Authorization:"Bearer " + tok},
         body: JSON.stringify({fields:{
           payload:{stringValue: JSON.stringify(order)},
           ts:{integerValue: String(order.ts)},
-          status:{stringValue: "new"}
+          status:{stringValue: "new"},
+          uid:{stringValue: String(order.uid || "")}
         }})
       });
-    }).then(function(r){ if(!r.ok) throw 0; }).catch(function(){ queueLocal(order); });
+    }).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(d){
+        var id = String((d && d.name) || "").split("/").pop();
+        if(!id) throw 0;
+        order.fid = id;
+        rememberOrder(order);
+      })
+      .catch(function(){ queueLocal(order); });
     return;
   }
-  try{
-    var list = JSON.parse(localStorage.getItem("nk_orders_v1") || "[]");
-    list.unshift(order);
-    localStorage.setItem("nk_orders_v1", JSON.stringify(list.slice(0,200)));
-    try{ new BroadcastChannel("nk_orders").postMessage({t:"new", code:order.code}); }catch(e){}
-  }catch(e){ queueLocal(order); }
+  rememberOrder(order);
 }
+
 function flushQueue(){
   if(!CFG.live) return;
   var q = [];
@@ -1712,9 +1799,30 @@ function openBill(){
   };
 }
 
+/* A table can call the waiter, but not fifty times: one call every 45 seconds and
+   ten in a service day. The count lives in the same write as the call, so the
+   backend refuses the eleventh call even if the page is reloaded or edited. */
+var CALL_GAP = 45000, CALL_MAX = 10;
+function callKey(table, day){
+  return String(day) + "-" + String(table).replace(/[^0-9a-zA-Z_-]/g, "").slice(0, 12);
+}
+function callState(){
+  try{ return JSON.parse(localStorage.getItem("nk_callstate") || "{}"); }catch(e){ return {}; }
+}
+function saveCallState(all){
+  try{ localStorage.setItem("nk_callstate", JSON.stringify(all)); }catch(e){}
+}
 function sendCall(kind){
   if(!S.table){ toast(t("needTable")); return; }
-  var call = {id: "c" + Date.now() + Math.floor(Math.random()*99), kind: kind, table: S.table, ts: Date.now(), day: serviceDay(Date.now())};
+  var day = serviceDay(Date.now());
+  var key = callKey(S.table, day);
+  var all = callState();
+  var st = all[key] || {n:0, last:0};
+  if(st.n >= CALL_MAX){ toast(t("callLimit")); return; }
+  if(st.last && Date.now() - st.last < CALL_GAP){ toast(t("callWait")); return; }
+  var call = {id: "c" + Date.now() + Math.floor(Math.random()*99), kind: kind, table: S.table, ts: Date.now(), day: day};
+  all[key] = {n: st.n + 1, last: Date.now()};
+  saveCallState(all);
   try{
     var list = JSON.parse(localStorage.getItem("nk_calls_v1") || "[]");
     list.unshift(call);
@@ -1723,18 +1831,139 @@ function sendCall(kind){
   }catch(e){}
   if(CFG.live){
     guestAuth().then(function(tok){
-      return fetch(shopApi() + "/calls", {
+      var base = CFG.live.path + "/shops/" + CFG.slug;
+      return fetch(CFG.live.api + ":commit", {
         method:"POST",
         headers:{"Content-Type":"application/json", Authorization:"Bearer " + tok},
-        body: JSON.stringify({fields:{
-          payload:{stringValue: JSON.stringify(call)},
-          ts:{integerValue: String(call.ts)},
-          kind:{stringValue: kind}
-        }})
+        body: JSON.stringify({writes:[
+          {create:{document: base + "/calls/" + call.id, fields:{
+            payload:{stringValue: JSON.stringify(call)},
+            ts:{integerValue: String(call.ts)},
+            kind:{stringValue: kind}
+          }}},
+          {transform:{document: base + "/callCap/" + key, fieldTransforms:[
+            {fieldPath:"last", setToServerValue:"REQUEST_TIME"},
+            {fieldPath:"n", increment:{integerValue:"1"}}
+          ]}}
+        ]})
       });
-    }).catch(function(){});
+    }).then(function(r){ if(!r.ok) throw r.status; })
+      .catch(function(){
+        var back = callState();
+        var cur = back[key] || {n:1, last:0};
+        back[key] = {n: Math.max(0, cur.n - 1), last: 0};
+        saveCallState(back);
+        toast(t("callLimit"));
+      });
   }
   toast(kind === "waiter" ? t("calledWaiter") : t("calledBill"));
+}
+
+/* ============ RATING ============ */
+/* A rating is only worth reading if it is about a real order: this phone placed it,
+   the restaurant marked it delivered, and the order id is the rating id so the same
+   order cannot be rated twice. The guest reads back only their own order. */
+var STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5L12 17.5 6.2 20.5l1.1-6.5-4.7-4.6 6.5-.95z"/></svg>';
+function ratedSet(){
+  try{ return JSON.parse(localStorage.getItem("nk_rated") || "{}"); }catch(e){ return {}; }
+}
+function markRated(id){
+  try{ var m = ratedSet(); m[id] = Date.now(); localStorage.setItem("nk_rated", JSON.stringify(m)); }catch(e){}
+}
+function starsHTML(n){
+  var out = "";
+  for(var i=1;i<=5;i++){
+    out += '<button class="star' + (i <= n ? " on" : "") + '" data-star="' + i + '" aria-label="' + i + '">' + STAR_SVG + '</button>';
+  }
+  return out;
+}
+function orderStatus(fid, tok){
+  return fetch(shopApi() + "/orders/" + encodeURIComponent(fid), {headers:{Authorization:"Bearer " + tok}, cache:"no-store"})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      var f = d && d.fields;
+      return (f && f.status && f.status.stringValue) || null;
+    });
+}
+function checkRatings(){
+  if(!CFG.live) return;
+  var rated = ratedSet(), now = Date.now();
+  var pool = localOrders().filter(function(o){
+    return o.fid && !rated[o.fid] && o.uid && (now - (o.ts || 0)) < 3*86400000;
+  }).slice(0, 4);
+  if(!pool.length) return;
+  guestAuth().then(function(tok){
+    return Promise.all(pool.map(function(o){
+      return orderStatus(o.fid, tok).then(function(st){ return st === "done" ? o : null; }, function(){ return null; });
+    }));
+  }).then(function(rows){
+    var done = rows.filter(Boolean);
+    if(done.length) paintRateCard(done[0]);
+  }).catch(function(){});
+}
+function paintRateCard(order){
+  var host = document.getElementById("rateHost");
+  if(!host) return;
+  host.innerHTML =
+    '<div class="rate">' +
+      '<div class="rate-top"><span class="rate-kicker">' + t("rateKicker") + '</span>' +
+        '<span class="rate-no">' + t("rateLine") + " " + order.no + " · " + whenStr(order.ts, S.lang === "ar") + '</span></div>' +
+      '<h3>' + t("rateTitle") + '</h3>' +
+      '<p>' + t("rateSub") + '</p>' +
+      '<div class="stars" id="rateStars">' + starsHTML(0) + '</div>' +
+    '</div>';
+  host.querySelectorAll("#rateStars [data-star]").forEach(function(b){
+    b.onclick = function(){ openRateSheet(order, +b.dataset.star); };
+  });
+}
+function openRateSheet(order, initial){
+  var picked = initial || 0;
+  openSheet(
+    '<div class="sheet-head"><h2 class="display">' + t("rateTitle") + '</h2><button class="x-btn" data-close>✕</button></div>' +
+    '<div class="sheet-body">' +
+      '<div class="rate-sub">' + t("rateLine") + " " + order.no + " · " + whenStr(order.ts, S.lang === "ar") + '</div>' +
+      '<div class="stars" id="shStars">' + starsHTML(picked) + '</div>' +
+      '<div class="field"><label>' + t("rateNote") + '</label><textarea id="rateNote" maxlength="140" placeholder="' + esc(t("rateNotePh")) + '"></textarea></div>' +
+    '</div>' +
+    '<div class="sheet-actions"><button class="btn-ink" id="rateSend">' + t("rateSend") + '</button></div>'
+  );
+  sheetCard.querySelector("[data-close]").onclick = closeSheet;
+  sheetCard.querySelectorAll("#shStars [data-star]").forEach(function(b){
+    b.onclick = function(){
+      picked = +b.dataset.star;
+      sheetCard.querySelectorAll("#shStars [data-star]").forEach(function(x){
+        x.classList.toggle("on", +x.dataset.star <= picked);
+      });
+    };
+  });
+  sheetCard.querySelector("#rateSend").onclick = function(){
+    if(!picked){ toast(t("ratePick")); return; }
+    var noteEl = sheetCard.querySelector("#rateNote");
+    var note = noteEl ? noteEl.value.trim().slice(0, 140) : "";
+    var btn = sheetCard.querySelector("#rateSend");
+    btn.disabled = true;
+    guestAuth().then(function(tok){
+      return fetch(shopApi() + "/ratings/" + encodeURIComponent(order.fid), {
+        method:"PUT",
+        headers:{"Content-Type":"application/json", Authorization:"Bearer " + tok},
+        body: JSON.stringify({fields:{
+          stars:{integerValue: String(picked)},
+          uid:{stringValue: String(GT.uid || jwtUid(tok) || "")},
+          orderId:{stringValue: order.fid},
+          note:{stringValue: note},
+          ts:{integerValue: String(Date.now())}
+        }})
+      });
+    }).then(function(r){ if(!r.ok) throw r.status; })
+      .then(function(){
+        markRated(order.fid);
+        var host = document.getElementById("rateHost");
+        if(host) host.innerHTML = '<div class="rate thanks"><span class="rate-kicker">' + t("rateKicker") + '</span><h3>' + t("rateThanks") + '</h3></div>';
+        closeSheet();
+        toast(t("rateSent"));
+      })
+      .catch(function(){ btn.disabled = false; toast(t("rateFail")); });
+  };
 }
 
 /* ============ SEARCH ============ */
@@ -1880,7 +2109,7 @@ applyTheme();
 document.querySelectorAll("[data-call]").forEach(function(b){
   b.onclick = function(){ if(b.dataset.call === "bill") openBill(); else sendCall(b.dataset.call); };
 });
-paintAll(); observeSections(); flushQueue(); loadMenu();
+paintAll(); observeSections(); flushQueue(); loadMenu(); checkRatings();
 setActive("grill");
 /* deep links for demos: #cart, #item, #search */
 if(location.hash==="#cart") setTimeout(openCart,250);
