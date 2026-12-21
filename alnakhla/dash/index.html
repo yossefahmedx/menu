@@ -102,6 +102,15 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .code{font:600 15px/1 ui-monospace,monospace;letter-spacing:.08em;background:var(--paper2);
       border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;word-break:break-all}
+.rsum{display:flex;align-items:baseline;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.rbig{font-size:30px;font-weight:700;line-height:1}
+.rstars{color:var(--accent);letter-spacing:3px;font-size:15px;direction:ltr;unicode-bidi:isolate}
+.rcount{font-size:12px;color:var(--ink3)}
+.rrow{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}
+.rhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.rmeta{font-size:11.5px;color:var(--ink3)}
+.rnote{font-size:13.5px;color:var(--ink2);line-height:1.6;margin-top:6px}
+.rdel{font-size:11.5px;color:var(--accent);margin-top:10px;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -148,6 +157,7 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
   <div class="tabs">
     <button class="tab on" data-tab="orders">الطلبات</button>
     <button class="tab" data-tab="menu">المنيو والأسعار</button>
+    <button class="tab" data-tab="ratings">التقييمات</button>
   </div>
   <div class="wrap" id="tab-orders">
     <div class="hint">الطلبات بتوصل هنا لحظة ما تتطلب. دوس «بدأت» لما تبدأ تحضرها، و«تم التسليم» لما تخرج.</div>
@@ -158,6 +168,11 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
     <div class="hint">غيّر السعر بالكتابة، اقفل الصنف لو خلص (بيظهر مقفول عند الزبون في نفس اللحظة)، أو امسحه. الترتيب بالسهام.</div>
     <button class="btn ghost" id="shopBtn" style="margin-bottom:12px">إعدادات المطعم · الاسم والبراند والصورة والساعات</button>
     <div id="menuList"></div>
+  </div>
+  <div class="wrap" id="tab-ratings" style="display:none">
+    <div class="hint">تقييمات الزبائن بعد ما الأوردر يوصل. النجوم والملاحظة والأوردر اللي جاي منه.</div>
+    <div id="rateSummary"></div>
+    <div id="ratingList"></div>
   </div>
 </div>
 
@@ -339,6 +354,7 @@ async function boot(){
   paintMenu();
   watchOrders();
   watchCalls();
+  watchRatings();
 }
 
 /* the counter sees a bill or waiter call the moment it is tapped */
@@ -420,6 +436,66 @@ function paintOrders(rows){
         toast(b.dataset.to === "done" ? "تم التسليم" : "بدأت التحضير");
       }catch(e){ setOnline(false); toast("مش عارف أحدّث الطلب"); }
     };
+  });
+}
+
+
+/* ---------------- ratings ---------------- */
+/* what a guest thought, after the kitchen marked the order delivered */
+let unsubRatings = null, rateRows = [], orderNo = {};
+function starLine(n){
+  n = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
+  let s = "";
+  for(let i=1;i<=5;i++) s += (i <= n ? "★" : "☆");
+  return s;
+}
+function watchRatings(){
+  if(unsubRatings) unsubRatings();
+  const q = query(collection(db, "shops", SLUG, "ratings"), orderBy("ts", "desc"), limit(40));
+  unsubRatings = onSnapshot(q, snap => {
+    rateRows = [];
+    snap.forEach(d => { const r = d.data() || {}; r.id = d.id; rateRows.push(r); });
+    paintRatings();
+  }, () => {});
+}
+function paintRatings(){
+  const sum = $("rateSummary"), host = $("ratingList");
+  if(!host) return;
+  if(!rateRows.length){
+    sum.innerHTML = "";
+    host.innerHTML = '<div class="hint">لسه مفيش تقييمات. أول ما زبون يقيّم بعد ما الأوردر يوصل، هتلاقيه هنا.</div>';
+    return;
+  }
+  const avg = rateRows.reduce((a,r) => a + (Number(r.stars)||0), 0) / rateRows.length;
+  sum.innerHTML = '<div class="rsum"><span class="rbig">' + avg.toFixed(1) + '</span>' +
+    '<span class="rstars">' + starLine(avg) + '</span>' +
+    '<span class="rcount">' + rateRows.length + ' تقييم</span></div>';
+  host.innerHTML = rateRows.map(r => {
+    const when = r.ts ? new Date(Number(r.ts)) : null;
+    const date = when ? (when.getDate() + "/" + (when.getMonth()+1)) : "";
+    const no = orderNo[r.orderId];
+    return '<div class="rrow">' +
+      '<div class="rhead"><span class="rstars">' + starLine(r.stars) + '</span>' +
+        '<span class="rmeta">' + date + (no ? ' · أوردر ' + esc(no) : '') + '</span></div>' +
+      (r.note ? '<div class="rnote">' + esc(r.note) + '</div>' : '') +
+      '<button class="rdel" data-delrate="' + esc(r.id) + '">مسح التقييم</button>' +
+    '</div>';
+  }).join("");
+  host.querySelectorAll("[data-delrate]").forEach(b => {
+    b.onclick = async () => {
+      try{ await deleteDoc(doc(db, "shops", SLUG, "ratings", b.dataset.delrate)); toast("التقييم اتمسح"); }
+      catch(e){ toast("مش عارف أمسح التقييم"); }
+    };
+  });
+  /* the order number each rating came from: read once per order */
+  rateRows.forEach(r => {
+    if(!r.orderId || orderNo[r.orderId] !== undefined) return;
+    orderNo[r.orderId] = "";
+    getDoc(doc(db, "shops", SLUG, "orders", r.orderId)).then(s => {
+      if(!s.exists()) return;
+      let o = {}; try{ o = JSON.parse(s.data().payload || "{}"); }catch(e){}
+      if(o.no){ orderNo[r.orderId] = String(o.no); paintRatings(); }
+    }).catch(() => {});
   });
 }
 
@@ -705,6 +781,7 @@ document.querySelectorAll(".tab").forEach(t => {
     document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x===t));
     $("tab-orders").style.display = t.dataset.tab === "orders" ? "block" : "none";
     $("tab-menu").style.display = t.dataset.tab === "menu" ? "block" : "none";
+    $("tab-ratings").style.display = t.dataset.tab === "ratings" ? "block" : "none";
   };
 });
 
