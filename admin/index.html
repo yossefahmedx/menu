@@ -326,8 +326,14 @@ async function removeShop(slug){
       const inv = await getDocs(query(collection(db, "invites"), where("slug", "==", slug)));
       for(const iv of inv.docs){ await deleteDoc(iv.ref).catch(() => {}); }
     }catch(e){}
+    /* children first: if a wipe fails the shop is still here and the delete can be
+       retried. Deleting the shop document first leaves its orders, menu, staff and
+       ratings behind with nothing above them to reach them from. Counters are
+       append-only by rule and cannot be deleted by anyone, so they do not block. */
+    const left = await wipeSubs(slug);
+    const hard = left.filter(x => x !== "counters");
+    if(hard.length){ flash("مش عارف أمسح " + hard.join(" و ") + " — المطعم لسه موجود، جرّب تاني"); return; }
     await deleteDoc(doc(db, "shops", slug));
-    await wipeSubs(slug);
     SHOPS = SHOPS.filter(x => x.slug !== slug);
     paint(); flash("المطعم اتحذف");
   }catch(e){ flash("مش عارف أحذف — " + (e && e.code ? e.code : "خطأ")); }
@@ -335,7 +341,7 @@ async function removeShop(slug){
 
 /* everything that hangs under a shop: orders, calls, menu, staff, counters, ratings */
 async function wipeSubs(slug){
-  const subs = ["orders", "calls", "menu", "staff", "counters", "ratings", "callCap"];
+  const subs = ["orders", "calls", "menu", "staff", "counters", "ratings", "callCap", "tips"];
   const left = [];
   for(const sub of subs){
     try{
