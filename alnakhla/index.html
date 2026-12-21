@@ -93,8 +93,10 @@ h1,h2,h3,p{margin:0}
 .teta{display:flex;align-items:center;gap:var(--s3);margin-block-start:var(--s4);padding:var(--s3) var(--s4);
   background:var(--paper2);border-radius:var(--r);border:1px solid var(--line)}
 .teta-lbl{font-size:12.5px;color:var(--ink2)}
-.teta-num{margin-inline-start:auto;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;
-  letter-spacing:.01em;color:var(--ink)}
+.teta-num{margin-inline-start:auto;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;
+  letter-spacing:.01em;color:var(--ink);white-space:nowrap}
+.teta-unit{font-size:12.5px;font-weight:600;color:var(--ink2);letter-spacing:0}
+.teta-soon{font-size:15px;font-weight:600}
 .teta.done .teta-lbl{font-weight:600;color:var(--ink)}
 .tsect{margin-block-start:var(--s6)}
 .tsect-h{font-size:var(--t-micro);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--ink3);font-weight:600;margin-bottom:8px}
@@ -1979,10 +1981,12 @@ function targetFor(o, st){
   }
   return v;
 }
-function clockLeft(ms){
+function waitHtml(ms){
   var s = Math.max(0, Math.round(ms/1000));
-  var m = Math.floor(s/60); s = s % 60;
-  return m + ":" + (s < 10 ? "0" : "") + s;
+  if(s <= 45) return '<span class="teta-soon">' + t("etaSoon") + '</span>';
+  var m = Math.ceil(s/60);
+  var u = S.lang === "ar" ? (m === 1 ? "دقيقة" : m === 2 ? "دقيقتين" : m <= 10 ? "دقائق" : "دقيقة") : t("etaWait");
+  return m + ' <span class="teta-unit">' + u + '</span>';
 }
 function orderAge(o){ return Date.now() - (o.ts || 0); }
 function shopName(){ return (CFG.name && (S.lang === "ar" ? CFG.name : (CFG.nameEn || CFG.name))) || t("brand"); }
@@ -2024,7 +2028,7 @@ function paintEta(){
   var el = document.getElementById("etaNum");
   if(!el || !TRK.target) return;
   var left = TRK.target - Date.now();
-  el.textContent = left > 0 ? clockLeft(left) : t("etaSoon");
+  el.innerHTML = left > 0 ? waitHtml(left) : '<span class="teta-soon">' + t("etaSoon") + '</span>';
 }
 function startTick(){
   if(TRK.tick) clearInterval(TRK.tick);
@@ -2058,7 +2062,7 @@ function renderTrack(){
     eta = '<div class="teta done"><span class="teta-lbl">' + t("etaDone") + '</span></div>';
   }else{
     eta = '<div class="teta"><span class="teta-lbl">' + t("etaNow") + '</span>' +
-          '<span class="teta-num" id="etaNum">' + (TRK.target ? clockLeft(TRK.target - Date.now()) : t("etaSoon")) + '</span></div>';
+          '<span class="teta-num" id="etaNum">' + (TRK.target ? waitHtml(TRK.target - Date.now()) : '<span class="teta-soon">' + t("etaSoon") + '</span>') + '</span></div>';
   }
   var tail = "";
   if(st === 4 && !old){
@@ -2425,7 +2429,8 @@ applyTheme();
   window.addEventListener("scroll", function(){
     var y = window.scrollY;
     var dy = y - last;
-    if(y < 90){ nav.classList.remove("hide"); }
+    var stuck = nav.getBoundingClientRect().top <= 0;
+    if(!stuck || y < 90){ nav.classList.remove("hide"); }
     else if(dy > 3){ nav.classList.add("hide"); }
     else if(dy < 0){ nav.classList.remove("hide"); }
     last = y;
