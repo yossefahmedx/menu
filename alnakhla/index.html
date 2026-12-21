@@ -1943,16 +1943,18 @@ function openRateSheet(order, initial){
     var btn = sheetCard.querySelector("#rateSend");
     btn.disabled = true;
     guestAuth().then(function(tok){
-      return fetch(shopApi() + "/ratings/" + encodeURIComponent(order.fid), {
-        method:"PUT",
+      /* one commit, a create: the order id is the rating id, so the same order
+         cannot be rated twice, and a POST is what the browser lets through */
+      return fetch(CFG.live.api + ":commit", {
+        method:"POST",
         headers:{"Content-Type":"application/json", Authorization:"Bearer " + tok},
-        body: JSON.stringify({fields:{
+        body: JSON.stringify({writes:[{create:{document: shopPath() + "/ratings/" + order.fid, fields:{
           stars:{integerValue: String(picked)},
           uid:{stringValue: String(GT.uid || jwtUid(tok) || "")},
           orderId:{stringValue: order.fid},
           note:{stringValue: note},
           ts:{integerValue: String(Date.now())}
-        }})
+        }}}]})
       });
     }).then(function(r){ if(!r.ok) throw r.status; })
       .then(function(){
