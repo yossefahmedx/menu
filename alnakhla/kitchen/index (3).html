@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../theme.css">
 <style>
   :root{
     --paper:#F7F1E6; --card:#FFFDF8; --ink:#17130F; --ink2:#4A423A; --ink3:#8A7F73;
@@ -228,12 +229,17 @@ setInterval(() => {
 function paintCalls(){
   const host = $("calls");
   if(!CALLS.length){ host.innerHTML = ""; return; }
-  host.innerHTML = CALLS.map(c =>
-    '<div class="call">'+
-      '<span>'+(c.kind === "bill" ? "حساب" : "ويتر")+' · ترابيزة '+esc(c.table || "—")+'</span>'+
-      '<span style="font-weight:400;font-size:15px">'+esc(c.age)+' د</span>'+
-      '<button data-call-done="'+esc(c.id)+'">تم</button>'+
-    '</div>').join("");
+  const en = document.documentElement.lang === "en";
+  host.innerHTML = CALLS.map(c => {
+    const who = c.kind === "bill" ? (en ? "Bill" : "حساب") : (en ? "Waiter" : "ويتر");
+    const where = c.table ? (en ? "Table " + esc(c.table) : "ترابيزة " + esc(c.table))
+                          : (en ? "no table" : "من غير ترابيزة");
+    return '<div class="call">'+
+      '<span>'+who+' · '+where+'</span>'+
+      '<span style="font-weight:400;font-size:15px">· '+(en ? esc(c.age)+' min' : esc(c.age)+' د')+'</span>'+
+      '<button data-call-done="'+esc(c.id)+'">'+(en ? "Done" : "تم")+'</button>'+
+    '</div>';
+  }).join("");
   host.querySelectorAll("[data-call-done]").forEach(b => b.onclick = async () => {
     try{ await updateDoc(doc(db, "shops", SLUG, "calls", b.dataset.callDone), {status:"done", doneAt: Date.now()}); }
     catch(e){}
