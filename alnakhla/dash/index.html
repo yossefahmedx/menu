@@ -95,6 +95,13 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
 .field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:var(--r3);background:var(--card);
       padding:12px 13px;font:400 14px/1.5 'IBM Plex Sans Arabic',sans-serif;color:var(--ink);outline:none}
 .field input:focus,.field textarea:focus{border-color:var(--accent)}
+.imgprev{position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--card);margin-bottom:8px}
+.imgprev img{width:100%;height:100%;object-fit:cover}
+.imgtag{position:absolute;inset-block-start:6px;inset-inline-start:6px;font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(23,19,15,.82);color:#F7F1E6}
+.imgrow{display:flex;gap:8px;align-items:center}
+.imgrow input{flex:1;min-width:0}
+.imgbtn{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--r3);padding:11px 12px;font:600 12.5px/1.2 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.imgbtn:active{transform:scale(.98)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,14px);opacity:0;background:var(--ink);color:var(--paper);
        padding:11px 18px;border-radius:999px;font-size:13px;transition:.25s;pointer-events:none;z-index:80}
@@ -603,6 +610,7 @@ function rowHTML(m){
     '</div></div>';
 }
 
+function imgSrc(u){ if(!u) return ""; if(/^(https?:|data:)/.test(u)) return u; return "../"+u.replace(/^\.?\//,""); }
 function openItemSheet(item, catId){
   const isNew = !item;
   const m = item || {id:"", cat:catId, price:"", ar:{n:"",d:""}, en:{n:"",d:""}, img:""};
@@ -644,7 +652,11 @@ function openItemSheet(item, catId){
       '</div>'+
       '<div class="field"><label>الوصف بالعربي</label><textarea id="fArD" rows="2">'+esc(m.ar?m.ar.d:"")+'</textarea></div>'+
       '<div class="field"><label>Description in English</label><textarea id="fEnD" dir="ltr" rows="2">'+esc(m.en?m.en.d:"")+'</textarea></div>'+
-      '<div class="field"><label>صورة (لينك)</label><input id="fImg" dir="ltr" placeholder="https://…" value="'+esc(m.img||"")+'"></div>'+
+      '<div class="field"><label>صورة الصنف</label>'+
+      (m.img ? '<div class="imgprev"><img src="'+esc(imgSrc(m.img))+'" alt=""><span class="imgtag">'+(m.imgSample?'صورة تجريبية':'صورة المطعم')+'</span></div>' : '')+
+      '<div class="imgrow"><input id="fImg" dir="ltr" placeholder="لينك صورة المطعم" value="'+esc(m.img||"")+'"><button type="button" class="imgbtn" id="swapImg">استبدل بصورة المطعم</button></div>'+
+      (m.imgSample ? '<div class="hint">اللي فوق صورة تجريبية من مكتبة، مش صورة المطعم. حط لينك صورة المطعم مكانها واضغط حفظ.</div>' : '')+
+      '</div>'+
       '<div class="cat"><h2 class="display" style="font-size:18px">أحجام أو أوزان</h2><span class="count">'+variants.length+'</span></div>'+
       '<div class="hint">لو حطيت أحجام، السعر فوق بيتجاهل والسعر بيبقى سعر الحجم.</div>'+
       variants.map(varRow).join("")+
@@ -663,13 +675,16 @@ function openItemSheet(item, catId){
     $("sheetCard").querySelectorAll("[data-vdel]").forEach(b=>b.onclick=()=>{ collect(); variants.splice(+b.dataset.vdel,1); paint(); });
     $("sheetCard").querySelectorAll("[data-adel]").forEach(b=>b.onclick=()=>{ collect(); addons.splice(+b.dataset.adel,1); paint(); });
     $("cancelItem").onclick = () => $("sheet").classList.remove("on");
+ $("swapImg").onclick = () => { collect(); const fi=$("fImg"); fi.value=""; m.imgSample=true; paint(); $("fImg").focus(); };
     $("saveItem").onclick = commit;
   }
   function collect(){
     m.ar = {n:$("fAr").value.trim(), d:$("fArD").value.trim()};
     m.en = {n:$("fEn").value.trim(), d:$("fEnD").value.trim()};
     m.price = parseInt($("fPrice").value.replace(/[^\d]/g,""),10) || 0;
-    m.img = $("fImg").value.trim();
+    const nextImg = $("fImg").value.trim();
+    if(nextImg !== (m.img||"")) m.imgSample = false;
+    m.img = nextImg;
     const uSel = $("fUnit").value;
     if(!uSel) m.unit = null;
     else if(uSel === "custom"){
