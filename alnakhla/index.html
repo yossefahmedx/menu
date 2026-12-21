@@ -96,7 +96,7 @@ h1,h2,h3,p{margin:0}
 .teta-num{margin-inline-start:auto;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;
   letter-spacing:.01em;color:var(--ink);white-space:nowrap}
 .teta-unit{font-size:12.5px;font-weight:600;color:var(--ink2);letter-spacing:0}
-.teta-soon{font-size:15px;font-weight:600}
+.teta.soon .teta-lbl{font-size:15px;font-weight:600;color:var(--ink)}
 .teta.done .teta-lbl{font-weight:600;color:var(--ink)}
 .tsect{margin-block-start:var(--s6)}
 .tsect-h{font-size:var(--t-micro);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--ink3);font-weight:600;margin-bottom:8px}
@@ -1983,7 +1983,6 @@ function targetFor(o, st){
 }
 function waitHtml(ms){
   var s = Math.max(0, Math.round(ms/1000));
-  if(s <= 45) return '<span class="teta-soon">' + t("etaSoon") + '</span>';
   var m = Math.ceil(s/60);
   var u = S.lang === "ar" ? (m === 1 ? "دقيقة" : m === 2 ? "دقيقتين" : m <= 10 ? "دقائق" : "دقيقة") : t("etaWait");
   return m + ' <span class="teta-unit">' + u + '</span>';
@@ -2028,7 +2027,18 @@ function paintEta(){
   var el = document.getElementById("etaNum");
   if(!el || !TRK.target) return;
   var left = TRK.target - Date.now();
-  el.innerHTML = left > 0 ? waitHtml(left) : '<span class="teta-soon">' + t("etaSoon") + '</span>';
+  var row = el.parentElement;
+  var lbl = row ? row.querySelector(".teta-lbl") : null;
+  if(left <= 45000){
+    if(lbl) lbl.textContent = t("etaSoon");
+    if(row) row.classList.add("soon");
+    el.style.display = "none";
+    return;
+  }
+  if(lbl) lbl.textContent = t("etaNow");
+  if(row) row.classList.remove("soon");
+  el.style.display = "";
+  el.innerHTML = waitHtml(left);
 }
 function startTick(){
   if(TRK.tick) clearInterval(TRK.tick);
@@ -2060,9 +2070,13 @@ function renderTrack(){
     eta = '<div class="teta done"><span class="teta-lbl">' + t("trackOld") + '</span></div>';
   }else if(st === 4){
     eta = '<div class="teta done"><span class="teta-lbl">' + t("etaDone") + '</span></div>';
-  }else{
-    eta = '<div class="teta"><span class="teta-lbl">' + t("etaNow") + '</span>' +
-          '<span class="teta-num" id="etaNum">' + (TRK.target ? waitHtml(TRK.target - Date.now()) : '<span class="teta-soon">' + t("etaSoon") + '</span>') + '</span></div>';
+  }else if(TRK.target){
+    var leftMs = TRK.target - Date.now();
+    var soon = leftMs <= 45000;
+    eta = '<div class="teta' + (soon ? ' soon' : '') + '">' +
+          '<span class="teta-lbl">' + (soon ? t("etaSoon") : t("etaNow")) + '</span>' +
+          (soon ? '' : '<span class="teta-num" id="etaNum">' + waitHtml(leftMs) + '</span>') +
+          '</div>';
   }
   var tail = "";
   if(st === 4 && !old){
