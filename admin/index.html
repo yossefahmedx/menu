@@ -335,7 +335,7 @@ async function removeShop(slug){
 
 /* everything that hangs under a shop: orders, calls, menu, staff, counters, ratings */
 async function wipeSubs(slug){
-  const subs = ["orders", "calls", "menu", "staff", "counters", "ratings"];
+  const subs = ["orders", "calls", "menu", "staff", "counters", "ratings", "callCap"];
   const left = [];
   for(const sub of subs){
     try{
