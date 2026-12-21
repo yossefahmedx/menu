@@ -75,37 +75,78 @@ h1,h2,h3,p{margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ---------- order tracking: where is my food ---------- */
-.trackcard{background:var(--paper2);border:1px solid var(--line);border-radius:var(--r2);padding:14px 16px;
-  margin-block:16px 2px;display:flex;align-items:center;gap:12px}
-.trackcard .tk-main{flex:1;min-width:0}
-.trackcard .tk-kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:600}
-.trackcard h3{font-family:'Amiri',serif;font-size:20px;font-weight:700;line-height:1.25;margin-top:2px}
+.trackcard{display:flex;align-items:center;gap:14px;width:100%;text-align:start;
+  background:var(--paper2);border:1px solid var(--line);border-radius:var(--r2);
+  padding:15px 16px;margin-block:16px 2px}
+.trackcard .tk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.trackcard .tk-kicker{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.trackcard .tk-title{font-family:'Amiri',serif;font-size:21px;font-weight:700;line-height:1.2;color:var(--ink)}
 .trackcard .tk-sub{font-size:12.5px;color:var(--ink3)}
-.trackcard .tk-go{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--paper);
+.trackcard .tk-go{width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--paper);
   display:grid;place-items:center;flex:none}
-.steps{margin-block:14px 4px}
-.step{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;position:relative;padding-block:7px}
-.step .dot{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--paper);
-  display:grid;place-items:center;color:var(--ink3);position:relative;z-index:1}
-.step .dot svg{width:17px;height:17px}
-.step .bar{position:absolute;inset-inline-start:16px;top:44px;bottom:-4px;width:2px;background:var(--line)}
-.step:last-child .bar{display:none}
-.step .lbl{font-size:14px;font-weight:600;color:var(--ink3);padding-block-start:6px}
-.step .sub{font-size:12px;color:var(--ink3);font-weight:400;margin-top:1px}
-.step.done .dot{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
-.step.done .lbl{color:var(--ink2)}
-.step.now .dot{background:var(--accent);border-color:var(--accent);color:#fff}
-.step.now .lbl{color:var(--ink)}
-.step.now .dot{animation:tkpulse 1.8s ease-in-out infinite}
-@keyframes tkpulse{0%,100%{box-shadow:0 0 0 0 rgba(178,58,40,.30)}50%{box-shadow:0 0 0 8px rgba(178,58,40,0)}}
-@media (prefers-reduced-motion: reduce){.step.now .dot{animation:none}}
-.trk-eta{display:flex;align-items:center;gap:8px;background:var(--paper2);border-radius:var(--r);
-  padding:12px 14px;font-size:13px;color:var(--ink2);margin-block-start:6px}
-.tips{display:flex;gap:8px;flex-wrap:wrap;margin-block-start:8px}
+.trackcard:active .tk-go{transform:scale(.96)}
+
+/* the sheet itself */
+.tsheet-head{padding:2px 0 14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tbrand{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3)}
+.tbrand .mark{width:22px;height:22px;border-radius:6px;background:var(--ink);display:grid;place-items:center}
+.tbrand .mark svg{width:14px;height:14px;fill:var(--paper)}
+.tbrand .num{margin-inline-start:auto;font-weight:600;color:var(--ink2);letter-spacing:.02em}
+.tstage{margin-top:12px}
+.tstage .now-lbl{font-family:'Amiri',serif;font-size:27px;font-weight:700;line-height:1.15;color:var(--ink)}
+.tstage .now-sub{font-size:13px;color:var(--ink2);margin-top:3px}
+.stepper{position:relative;margin:18px 0 4px;padding:0 4px}
+.stepper .rail{position:absolute;inset-inline:4px;top:17px;height:2px;background:var(--line);border-radius:2px}
+.stepper .rail i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent);border-radius:2px;
+  transition:width .7s cubic-bezier(.4,0,.2,1)}
+.stepper .nodes{position:relative;display:flex;justify-content:space-between}
+.node{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  background:var(--paper);border:1px solid var(--line);color:var(--ink3);transition:all .45s ease}
+.node svg{width:17px;height:17px}
+.node.done{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.node.now{background:var(--accent);border-color:var(--accent);color:#fff;position:relative}
+.node.now::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--accent);
+  opacity:.35;animation:tkring 2s ease-out infinite}
+@keyframes tkring{0%{transform:scale(.85);opacity:.45}70%{transform:scale(1.25);opacity:0}100%{opacity:0}}
+.teta{display:flex;align-items:center;gap:10px;margin-block-start:16px;padding:13px 16px;
+  background:var(--paper2);border-radius:var(--r);border:1px solid var(--line)}
+.teta-lbl{font-size:12.5px;color:var(--ink2)}
+.teta-num{margin-inline-start:auto;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;
+  letter-spacing:.01em;color:var(--ink)}
+.teta.done .teta-lbl{font-weight:600;color:var(--ink)}
+.tsect{margin-block-start:22px}
+.tsect-h{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);font-weight:600;margin-bottom:8px}
+.titems{background:var(--paper2);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px}
+.titem{display:flex;align-items:baseline;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.titem:last-child{border-bottom:0}
+.titem .tn{flex:1;min-width:0;color:var(--ink)}
+.titem .tq{color:var(--ink3);font-size:12.5px}
+.titem .tp{font-weight:600;font-variant-numeric:tabular-nums}
+.ttotal{display:flex;align-items:baseline;padding:12px 2px 0;font-weight:700;font-size:15px}
+.ttotal span:last-child{margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.twhere{font-size:12.5px;color:var(--ink3);margin-block-start:8px}
+.tactions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-block-start:20px}
+.tactions .btn-ghost{width:100%}
+.tlink{display:block;text-align:center;margin-block-start:14px;font-size:12.5px;color:var(--ink3);
+  text-decoration:underline;text-underline-offset:3px}
+.tnote{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink3);
+  background:var(--paper2);border-radius:12px;padding:10px 12px;margin-block-start:12px}
+.tnote button{margin-inline-start:auto;color:var(--accent);font-weight:600;font-size:12.5px}
+.tthanks{margin-block-start:18px;padding:14px 16px;border-radius:var(--r);background:var(--accent-soft);
+  color:#8E2C1E;font-weight:600;font-size:13.5px}
+html[data-theme="dark"] .tthanks{color:#F0A18C}
+.tempty{text-align:center;padding:26px 8px 8px}
+.tempty h3{font-family:'Amiri',serif;font-size:22px;margin-bottom:6px}
+.tempty p{font-size:13px;color:var(--ink3);line-height:1.6}
+.tips{display:flex;gap:8px;flex-wrap:wrap;margin-block-start:4px}
 .tip{min-width:62px;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);
   font-weight:600;font-size:14px;display:grid;place-items:center;color:var(--ink)}
 .tip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.tip-note{font-size:11.5px;color:var(--ink3);margin-block-start:8px;line-height:1.55}
+.tip-note{font-size:11.5px;color:var(--ink3);margin-block-start:10px;line-height:1.55}
+@media (prefers-reduced-motion: reduce){
+  .node.now::after{animation:none}
+  .stepper .rail i,.node{transition:none}
+}
 
 /* ---------- rating: one card, after a delivered order ---------- */
 .rate{background:var(--paper2);border:1px solid var(--line);border-radius:var(--r2);
@@ -767,9 +808,13 @@ var T = {
     callLimit:"الترابيزة دي نادت كتير النهاردة — كلّم المطعم على واتساب", callWait:"استنى شوية قبل ما تنادي تاني",
     trackKicker:"أوردرك", trackTitle:"أوردرك فين", trackOpen:"تابع أوردرك", trackBar:"تابع",
     st1:"استلمنا طلبك", st1s:"المطبخ شافه", st2:"بيتجهّز", st2s:"على النار دلوقتي", st3:"في الطريق", st3s:"خرج من المطبخ", st4:"وصل", st4s:"بالهنا والشفا",
-    etaNow:"متوقع خلال", etaDone:"أوردرك وصل — بالهنا والشفا", etaWait:"دقيقة",
+    etaNow:"متوقع خلال", etaDone:"أوردرك وصل، بالهنا والشفا", etaSoon:"على وشك يوصلك", etaWait:"دقيقة",
+    trackDelivery:"دليفري", trackPickup:"استلام من المطعم", trackWhat:"طلبك", trackCallShop:"كلّم المطعم",
+    trackAsking:"بنسأل المطبخ…", trackOffline:"مش قادرين نحدّث الحالة دلوقتي", trackRetry:"جرّب تاني",
+    trackNone:"مفيش أوردر على الجهاز ده", trackNoneSub:"لما تطلب، هتلاقي هنا كل مرحلة من غير ما تسأل حد.",
+    trackBack:"ارجع للمنيو", trackOld:"الأوردر ده خلص من زمان",
     tipTitle:"تحب تسيب تيبس؟", tipSub:"التيبس بيتسجل مع الأوردر، والكاشير بيحصّله مع الحساب. مفيش فلوس بتتخصم من هنا.",
-    tipNo:"من غير تيبس", tipThanks:"شكرًا — التيبس اتسجل", tipFail:"مش عارفين نسجل التيبس دلوقتي",
+    tipNo:"من غير تيبس", tipThanks:"شكرًا، التيبس اتسجل", tipFail:"مش عارفين نسجل التيبس دلوقتي",
     bill:"الحساب", billEmpty:"مفيش طلبات على الترابيزة دي لسه", billService:"خدمة", billAsk:"اطلب الحساب", billAsked:"طلبنا الحساب من الكاشير", billThanks:"شكرًا ليك — الكاشير جاي",
     eta:"جاهز في حوالي", etaUnit:"دقيقة", min:"د"
   },
@@ -807,9 +852,13 @@ var T = {
     callLimit:"This table has called a lot today — message the restaurant", callWait:"Wait a moment before calling again",
     trackKicker:"Your order", trackTitle:"Where is my order", trackOpen:"Track your order", trackBar:"Track",
     st1:"Order received", st1s:"the kitchen has it", st2:"Being prepared", st2s:"on the fire now", st3:"On its way", st3s:"left the kitchen", st4:"Arrived", st4s:"enjoy your meal",
-    etaNow:"About", etaDone:"Your order has arrived — enjoy", etaWait:"min",
+    etaNow:"About", etaDone:"Your order has arrived", etaSoon:"Any moment now", etaWait:"min",
+    trackDelivery:"Delivery", trackPickup:"Pickup", trackWhat:"Your order", trackCallShop:"Call the restaurant",
+    trackAsking:"Asking the kitchen…", trackOffline:"Can't reach the kitchen right now", trackRetry:"Try again",
+    trackNone:"No order on this phone", trackNoneSub:"Once you order, every stage shows up here.",
+    trackBack:"Back to the menu", trackOld:"That order finished a while ago",
     tipTitle:"Leave a tip?", tipSub:"The tip is recorded with the order and the counter collects it with the bill. No money is charged here.",
-    tipNo:"No tip", tipThanks:"Thank you — the tip is recorded", tipFail:"Could not record the tip right now",
+    tipNo:"No tip", tipThanks:"Thank you, the tip is recorded", tipFail:"Could not record the tip right now",
     bill:"The bill", billEmpty:"Nothing ordered on this table yet", billService:"Service", billAsk:"Ask for the bill", billAsked:"We asked the counter for your bill", billThanks:"Thank you — the counter is on the way",
     eta:"Ready in about", etaUnit:"min", min:"min"
   }
@@ -1907,129 +1956,226 @@ function sendCall(kind){
 }
 
 
+
 /* ============ ORDER TRACKING ============ */
-/* Four stages, and every one of them is the status the kitchen actually set on the
-   order document: new -> received, doing -> being prepared, way -> on its way,
-   done -> arrived. There is no timer pretending to be progress. The page polls the
-   guest's own order (the rules let a guest read back only their own), so a reload
-   or a locked phone picks the journey up where it really is. */
-var TRK = {order:null, status:null, open:false, timer:null};
-function stageOf(status){
-  if(status === "doing") return 2;
-  if(status === "way") return 3;
-  if(status === "done") return 4;
-  return 1;
-}
-function etaFor(stage){
-  if(stage >= 4) return t("etaDone");
-  var mins = stage === 1 ? 25 : stage === 2 ? 15 : 6;
-  return t("etaNow") + " ~" + mins + " " + t("etaWait");
-}
-function latestOrder(){
-  var list = localOrders().filter(function(o){ return o.fid && o.uid; });
-  return list.length ? list[0] : null;
-}
-function paintTrackCard(){
-  var host = document.getElementById("trackHost");
-  if(!host) return;
-  var o = latestOrder();
-  if(!o || !TRK.status){ host.innerHTML = ""; return; }
-  var st = stageOf(TRK.status);
-  var tipped = false;
-  try{ tipped = JSON.parse(localStorage.getItem("nk_tipped") || "{}")[o.fid] === 1; }catch(e){}
-  /* after delivery the card stays until the tip is left: the tip lives in this sheet,
-     so hiding the way in would hide the tip from a guest who reloads */
-  if(st === 4 && tipped){ host.innerHTML = ""; return; }
-  host.innerHTML =
-    '<div class="trackcard" id="trackCard">' +
-      '<div class="tk-main">' +
-        '<span class="tk-kicker">' + t("trackKicker") + " " + o.no + '</span>' +
-        '<h3>' + t("st" + st) + '</h3>' +
-        '<div class="tk-sub">' + (st === 4 ? t("tipTitle") : t("st" + st + "s")) + '</div>' +
-      '</div>' +
-      '<button class="tk-go" id="trackGo" aria-label="' + esc(t("trackBar")) + '">' +
-        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>' +
-      '</button>' +
-    '</div>';
-  var b = document.getElementById("trackGo");
-  if(b) b.onclick = function(){ openTrack(o); };
-}
-function pollTrack(){
-  var o = latestOrder();
-  if(!o) return;
-  guestAuth().then(function(tok){
-    return orderStatus(o.fid, tok);
-  }).then(function(st){
-    if(!st) return;
-    TRK.status = st;
-    TRK.order = o;
-    if(TRK.open) renderTrack();
-    paintTrackCard();
-  }).catch(function(){});
-}
-function startTrackTimer(){
-  if(TRK.timer) return;
-  TRK.timer = setInterval(function(){
-    if(document.hidden) return;
-    pollTrack();
-  }, 25000);
-}
+/* The four stages are the status the kitchen sets on the order, never a timer:
+   new -> received, doing -> in the kitchen, way -> on its way, done -> arrived.
+   The countdown is an estimate that ticks; when it runs out the sheet says the stage
+   instead of inventing a new number. Every state has an answer: no order, an old
+   order, a lost connection, a phone that slept through the whole thing. */
+var TRK = {order:null, status:null, open:false, timer:null, tick:null, target:0, err:false};
 var STAGE_ICONS = [
   '<path d="M4 5h13l3 4v10H4z"/><path d="M4 9h16"/>',
   '<path d="M4 7h16v13H4z"/><path d="M8 7V4h8v3"/>',
   '<path d="M3 16h11V6H3z"/><path d="M14 9h4l3 4v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
   '<path d="M4 12l5 5L20 6"/>'
 ];
+var TRK_ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+
+function stageOf(status){
+  if(status === "doing") return 2;
+  if(status === "way") return 3;
+  if(status === "done") return 4;
+  return 1;
+}
+function latestOrder(){
+  var list = localOrders().filter(function(o){ return o.fid && o.uid; });
+  return list.length ? list[0] : null;
+}
+function tippedFor(id){
+  try{ return JSON.parse(localStorage.getItem("nk_tipped") || "{}")[id] === 1; }catch(e){ return false; }
+}
+function stageMinutes(st){ return st === 1 ? 25 : st === 2 ? 15 : st === 3 ? 6 : 0; }
+function targetFor(o, st){
+  var mins = stageMinutes(st);
+  if(!mins) return 0;
+  var key = "nk_eta_" + o.fid + "_" + st, v = 0;
+  try{ v = +localStorage.getItem(key) || 0; }catch(e){}
+  if(!v){
+    v = st === 1 ? (o.ts || Date.now()) + mins*60000 : Date.now() + mins*60000;
+    try{ localStorage.setItem(key, String(v)); }catch(e){}
+  }
+  return v;
+}
+function clockLeft(ms){
+  var s = Math.max(0, Math.round(ms/1000));
+  var m = Math.floor(s/60); s = s % 60;
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+function orderAge(o){ return Date.now() - (o.ts || 0); }
+function shopName(){ return (CFG.name && (S.lang === "ar" ? CFG.name : (CFG.nameEn || CFG.name))) || t("brand"); }
+
+function paintTrackCard(){
+  var host = document.getElementById("trackHost");
+  if(!host) return;
+  var o = latestOrder();
+  if(!o || !TRK.status || orderAge(o) > 6*3600*1000){ host.innerHTML = ""; return; }
+  var st = stageOf(TRK.status);
+  if(st === 4 && tippedFor(o.fid)){ host.innerHTML = ""; return; }
+  host.innerHTML =
+    '<button class="trackcard" id="trackGo" aria-label="' + esc(t("trackOpen")) + '">' +
+      '<span class="tk-main">' +
+        '<span class="tk-kicker">' + t("trackKicker") + " " + o.no + '</span>' +
+        '<span class="tk-title">' + t("st" + st) + '</span>' +
+        '<span class="tk-sub">' + (st === 4 ? t("tipTitle") : t("st" + st + "s")) + '</span>' +
+      '</span>' +
+      '<span class="tk-go">' + TRK_ARROW + '</span>' +
+    '</button>';
+  var b = document.getElementById("trackGo");
+  if(b) b.onclick = function(){ openTrack(o); };
+}
+function trkChrome(){
+  if(!TRK.open) return;
+  var n = document.getElementById("trkNote");
+  if(!n) return;
+  if(!TRK.status){ n.innerHTML = '<span>' + t("trackAsking") + '</span>'; n.style.display = "flex"; return; }
+  if(TRK.err){
+    n.innerHTML = '<span>' + t("trackOffline") + '</span><button id="trkRetry">' + t("trackRetry") + '</button>';
+    n.style.display = "flex";
+    var b = document.getElementById("trkRetry");
+    if(b) b.onclick = function(){ TRK.err = false; trkChrome(); pollTrack(); };
+    return;
+  }
+  n.style.display = "none";
+}
+function paintEta(){
+  var el = document.getElementById("etaNum");
+  if(!el || !TRK.target) return;
+  var left = TRK.target - Date.now();
+  el.textContent = left > 0 ? clockLeft(left) : t("etaSoon");
+}
+function startTick(){
+  if(TRK.tick) clearInterval(TRK.tick);
+  TRK.tick = setInterval(paintEta, 1000);
+}
+function stopTick(){ if(TRK.tick){ clearInterval(TRK.tick); TRK.tick = null; } }
+
 function renderTrack(){
   var o = TRK.order || latestOrder();
-  if(!o) return;
+  if(!o){ renderTrackEmpty(); return; }
+  var ar = S.lang === "ar";
   var st = stageOf(TRK.status || "new");
-  var rows = "";
+  var old = orderAge(o) > 6*3600*1000;
+  var nodes = "";
   for(var i=1;i<=4;i++){
-    var cls = i < st ? "done" : (i === st ? "now" : "");
-    rows += '<div class="step ' + cls + '">' +
-      '<span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + STAGE_ICONS[i-1] + '</svg></span>' +
-      '<span class="lbl">' + t("st" + i) + '<span class="sub">' + t("st" + i + "s") + '</span></span>' +
-      '<span class="bar"></span>' +
-    '</div>';
+    var cls = i < st ? "done" : (i === st ? "now" : "next");
+    nodes += '<span class="node ' + cls + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + STAGE_ICONS[i-1] + '</svg></span>';
   }
-  var extra = "";
-  if(st >= 4){
-    var tipped = false;
-    try{ tipped = JSON.parse(localStorage.getItem("nk_tipped") || "{}")[o.fid] === 1; }catch(e){}
-    extra = tipped
-      ? '<div class="trk-eta">' + t("tipThanks") + '</div>'
-      : '<div class="field" style="margin-block-start:16px"><label>' + t("tipTitle") + '</label></div>' +
+  var items = (o.items || []).map(function(it){
+    var nm = (ar ? (it.nameAr || it.name) : (it.name || it.nameAr)) || "";
+    var q = it.qty || 1;
+    var lt = it.lineTotal != null ? it.lineTotal : (it.unitPrice || 0) * q;
+    return '<div class="titem"><span class="tn">' + esc(nm) + '</span><span class="tq">×' + fmtQty(q) + '</span><span class="tp">' + money(lt) + '</span></div>';
+  }).join("");
+  var total = o.total != null ? o.total : 0;
+  var where = o.type === "delivery" ? t("trackDelivery") : (o.table ? t("tableChip") + " " + esc(o.table) : t("trackPickup"));
+  var eta;
+  if(old){
+    eta = '<div class="teta done"><span class="teta-lbl">' + t("trackOld") + '</span></div>';
+  }else if(st === 4){
+    eta = '<div class="teta done"><span class="teta-lbl">' + t("etaDone") + '</span></div>';
+  }else{
+    eta = '<div class="teta"><span class="teta-lbl">' + t("etaNow") + '</span>' +
+          '<span class="teta-num" id="etaNum">' + (TRK.target ? clockLeft(TRK.target - Date.now()) : t("etaSoon")) + '</span></div>';
+  }
+  var tail = "";
+  if(st === 4 && !old){
+    tail = tippedFor(o.fid)
+      ? '<div class="tthanks">' + t("tipThanks") + '</div>'
+      : '<div class="tsect"><div class="tsect-h">' + t("tipTitle") + '</div>' +
         '<div class="tips" id="tipRow">' +
-          [5,10,15,20].map(function(a){ return '<button class="tip" data-tip="' + a + '">' + a + ' ' + t("cur") + '</button>'; }).join("") +
+          [5,10,15,20].map(function(a){ return '<button class="tip" data-tip="' + a + '">' + a + " " + t("cur") + '</button>'; }).join("") +
           '<button class="tip" data-tip="0">' + t("tipNo") + '</button>' +
-        '</div>' +
-        '<div class="tip-note">' + t("tipSub") + '</div>' +
-        '<div class="sheet-actions" style="margin-block-start:14px"><button class="btn-ink" id="rateFromTrack">' + t("rateTitle") + '</button></div>';
+        '</div><p class="tip-note">' + t("tipSub") + '</p></div>';
   }
+  var rateBtn = (st === 4 && !old) ? '<div class="tsect"><button class="btn-ghost" id="rateFromTrack">' + t("rateTitle") + '</button></div>' : '';
+  var actions = old ? '' :
+    '<div class="tactions">' +
+      '<button class="btn-ghost" data-call="waiter">' + t("qWaiter") + '</button>' +
+      '<button class="btn-ghost" data-call="bill">' + t("qBill") + '</button>' +
+    '</div>' +
+    (CFG.wa ? '<a class="tlink" href="https://wa.me/' + CFG.wa + '" target="_blank" rel="noopener">' + t("trackCallShop") + '</a>' : '');
   openSheet(
     '<div class="sheet-head"><h2 class="display">' + t("trackTitle") + '</h2><button class="x-btn" data-close>✕</button></div>' +
     '<div class="sheet-body">' +
-      '<div class="trk-head"><span class="trk-no">' + t("rateLine") + " " + o.no + (o.table ? " · " + t("tableChip") + " " + esc(o.table) : "") + '</span></div>' +
-      '<div class="steps">' + rows + '</div>' +
-      (st >= 4 ? '' : '<div class="trk-eta">' + etaFor(st) + '</div>') +
-      extra +
+      '<div class="tsheet-head">' +
+        '<div class="tbrand"><span class="mark"><svg viewBox="0 0 512 512"><use href="#mk"/></svg></span>' +
+          '<span>' + esc(shopName()) + '</span>' +
+          '<span class="num">' + t("rateLine") + " " + o.no + '</span></div>' +
+        '<div class="tstage"><div class="now-lbl">' + t("st" + st) + '</div>' +
+          '<div class="now-sub">' + (st === 4 ? t("st4s") : t("st" + st + "s")) + '</div></div>' +
+        '<div class="stepper"><div class="rail"><i style="width:' + ((st-1)/3*100).toFixed(1) + '%"></i></div>' +
+          '<div class="nodes">' + nodes + '</div></div>' +
+        eta +
+      '</div>' +
+      '<div class="tnote" id="trkNote" style="display:none"></div>' +
+      '<div class="tsect"><div class="tsect-h">' + t("trackWhat") + '</div>' +
+        '<div class="titems">' + (items || '<div class="titem"><span class="tn">—</span></div>') + '</div>' +
+        '<div class="ttotal"><span>' + t("total") + '</span><span>' + money(total) + " " + t("cur") + '</span></div>' +
+        '<div class="twhere">' + where + '</div>' +
+      '</div>' +
+      actions + tail + rateBtn +
     '</div>'
   );
   TRK.open = true;
-  sheetCard.querySelector("[data-close]").onclick = function(){ TRK.open = false; closeSheet(); };
-  var rb = sheetCard.querySelector("#rateFromTrack");
-  if(rb) rb.onclick = function(){ TRK.open = false; openRateSheet(o, 0); };
+  sheetCard.querySelector("[data-close]").onclick = function(){ closeTrackSheet(); };
+  sheetCard.querySelectorAll("[data-call]").forEach(function(b){
+    b.onclick = function(){ sendCall(b.dataset.call); };
+  });
   sheetCard.querySelectorAll("[data-tip]").forEach(function(b){
     b.onclick = function(){ sendTip(o, +b.dataset.tip, b); };
   });
+  var rb = sheetCard.querySelector("#rateFromTrack");
+  if(rb) rb.onclick = function(){ closeTrackSheet(); openRateSheet(o, 0); };
+  startTick();
+  trkChrome();
 }
+function renderTrackEmpty(){
+  openSheet(
+    '<div class="sheet-head"><h2 class="display">' + t("trackTitle") + '</h2><button class="x-btn" data-close>✕</button></div>' +
+    '<div class="sheet-body"><div class="tempty"><h3>' + t("trackNone") + '</h3><p>' + t("trackNoneSub") + '</p>' +
+    '<div class="sheet-actions" style="margin-block-start:16px"><button class="btn-ink" data-close>' + t("trackBack") + '</button></div></div></div>'
+  );
+  TRK.open = true;
+  sheetCard.querySelectorAll("[data-close]").forEach(function(b){ b.onclick = closeTrackSheet; });
+}
+function closeTrackSheet(){ TRK.open = false; stopTick(); closeSheet(); }
 function openTrack(order){
   TRK.order = order || latestOrder();
-  if(!TRK.order){ toast(t("trackTitle")); return; }
-  TRK.status = TRK.status || "new";
+  if(!TRK.order){ renderTrackEmpty(); return; }
+  TRK.status = TRK.status || null;
   renderTrack();
   pollTrack();
+}
+function pollTrack(){
+  var o = TRK.order || latestOrder();
+  if(!o) return;
+  guestAuth().then(function(tok){ return orderStatus(o.fid, tok); })
+    .then(function(st){
+      if(!st){ TRK.err = true; }
+      else{
+        TRK.err = false;
+        var prev = TRK.status;
+        TRK.status = st;
+        TRK.target = targetFor(o, stageOf(st));
+        if(TRK.open && prev !== st) renderTrack();
+        else if(TRK.open) paintEta();
+      }
+      trkChrome();
+      paintTrackCard();
+    })
+    .catch(function(){
+      TRK.err = true;
+      trkChrome();
+      paintTrackCard();
+    });
+}
+function startTrackTimer(){
+  if(TRK.timer) return;
+  TRK.timer = setInterval(function(){ if(!document.hidden) pollTrack(); }, 25000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) pollTrack(); });
+  window.addEventListener("online", function(){ TRK.err = false; pollTrack(); });
+  window.addEventListener("offline", function(){ TRK.err = true; trkChrome(); });
 }
 /* the tip is a record, not a payment: it lands on the order for the counter */
 function sendTip(order, amount, btn){
@@ -2050,7 +2196,7 @@ function sendTip(order, amount, btn){
     .then(function(){
       try{ var m = JSON.parse(localStorage.getItem("nk_tipped") || "{}"); m[order.fid] = 1; localStorage.setItem("nk_tipped", JSON.stringify(m)); }catch(e){}
       toast(t("tipThanks"));
-      setTimeout(function(){ renderTrack(); }, 700);
+      renderTrack();
     })
     .catch(function(){ toast(t("tipFail")); });
 }
