@@ -1836,11 +1836,11 @@ function sendCall(kind){
         method:"POST",
         headers:{"Content-Type":"application/json", Authorization:"Bearer " + tok},
         body: JSON.stringify({writes:[
-          {create:{document: base + "/calls/" + call.id, fields:{
+          {update:{name: base + "/calls/" + call.id, fields:{
             payload:{stringValue: JSON.stringify(call)},
             ts:{integerValue: String(call.ts)},
             kind:{stringValue: kind}
-          }}},
+          }}, currentDocument:{exists:false}},
           {transform:{document: base + "/callCap/" + key, fieldTransforms:[
             {fieldPath:"last", setToServerValue:"REQUEST_TIME"},
             {fieldPath:"n", increment:{integerValue:"1"}}
@@ -1948,13 +1948,13 @@ function openRateSheet(order, initial){
       return fetch(CFG.live.api + ":commit", {
         method:"POST",
         headers:{"Content-Type":"application/json", Authorization:"Bearer " + tok},
-        body: JSON.stringify({writes:[{create:{document: shopPath() + "/ratings/" + order.fid, fields:{
+        body: JSON.stringify({writes:[{update:{name: shopPath() + "/ratings/" + order.fid, fields:{
           stars:{integerValue: String(picked)},
           uid:{stringValue: String(GT.uid || jwtUid(tok) || "")},
           orderId:{stringValue: order.fid},
           note:{stringValue: note},
           ts:{integerValue: String(Date.now())}
-        }}}]})
+        }}, currentDocument:{exists:false}}]})
       });
     }).then(function(r){ if(!r.ok) throw r.status; })
       .then(function(){
