@@ -675,7 +675,7 @@ function openItemSheet(item, catId){
     $("sheetCard").querySelectorAll("[data-vdel]").forEach(b=>b.onclick=()=>{ collect(); variants.splice(+b.dataset.vdel,1); paint(); });
     $("sheetCard").querySelectorAll("[data-adel]").forEach(b=>b.onclick=()=>{ collect(); addons.splice(+b.dataset.adel,1); paint(); });
     $("cancelItem").onclick = () => $("sheet").classList.remove("on");
- $("swapImg").onclick = () => { collect(); const fi=$("fImg"); fi.value=""; m.imgSample=true; paint(); $("fImg").focus(); };
+ $("swapImg").onclick = () => { const fi=$("fImg"); if(!fi) return; fi.value=""; fi.focus(); };
     $("saveItem").onclick = commit;
   }
   function collect(){
@@ -683,8 +683,8 @@ function openItemSheet(item, catId){
     m.en = {n:$("fEn").value.trim(), d:$("fEnD").value.trim()};
     m.price = parseInt($("fPrice").value.replace(/[^\d]/g,""),10) || 0;
     const nextImg = $("fImg").value.trim();
-    if(nextImg !== (m.img||"")) m.imgSample = false;
-    m.img = nextImg;
+    if(nextImg && nextImg !== (m.img||"")) m.imgSample = false;
+    if(nextImg) m.img = nextImg;
     const uSel = $("fUnit").value;
     if(!uSel) m.unit = null;
     else if(uSel === "custom"){
