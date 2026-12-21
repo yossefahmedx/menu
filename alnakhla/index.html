@@ -74,6 +74,39 @@ h1,h2,h3,p{margin:0}
 .wrap{max-width:var(--max);margin-inline:auto;padding-inline:var(--gut)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
+/* ---------- order tracking: where is my food ---------- */
+.trackcard{background:var(--paper2);border:1px solid var(--line);border-radius:var(--r2);padding:14px 16px;
+  margin-block:16px 2px;display:flex;align-items:center;gap:12px}
+.trackcard .tk-main{flex:1;min-width:0}
+.trackcard .tk-kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.trackcard h3{font-family:'Amiri',serif;font-size:20px;font-weight:700;line-height:1.25;margin-top:2px}
+.trackcard .tk-sub{font-size:12.5px;color:var(--ink3)}
+.trackcard .tk-go{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--paper);
+  display:grid;place-items:center;flex:none}
+.steps{margin-block:14px 4px}
+.step{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;position:relative;padding-block:7px}
+.step .dot{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--paper);
+  display:grid;place-items:center;color:var(--ink3);position:relative;z-index:1}
+.step .dot svg{width:17px;height:17px}
+.step .bar{position:absolute;inset-inline-start:16px;top:44px;bottom:-4px;width:2px;background:var(--line)}
+.step:last-child .bar{display:none}
+.step .lbl{font-size:14px;font-weight:600;color:var(--ink3);padding-block-start:6px}
+.step .sub{font-size:12px;color:var(--ink3);font-weight:400;margin-top:1px}
+.step.done .dot{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.step.done .lbl{color:var(--ink2)}
+.step.now .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.step.now .lbl{color:var(--ink)}
+.step.now .dot{animation:tkpulse 1.8s ease-in-out infinite}
+@keyframes tkpulse{0%,100%{box-shadow:0 0 0 0 rgba(178,58,40,.30)}50%{box-shadow:0 0 0 8px rgba(178,58,40,0)}}
+@media (prefers-reduced-motion: reduce){.step.now .dot{animation:none}}
+.trk-eta{display:flex;align-items:center;gap:8px;background:var(--paper2);border-radius:var(--r);
+  padding:12px 14px;font-size:13px;color:var(--ink2);margin-block-start:6px}
+.tips{display:flex;gap:8px;flex-wrap:wrap;margin-block-start:8px}
+.tip{min-width:62px;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);
+  font-weight:600;font-size:14px;display:grid;place-items:center;color:var(--ink)}
+.tip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tip-note{font-size:11.5px;color:var(--ink3);margin-block-start:8px;line-height:1.55}
+
 /* ---------- rating: one card, after a delivered order ---------- */
 .rate{background:var(--paper2);border:1px solid var(--line);border-radius:var(--r2);
   padding:16px 18px;margin-block:16px 2px;display:flex;flex-direction:column;gap:8px}
@@ -429,6 +462,7 @@ html.motion .hero-img{height:118%;inset-block-start:-9%}
 
 <div class="page">
 <main>
+  <div id="trackHost"></div>
   <div id="rateHost"></div>
   <section id="featured-sec">
     <div class="sec-head rv">
@@ -731,6 +765,11 @@ var T = {
     rateSend:"ابعت التقييم", rateSent:"وصل تقييمك — شكرًا", rateFail:"مش عارفين نبعت التقييم دلوقتي، جرّب تاني",
     ratePick:"اختار النجوم الأول", rateThanks:"شكرًا لتقييمك", rateCount:"تقييم",
     callLimit:"الترابيزة دي نادت كتير النهاردة — كلّم المطعم على واتساب", callWait:"استنى شوية قبل ما تنادي تاني",
+    trackKicker:"أوردرك", trackTitle:"أوردرك فين", trackOpen:"تابع أوردرك", trackBar:"تابع",
+    st1:"استلمنا طلبك", st1s:"المطبخ شافه", st2:"بيتجهّز", st2s:"على النار دلوقتي", st3:"في الطريق", st3s:"خرج من المطبخ", st4:"وصل", st4s:"بالهنا والشفا",
+    etaNow:"متوقع خلال", etaDone:"أوردرك وصل — بالهنا والشفا", etaWait:"دقيقة",
+    tipTitle:"تحب تسيب تيبس؟", tipSub:"التيبس بيتسجل مع الأوردر، والكاشير بيحصّله مع الحساب. مفيش فلوس بتتخصم من هنا.",
+    tipNo:"من غير تيبس", tipThanks:"شكرًا — التيبس اتسجل", tipFail:"مش عارفين نسجل التيبس دلوقتي",
     bill:"الحساب", billEmpty:"مفيش طلبات على الترابيزة دي لسه", billService:"خدمة", billAsk:"اطلب الحساب", billAsked:"طلبنا الحساب من الكاشير", billThanks:"شكرًا ليك — الكاشير جاي",
     eta:"جاهز في حوالي", etaUnit:"دقيقة", min:"د"
   },
@@ -766,6 +805,11 @@ var T = {
     rateSend:"Send rating", rateSent:"Rating sent — thank you", rateFail:"Could not send the rating, try again",
     ratePick:"Pick your stars first", rateThanks:"Thanks for rating", rateCount:"ratings",
     callLimit:"This table has called a lot today — message the restaurant", callWait:"Wait a moment before calling again",
+    trackKicker:"Your order", trackTitle:"Where is my order", trackOpen:"Track your order", trackBar:"Track",
+    st1:"Order received", st1s:"the kitchen has it", st2:"Being prepared", st2s:"on the fire now", st3:"On its way", st3s:"left the kitchen", st4:"Arrived", st4s:"enjoy your meal",
+    etaNow:"About", etaDone:"Your order has arrived — enjoy", etaWait:"min",
+    tipTitle:"Leave a tip?", tipSub:"The tip is recorded with the order and the counter collects it with the bill. No money is charged here.",
+    tipNo:"No tip", tipThanks:"Thank you — the tip is recorded", tipFail:"Could not record the tip right now",
     bill:"The bill", billEmpty:"Nothing ordered on this table yet", billService:"Service", billAsk:"Ask for the bill", billAsked:"We asked the counter for your bill", billThanks:"Thank you — the counter is on the way",
     eta:"Ready in about", etaUnit:"min", min:"min"
   }
@@ -1731,12 +1775,15 @@ function showConfirm(no, url, text){
     '<div class="eta">'+t("eta")+' '+etaMinutes()+' '+t("etaUnit")+'</div>'+
     '<div class="confirm-actions">'+
       '<button class="btn-ink" id="openWa">'+t("openWa")+'</button>'+
+      '<button class="btn-ghost" id="trackBtn">'+t("trackOpen")+'</button>'+
       '<button class="btn-ghost" id="copyBtn">'+t("copy")+'</button>'+
       '<button class="btn-ghost" id="againBtn">'+t("newOrder")+'</button>'+
     '</div>';
   c.classList.add("open");
   document.body.style.overflow = "hidden";
   c.querySelector("#openWa").onclick = function(){ window.open(url, "_blank"); };
+  var tb = c.querySelector("#trackBtn");
+  if(tb) tb.onclick = function(){ c.classList.remove("open"); document.body.style.overflow=""; var ord = localOrders().filter(function(x){ return String(x.no) === String(no); })[0]; openTrack(ord); };
   c.querySelector("#copyBtn").onclick = function(){
     var ta = document.createElement("textarea");
     ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
@@ -1857,6 +1904,150 @@ function sendCall(kind){
       });
   }
   toast(kind === "waiter" ? t("calledWaiter") : t("calledBill"));
+}
+
+
+/* ============ ORDER TRACKING ============ */
+/* Four stages, and every one of them is the status the kitchen actually set on the
+   order document: new -> received, doing -> being prepared, way -> on its way,
+   done -> arrived. There is no timer pretending to be progress. The page polls the
+   guest's own order (the rules let a guest read back only their own), so a reload
+   or a locked phone picks the journey up where it really is. */
+var TRK = {order:null, status:null, open:false, timer:null};
+function stageOf(status){
+  if(status === "doing") return 2;
+  if(status === "way") return 3;
+  if(status === "done") return 4;
+  return 1;
+}
+function etaFor(stage){
+  if(stage >= 4) return t("etaDone");
+  var mins = stage === 1 ? 25 : stage === 2 ? 15 : 6;
+  return t("etaNow") + " ~" + mins + " " + t("etaWait");
+}
+function latestOrder(){
+  var list = localOrders().filter(function(o){ return o.fid && o.uid; });
+  return list.length ? list[0] : null;
+}
+function paintTrackCard(){
+  var host = document.getElementById("trackHost");
+  if(!host) return;
+  var o = latestOrder();
+  if(!o || !TRK.status || TRK.status === "done"){ host.innerHTML = ""; return; }
+  var st = stageOf(TRK.status);
+  host.innerHTML =
+    '<div class="trackcard" id="trackCard">' +
+      '<div class="tk-main">' +
+        '<span class="tk-kicker">' + t("trackKicker") + " " + o.no + '</span>' +
+        '<h3>' + t("st" + st) + '</h3>' +
+        '<div class="tk-sub">' + t("st" + st + "s") + '</div>' +
+      '</div>' +
+      '<button class="tk-go" id="trackGo" aria-label="' + esc(t("trackBar")) + '">' +
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>' +
+      '</button>' +
+    '</div>';
+  var b = document.getElementById("trackGo");
+  if(b) b.onclick = function(){ openTrack(o); };
+}
+function pollTrack(){
+  var o = latestOrder();
+  if(!o) return;
+  guestAuth().then(function(tok){
+    return orderStatus(o.fid, tok);
+  }).then(function(st){
+    if(!st) return;
+    TRK.status = st;
+    TRK.order = o;
+    if(TRK.open) renderTrack();
+    paintTrackCard();
+  }).catch(function(){});
+}
+function startTrackTimer(){
+  if(TRK.timer) return;
+  TRK.timer = setInterval(function(){
+    if(document.hidden) return;
+    pollTrack();
+  }, 25000);
+}
+var STAGE_ICONS = [
+  '<path d="M4 5h13l3 4v10H4z"/><path d="M4 9h16"/>',
+  '<path d="M4 7h16v13H4z"/><path d="M8 7V4h8v3"/>',
+  '<path d="M3 16h11V6H3z"/><path d="M14 9h4l3 4v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  '<path d="M4 12l5 5L20 6"/>'
+];
+function renderTrack(){
+  var o = TRK.order || latestOrder();
+  if(!o) return;
+  var st = stageOf(TRK.status || "new");
+  var rows = "";
+  for(var i=1;i<=4;i++){
+    var cls = i < st ? "done" : (i === st ? "now" : "");
+    rows += '<div class="step ' + cls + '">' +
+      '<span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + STAGE_ICONS[i-1] + '</svg></span>' +
+      '<span class="lbl">' + t("st" + i) + '<span class="sub">' + t("st" + i + "s") + '</span></span>' +
+      '<span class="bar"></span>' +
+    '</div>';
+  }
+  var extra = "";
+  if(st >= 4){
+    var tipped = false;
+    try{ tipped = JSON.parse(localStorage.getItem("nk_tipped") || "{}")[o.fid] === 1; }catch(e){}
+    extra = tipped
+      ? '<div class="trk-eta">' + t("tipThanks") + '</div>'
+      : '<div class="field" style="margin-block-start:16px"><label>' + t("tipTitle") + '</label></div>' +
+        '<div class="tips" id="tipRow">' +
+          [5,10,15,20].map(function(a){ return '<button class="tip" data-tip="' + a + '">' + a + ' ' + t("cur") + '</button>'; }).join("") +
+          '<button class="tip" data-tip="0">' + t("tipNo") + '</button>' +
+        '</div>' +
+        '<div class="tip-note">' + t("tipSub") + '</div>' +
+        '<div class="sheet-actions" style="margin-block-start:14px"><button class="btn-ink" id="rateFromTrack">' + t("rateTitle") + '</button></div>';
+  }
+  openSheet(
+    '<div class="sheet-head"><h2 class="display">' + t("trackTitle") + '</h2><button class="x-btn" data-close>✕</button></div>' +
+    '<div class="sheet-body">' +
+      '<div class="trk-head"><span class="trk-no">' + t("rateLine") + " " + o.no + (o.table ? " · " + t("tableChip") + " " + esc(o.table) : "") + '</span></div>' +
+      '<div class="steps">' + rows + '</div>' +
+      (st >= 4 ? '' : '<div class="trk-eta">' + etaFor(st) + '</div>') +
+      extra +
+    '</div>'
+  );
+  TRK.open = true;
+  sheetCard.querySelector("[data-close]").onclick = function(){ TRK.open = false; closeSheet(); };
+  var rb = sheetCard.querySelector("#rateFromTrack");
+  if(rb) rb.onclick = function(){ TRK.open = false; openRateSheet(o, 0); };
+  sheetCard.querySelectorAll("[data-tip]").forEach(function(b){
+    b.onclick = function(){ sendTip(o, +b.dataset.tip, b); };
+  });
+}
+function openTrack(order){
+  TRK.order = order || latestOrder();
+  if(!TRK.order){ toast(t("trackTitle")); return; }
+  TRK.status = TRK.status || "new";
+  renderTrack();
+  pollTrack();
+}
+/* the tip is a record, not a payment: it lands on the order for the counter */
+function sendTip(order, amount, btn){
+  var row = document.getElementById("tipRow");
+  if(row) row.querySelectorAll(".tip").forEach(function(x){ x.classList.toggle("on", x === btn); });
+  guestAuth().then(function(tok){
+    return fetch(CFG.live.api + ":commit", {
+      method:"POST",
+      headers:{"Content-Type":"application/json", Authorization:"Bearer " + tok},
+      body: JSON.stringify({writes:[{update:{name: shopPath() + "/tips/" + order.fid, fields:{
+        uid:{stringValue: String(GT.uid || jwtUid(tok) || "")},
+        orderId:{stringValue: order.fid},
+        amount:{integerValue: String(amount)},
+        ts:{integerValue: String(Date.now())}
+      }}, currentDocument:{exists:false}}]})
+    });
+  }).then(function(r){ if(!r.ok) throw r.status; })
+    .then(function(){
+      try{ var m = JSON.parse(localStorage.getItem("nk_tipped") || "{}"); m[order.fid] = 1; localStorage.setItem("nk_tipped", JSON.stringify(m)); }catch(e){}
+      toast(t("tipThanks"));
+      setTimeout(function(){ renderTrack(); }, 700);
+    })
+    .catch(function(){ toast(t("tipFail")); });
 }
 
 /* ============ RATING ============ */
@@ -2111,7 +2302,7 @@ applyTheme();
 document.querySelectorAll("[data-call]").forEach(function(b){
   b.onclick = function(){ if(b.dataset.call === "bill") openBill(); else sendCall(b.dataset.call); };
 });
-paintAll(); observeSections(); flushQueue(); loadMenu(); checkRatings();
+paintAll(); observeSections(); flushQueue(); loadMenu(); checkRatings(); startTrackTimer(); setTimeout(pollTrack, 2500);
 setActive("grill");
 /* deep links for demos: #cart, #item, #search */
 if(location.hash==="#cart") setTimeout(openCart,250);
