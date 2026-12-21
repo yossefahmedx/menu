@@ -160,6 +160,7 @@ html[lang="en"]{ --font-display:"Cormorant Garamond","Amiri",serif; }
              background var(--m1) var(--ease);
 }
 .ds-btn:active{transform:scale(.985)}
+.ds-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ds-btn--accent{background:var(--accent);color:var(--on-accent)}
 .ds-btn--ink{background:var(--ink);color:var(--paper)}
 .ds-btn--ghost{background:transparent;color:var(--ink2);border:1px solid var(--line)}
@@ -168,13 +169,6 @@ html[lang="en"]{ --font-display:"Cormorant Garamond","Amiri",serif; }
   border-radius:var(--r-pill);
   border:1px solid var(--line);
   min-height:var(--tap);
-}
-
-/* one focus ring everywhere, in the accent */
-:where(a,button,input,textarea,select,[tabindex]):focus-visible{
-  outline:2px solid var(--accent);
-  outline-offset:2px;
-  border-radius:var(--r3);
 }
 
 @media (prefers-reduced-motion:reduce){
