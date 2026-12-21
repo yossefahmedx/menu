@@ -8,32 +8,31 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../theme.css">
 <style>
 :root{
-  --paper:#F7F1E6; --paper2:#EFE6D5; --card:#FFFDF8;
-  --ink:#17130F; --ink2:#4C4238; --ink3:#8B7F70; --line:#E1D5C1;
-  --accent:#B23A28; --accent-soft:#F7E4DC; --ok:#3F8F4A;
-  --r:18px; --gut:18px;
+  /* colour, type, radii, spacing and shadow come from the shared design system */
+  --card:var(--paper3);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
-body{background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);
      -webkit-font-smoothing:antialiased;padding-bottom:40px}
-.display{font-family:'Amiri',serif;font-weight:700;line-height:1.05}
+.display{font-family:var(--font-display);font-weight:700;line-height:var(--lh-tight)}
 header{position:sticky;top:0;z-index:20;background:var(--paper2);border-bottom:1px solid var(--line);
        padding:calc(12px + env(safe-area-inset-top)) var(--gut) 12px;display:flex;align-items:center;gap:10px}
-.mark{width:32px;height:32px;border-radius:10px;background:var(--accent);display:grid;place-items:center;flex:none}
+.mark{width:32px;height:32px;border-radius:var(--r3);background:var(--accent);display:grid;place-items:center;flex:none}
 .mark svg{width:21px;height:21px}
-.brand{font-family:'Amiri',serif;font-weight:700;font-size:21px;line-height:1}
+.brand{font-family:var(--font-display);font-weight:700;font-size:21px;line-height:1}
 .sub{font-size:11.5px;color:var(--ink3);margin-top:3px}
-.plan{margin:10px 16px 0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb, var(--ink) 6%, transparent);font-size:13.5px;line-height:1.6}
+.plan{margin:10px 16px 0;padding:12px 14px;border-radius:var(--r);background:color-mix(in srgb, var(--ink) 6%, transparent);font-size:13.5px;line-height:1.6}
 .plan.warn{background:rgba(224,160,58,.18)}
 .plan.bad{background:rgba(178,58,40,.12);color:#8f2c1f;font-weight:600}
 .plan a{color:inherit;text-decoration:underline}
 .callsbar{display:flex;gap:10px;flex-wrap:wrap;padding:10px 16px 0}
 .callchip{display:flex;align-items:center;gap:10px;background:rgba(178,58,40,.1);border:1px solid rgba(178,58,40,.25);
-  border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:600;color:#7d2b1d}
-.callchip button{border:0;background:var(--ink);color:var(--paper);border-radius:9px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+  border-radius:var(--r3);padding:9px 12px;font-size:13.5px;font-weight:600;color:#7d2b1d}
+.callchip button{border:0;background:var(--ink);color:var(--paper);border-radius:var(--r3);padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .status{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
 .dot.on{background:var(--ok)}
@@ -62,7 +61,7 @@ header{position:sticky;top:0;z-index:20;background:var(--paper2);border-bottom:1
 .cat .count{font-size:11.5px;color:var(--ink3)}
 
 .row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;
-     background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:8px}
+     background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px;margin-bottom:8px}
 .row.sold{opacity:.62}
 .row .nm{font-size:15px;font-weight:600;line-height:1.3}
 .row .nm span{display:block;font-size:11.5px;color:var(--ink3);font-weight:400;margin-top:2px}
@@ -80,20 +79,20 @@ header{position:sticky;top:0;z-index:20;background:var(--paper2);border-bottom:1
 .sw.on{background:var(--accent)}
 .sw.on::after{transform:translateX(-18px)}
 html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
-.mini{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--paper);
+.mini{width:34px;height:34px;border-radius:var(--r3);border:1px solid var(--line);background:var(--paper);
       color:var(--ink2);display:grid;place-items:center;font-size:15px;cursor:pointer}
 .vsw.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .mini.danger{color:var(--accent);border-color:#EBCFC7}
-.additem{margin-top:10px;height:46px;border-radius:12px;border:1px dashed var(--line);background:transparent;
+.additem{margin-top:10px;height:46px;border-radius:var(--r3);border:1px dashed var(--line);background:transparent;
          color:var(--ink2);font:600 14px/1 'IBM Plex Sans Arabic',sans-serif;width:100%}
 
 .sheet{position:fixed;inset:0;background:rgba(23,19,15,.42);display:none;z-index:50;align-items:flex-end}
 .sheet.on{display:flex}
-.sheet-card{background:var(--paper);width:100%;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px var(--gut) 26px}
+.sheet-card{background:var(--paper);width:100%;max-height:92vh;overflow:auto;border-radius:var(--r2) 22px 0 0;padding:18px var(--gut) 26px}
 .sheet-card h3{margin:0 0 14px;font-size:20px}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:12px;color:var(--ink3);margin-bottom:6px}
-.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);
+.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:var(--r3);background:var(--card);
       padding:12px 13px;font:400 14px/1.5 'IBM Plex Sans Arabic',sans-serif;color:var(--ink);outline:none}
 .field input:focus,.field textarea:focus{border-color:var(--accent)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -101,7 +100,7 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
        padding:11px 18px;border-radius:999px;font-size:13px;transition:.25s;pointer-events:none;z-index:80}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .code{font:600 15px/1 ui-monospace,monospace;letter-spacing:.08em;background:var(--paper2);
-      border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;word-break:break-all}
+      border:1px solid var(--line);border-radius:var(--r3);padding:12px;text-align:center;word-break:break-all}
 .rsum{display:flex;align-items:baseline;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
 .rbig{font-size:30px;font-weight:700;line-height:1}
 .rstars{color:var(--accent);letter-spacing:3px;font-size:15px;direction:ltr;unicode-bidi:isolate}
@@ -112,7 +111,7 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
 .rnote{font-size:13.5px;color:var(--ink2);line-height:1.6;margin-top:6px}
 .rdel{font-size:11.5px;color:var(--accent);margin-top:10px;text-decoration:underline}
 .tipchip{display:flex;align-items:center;gap:8px;background:rgba(63,143,74,.12);border:1px solid rgba(63,143,74,.30);
-  border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:600;color:#2f6b38}
+  border-radius:var(--r3);padding:9px 12px;font-size:13.5px;font-weight:600;color:#2f6b38}
 </style>
 </head>
 <body>
@@ -190,7 +189,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAut
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, onSnapshot, writeBatch, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-import { initLang } from "../../owner.js?v=3";
+import { initLang } from "../../owner.js?v=4";
 
 const app = initializeApp({
   apiKey: "AIzaSyBHoOBKY9nl_3WAtedPXZZmuwsgjNjDIc0",
@@ -437,6 +436,7 @@ function watchOrders(){
 
 function paintOrders(rows){
   const host = $("orders");
+  const en = document.documentElement.lang === "en";
   const open = rows.filter(o => o.status !== "done");
   if(!open.length){
     host.innerHTML = '<div class="hint">مفيش طلبات مفتوحة دلوقتي. أول ما حد يطلب هتلاقيه هنا على طول.</div>';
@@ -444,13 +444,13 @@ function paintOrders(rows){
   }
   host.innerHTML = open.map(o => {
     const items = (o.items||[]).map(it =>
-      '<div class="oi"><span>'+esc(it.nameAr||it.name)+
-        (it.variant ? ' <span style="color:var(--ink3);font-weight:500">('+esc(it.variantAr||it.variant)+')</span>' : '')+
+      '<div class="oi"><span>'+(en ? (it.name||it.nameAr) : (it.nameAr||it.name))+
+        (it.variant ? ' <span style="color:var(--ink3);font-weight:500">('+(en ? (it.variant||it.variantAr) : (it.variantAr||it.variant))+')</span>' : '')+
         '</span><span class="oq">× '+esc(it.qty)+'</span><span class="op">'+esc(money(it.lineTotal!=null?it.lineTotal:((it.unitPrice||0)*it.qty)))+'</span></div>').join("");
     return '<div class="row" style="grid-template-columns:1fr;gap:8px">'+
       '<div style="display:flex;align-items:center;gap:10px">'+
         '<div class="nm" style="flex:1">'+esc(o.name||"—")+
-          '<span>'+(o.type==="delivery" ? "دليفري" : "ترابيزة "+esc(o.table||"—"))+' · '+timeStr(o.ts)+'</span></div>'+
+          '<span>'+(o.type==="delivery" ? (en ? "Delivery" : "دليفري") : (en ? "Table " : "ترابيزة ")+esc(o.table||"—"))+' · '+timeStr(o.ts)+'</span></div>'+
         '<div style="font-size:22px;font-weight:700">'+esc(money(o.total||0))+'</div>'+
       '</div>'+ items +
       '<div style="display:flex;gap:8px;margin-top:6px">'+
