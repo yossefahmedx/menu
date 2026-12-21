@@ -143,7 +143,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRe
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, orderBy, limit, onSnapshot }
   from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-import { initLang } from "../../owner.js?v=3";
+import { initLang } from "../owner.js?v=3";
 
 const SLUG = (new URLSearchParams(location.search).get("s") || "alnakhla").replace(/[^a-z0-9-]/gi,"").toLowerCase();
 
@@ -367,6 +367,6 @@ $("clock").textContent = clockStr(new Date());
 /* the first tap anywhere unlocks the sound for the rest of the shift */
 document.addEventListener("click", () => { try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); }catch(e){} }, {once:true});
 </script>
-<script type="module" src="../../owner.js"></script>
+<script type="module" src="../owner.js"></script>
 </body>
 </html>
