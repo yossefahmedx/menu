@@ -111,6 +111,8 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
 .rmeta{font-size:11.5px;color:var(--ink3)}
 .rnote{font-size:13.5px;color:var(--ink2);line-height:1.6;margin-top:6px}
 .rdel{font-size:11.5px;color:var(--accent);margin-top:10px;text-decoration:underline}
+.tipchip{display:flex;align-items:center;gap:8px;background:rgba(63,143,74,.12);border:1px solid rgba(63,143,74,.30);
+  border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:600;color:#2f6b38}
 </style>
 </head>
 <body>
@@ -134,6 +136,7 @@ html[dir="rtl"] .sw.on::after{transform:translateX(-18px)}
 </header>
 <div id="plan" class="plan" style="display:none"></div>
 <div id="callsBar" class="callsbar" style="display:none"></div>
+<div id="tipsBar" class="callsbar" style="display:none"></div>
 
 <!-- gate: sign in -->
 <div id="gate" class="gate">
@@ -355,6 +358,7 @@ async function boot(){
   watchOrders();
   watchCalls();
   watchRatings();
+  watchTips();
 }
 
 /* the counter sees a bill or waiter call the moment it is tapped */
@@ -384,6 +388,31 @@ function watchCalls(){
     bar.querySelectorAll("[data-done-call]").forEach(b => b.onclick = async () => {
       try{ await updateDoc(doc(db, "shops", SLUG, "calls", b.dataset.doneCall), {status:"done", doneAt: Date.now()}); }catch(e){}
     });
+  }, () => {});
+}
+
+
+/* ---------------- tips ---------------- */
+/* a tip the guest left after the food arrived: a record against the order, not a
+   card charge. It shows here so the counter knows to collect it with the bill. */
+let unsubTips = null;
+function watchTips(){
+  if(unsubTips) unsubTips();
+  const start = new Date(); start.setHours(2,0,0,0);
+  if(start.getTime() > Date.now()) start.setDate(start.getDate()-1);
+  const q = query(collection(db, "shops", SLUG, "tips"), where("ts", ">=", start.getTime()), orderBy("ts","desc"), limit(30));
+  unsubTips = onSnapshot(q, snap => {
+    const rows = [];
+    snap.forEach(d => { const v = d.data() || {}; rows.push(v); });
+    const bar = $("tipsBar");
+    if(!bar) return;
+    if(!rows.length){ bar.style.display = "none"; bar.innerHTML = ""; return; }
+    const en = document.documentElement.lang === "en";
+    let total = 0;
+    rows.forEach(r => { total += Number(r.amount) || 0; });
+    bar.style.display = "flex";
+    bar.innerHTML = '<div class="tipchip">' + (en ? "Tips today " : "تيبس النهاردة ") + money(total) + ' ' + (en ? "EGP" : "ج") +
+      (rows.length > 1 ? ' · ' + rows.length + (en ? "" : " تيبس") : "") + '</div>';
   }, () => {});
 }
 
@@ -426,6 +455,7 @@ function paintOrders(rows){
       '</div>'+ items +
       '<div style="display:flex;gap:8px;margin-top:6px">'+
         '<button class="btn ghost" style="height:42px" data-set="'+o.id+'" data-to="doing">بدأت</button>'+
+        '<button class="btn ghost" style="height:42px" data-set="'+o.id+'" data-to="way">في الطريق</button>'+
         '<button class="btn ink" style="height:42px" data-set="'+o.id+'" data-to="done">تم التسليم</button>'+
       '</div></div>';
   }).join("");
