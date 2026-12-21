@@ -417,12 +417,12 @@ function paintOrders(rows){
     const items = (o.items||[]).map(it =>
       '<div class="oi"><span>'+esc(it.nameAr||it.name)+
         (it.variant ? ' <span style="color:var(--ink3);font-weight:500">('+esc(it.variantAr||it.variant)+')</span>' : '')+
-        '</span><span class="oq">× '+esc(it.qty)+'</span><span class="op">'+money(it.lineTotal!=null?it.lineTotal:((it.unitPrice||0)*it.qty))+'</span></div>').join("");
+        '</span><span class="oq">× '+esc(it.qty)+'</span><span class="op">'+esc(money(it.lineTotal!=null?it.lineTotal:((it.unitPrice||0)*it.qty)))+'</span></div>').join("");
     return '<div class="row" style="grid-template-columns:1fr;gap:8px">'+
       '<div style="display:flex;align-items:center;gap:10px">'+
         '<div class="nm" style="flex:1">'+esc(o.name||"—")+
-          '<span>'+(o.type==="delivery" ? "دليفري" : "ترابيزة "+(o.table||"—"))+' · '+timeStr(o.ts)+'</span></div>'+
-        '<div style="font-size:22px;font-weight:700">'+money(o.total||0)+'</div>'+
+          '<span>'+(o.type==="delivery" ? "دليفري" : "ترابيزة "+esc(o.table||"—"))+' · '+timeStr(o.ts)+'</span></div>'+
+        '<div style="font-size:22px;font-weight:700">'+esc(money(o.total||0))+'</div>'+
       '</div>'+ items +
       '<div style="display:flex;gap:8px;margin-top:6px">'+
         '<button class="btn ghost" style="height:42px" data-set="'+o.id+'" data-to="doing">بدأت</button>'+
