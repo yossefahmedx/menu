@@ -767,9 +767,9 @@ var T = {
     callLimit:"الترابيزة دي نادت كتير النهاردة — كلّم المطعم على واتساب", callWait:"استنى شوية قبل ما تنادي تاني",
     trackKicker:"أوردرك", trackTitle:"أوردرك فين", trackOpen:"تابع أوردرك", trackBar:"تابع",
     st1:"استلمنا طلبك", st1s:"المطبخ شافه", st2:"بيتجهّز", st2s:"على النار دلوقتي", st3:"في الطريق", st3s:"خرج من المطبخ", st4:"وصل", st4s:"بالهنا والشفا",
-    etaNow:"متوقع خلال", etaDone:"أوردرك وصل — بالهنا والشفا", etaWait:"دقيقة",
+    etaNow:"متوقع خلال", etaDone:"أوردرك وصل، بالهنا والشفا", etaWait:"دقيقة",
     tipTitle:"تحب تسيب تيبس؟", tipSub:"التيبس بيتسجل مع الأوردر، والكاشير بيحصّله مع الحساب. مفيش فلوس بتتخصم من هنا.",
-    tipNo:"من غير تيبس", tipThanks:"شكرًا — التيبس اتسجل", tipFail:"مش عارفين نسجل التيبس دلوقتي",
+    tipNo:"من غير تيبس", tipThanks:"شكرًا، التيبس اتسجل", tipFail:"مش عارفين نسجل التيبس دلوقتي",
     bill:"الحساب", billEmpty:"مفيش طلبات على الترابيزة دي لسه", billService:"خدمة", billAsk:"اطلب الحساب", billAsked:"طلبنا الحساب من الكاشير", billThanks:"شكرًا ليك — الكاشير جاي",
     eta:"جاهز في حوالي", etaUnit:"دقيقة", min:"د"
   },
@@ -1923,7 +1923,7 @@ function stageOf(status){
 function etaFor(stage){
   if(stage >= 4) return t("etaDone");
   var mins = stage === 1 ? 25 : stage === 2 ? 15 : 6;
-  return t("etaNow") + " ~" + mins + " " + t("etaWait");
+  return t("etaNow") + " " + mins + " " + t("etaWait");
 }
 function latestOrder(){
   var list = localOrders().filter(function(o){ return o.fid && o.uid; });
